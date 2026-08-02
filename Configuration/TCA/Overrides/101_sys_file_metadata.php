@@ -50,6 +50,45 @@ $aiColumns = [
             'rows' => 5,
         ],
     ],
+    // --- Detection outputs (Phase 1.1, written by AiMetadataExtractor, read-only) ---
+    'ai_confidence' => [
+        'exclude' => false,
+        'label' => $ll . 'sys_file_metadata.ai_confidence',
+        'config' => [
+            'type' => 'input',
+            'size' => 5,
+            'eval' => 'int',
+            'range' => ['lower' => 0, 'upper' => 100],
+            'default' => 0,
+            'readOnly' => true,
+        ],
+    ],
+    'ai_has_c2pa' => [
+        'exclude' => false,
+        'label' => $ll . 'sys_file_metadata.ai_has_c2pa',
+        'config' => [
+            'type' => 'check',
+            'renderType' => 'checkboxToggle',
+            'default' => 0,
+            'readOnly' => true,
+            'items' => [
+                [
+                    0 => '',
+                    1 => '',
+                ],
+            ],
+        ],
+    ],
+    'ai_detection_source' => [
+        'exclude' => false,
+        'label' => $ll . 'sys_file_metadata.ai_detection_source',
+        'config' => [
+            'type' => 'input',
+            'size' => 20,
+            'readOnly' => true,
+            'default' => '',
+        ],
+    ],
 ];
 
 ExtensionManagementUtility::addTCAcolumns('sys_file_metadata', $aiColumns);
@@ -58,6 +97,8 @@ ExtensionManagementUtility::addTCAcolumns('sys_file_metadata', $aiColumns);
 // This keeps the extension independent of theme_base's USER displayCond class.
 ExtensionManagementUtility::addToAllTCAtypes(
     'sys_file_metadata',
-    '--div--;' . $ll . 'sys_file_metadata.tab.ai_metadata,ai_status,ai_tool,ai_description',
+    '--div--;' . $ll . 'sys_file_metadata.tab.ai_metadata,'
+        . 'ai_status,ai_tool,ai_description,'
+        . '--linebreak--,ai_detection_source,ai_confidence,ai_has_c2pa',
     (string)File::FILETYPE_IMAGE
 );

@@ -27,6 +27,15 @@
             <trans-unit id="sys_file_metadata.ai_description">
                 <source>Remark</source>
             </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_confidence">
+                <source>Detection confidence (%)</source>
+            </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_has_c2pa">
+                <source>Content Credentials (C2PA) present</source>
+            </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_detection_source">
+                <source>Detection source</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

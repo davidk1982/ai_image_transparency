@@ -6,3 +6,8 @@ services:
 
   DavidKohr\AiImageTransparency\:
     resource: '../Classes/*'
+
+  # The FAL indexer instantiates the extractor via GeneralUtility::makeInstance(),
+  # so it must be public for constructor injection to resolve.
+  DavidKohr\AiImageTransparency\Resource\AiMetadataExtractor:
+    public: true

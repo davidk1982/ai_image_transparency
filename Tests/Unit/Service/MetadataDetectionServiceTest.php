@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace DavidKohr\AiImageTransparency\Tests\Unit\Service;
+
+use DavidKohr\AiImageTransparency\Parser\C2paPresenceParser;
+use DavidKohr\AiImageTransparency\Parser\ExifParser;
+use DavidKohr\AiImageTransparency\Parser\IptcParser;
+use DavidKohr\AiImageTransparency\Parser\XmpParser;
+use DavidKohr\AiImageTransparency\Service\MetadataDetectionService;
+use PHPUnit\Framework\TestCase;
+
+final class MetadataDetectionServiceTest extends TestCase
+{
+    /**
+     * @var string
+     */
+    private $tmpFile = '';
+
+    protected function tearDown(): void
+    {
+        if ($this->tmpFile !== '' && is_file($this->tmpFile)) {
+            unlink($this->tmpFile);
+        }
+        parent::tearDown();
+    }
+
+    private function service(): MetadataDetectionService
+    {
+        return new MetadataDetectionService(
+            new ExifParser(),
+            new IptcParser(),
+            new XmpParser(),
+            new C2paPresenceParser()
+        );
+    }
+
+    private function fileWith(string $contents): string
+    {
+        $this->tmpFile = (string)tempnam(sys_get_temp_dir(), 'aidet');
+        file_put_contents($this->tmpFile, $contents);
+        return $this->tmpFile;
+    }
+
+    private function xmp(string $body): string
+    {
+        return '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">'
+            . '<rdf:Description xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/" xmlns:xmp="http://ns.adobe.com/xap/1.0/">'
+            . $body
+            . '</rdf:Description></rdf:RDF></x:xmpmeta>';
+    }
+
+    private function digitalSourceType(string $code): string
+    {
+        return '<Iptc4xmpExt:DigitalSourceType>http://cv.iptc.org/newscodes/digitalsourcetype/' . $code
+            . '</Iptc4xmpExt:DigitalSourceType>';
+    }
+
+    public function testTrainedAlgorithmicMediaIsFullyGenerated(): void
+    {
+        $result = $this->service()->detect($this->fileWith($this->xmp($this->digitalSourceType('trainedAlgorithmicMedia'))));
+
+        self::assertSame(MetadataDetectionService::STATUS_GENERATED, $result->getStatus());
+        self::assertSame(90, $result->getConfidence());
+        self::assertSame('xmp', $result->getSource());
+    }
+
+    public function testCompositeIsPartiallyModified(): void
+    {
+        $result = $this->service()->detect($this->fileWith($this->xmp($this->digitalSourceType('compositeWithTrainedAlgorithmicMedia'))));
+
+        self::assertSame(MetadataDetectionService::STATUS_MODIFIED, $result->getStatus());
+    }
+
+    public function testDigitalCaptureIsOriginal(): void
+    {
+        $result = $this->service()->detect($this->fileWith($this->xmp($this->digitalSourceType('digitalCapture'))));
+
+        self::assertSame(MetadataDetectionService::STATUS_ORIGINAL, $result->getStatus());
+        self::assertSame(70, $result->getConfidence());
+    }
+
+    public function testKnownToolAloneDoesNotDecideStatusButIsRecorded(): void
+    {
+        $result = $this->service()->detect($this->fileWith($this->xmp('<xmp:CreatorTool>Midjourney v6</xmp:CreatorTool>')));
+
+        self::assertNull($result->getStatus());
+        self::assertSame('Midjourney', $result->getTool());
+    }
+
+    public function testC2paPresenceIsReportedWithoutDecidingStatus(): void
+    {
+        $result = $this->service()->detect($this->fileWith("\x00jumb\x00 c2pa store " . $this->xmp('')));
+
+        self::assertTrue($result->hasC2pa());
+        self::assertNull($result->getStatus());
+        self::assertSame('c2pa', $result->getSource());
+    }
+
+    public function testPlainFileYieldsNoFinding(): void
+    {
+        $result = $this->service()->detect($this->fileWith('nothing to see here'));
+
+        self::assertNull($result->getStatus());
+        self::assertFalse($result->hasC2pa());
+        self::assertSame('none', $result->getSource());
+        self::assertSame('', $result->getTool());
+    }
+}

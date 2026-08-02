@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 defined('TYPO3') or die();
 
+use DavidKohr\AiImageTransparency\Resource\AiMetadataExtractor;
 use TYPO3\CMS\Core\Imaging\IconRegistry;
 use TYPO3\CMS\Core\Imaging\IconProvider\SvgIconProvider;
+use TYPO3\CMS\Core\Resource\Index\ExtractorRegistry;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 (static function (): void {
@@ -24,4 +26,8 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
             ['source' => 'EXT:ai_image_transparency/Resources/Public/Icons/Backend/' . $fileName]
         );
     }
+
+    // Phase 1.1: register the AI metadata extractor for the FAL indexer.
+    GeneralUtility::makeInstance(ExtractorRegistry::class)
+        ->registerExtractionService(AiMetadataExtractor::class);
 })();

@@ -35,6 +35,18 @@
                 <source>Remark</source>
                 <target>Παρατήρηση</target>
             </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_confidence">
+                <source>Detection confidence (%)</source>
+                <target>Αξιοπιστία ανίχνευσης (%)</target>
+            </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_has_c2pa">
+                <source>Content Credentials (C2PA) present</source>
+                <target>Υπάρχουν Content Credentials (C2PA)</target>
+            </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_detection_source">
+                <source>Detection source</source>
+                <target>Πηγή ανίχνευσης</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>
