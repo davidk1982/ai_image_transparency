@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+defined('TYPO3') or die();
+
+use TYPO3\CMS\Core\Imaging\IconRegistry;
+use TYPO3\CMS\Core\Imaging\IconProvider\SvgIconProvider;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
+
+(static function (): void {
+    // Backend status icons for the ai_status select field (shown as a badge in FormEngine).
+    $iconRegistry = GeneralUtility::makeInstance(IconRegistry::class);
+    $icons = [
+        'ai-image-transparency-status-original' => 'status-original.svg',
+        'ai-image-transparency-status-modified' => 'status-modified.svg',
+        'ai-image-transparency-status-generated' => 'status-generated.svg',
+        'ai-image-transparency-status-unknown' => 'status-unknown.svg',
+    ];
+    foreach ($icons as $identifier => $fileName) {
+        $iconRegistry->registerIcon(
+            $identifier,
+            SvgIconProvider::class,
+            ['source' => 'EXT:ai_image_transparency/Resources/Public/Icons/Backend/' . $fileName]
+        );
+    }
+})();

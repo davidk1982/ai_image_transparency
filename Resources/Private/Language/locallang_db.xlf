@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<xliff version="1.0">
+    <file source-language="en" datatype="plaintext" original="messages">
+        <header/>
+        <body>
+            <trans-unit id="sys_file_metadata.tab.ai_metadata">
+                <source>AI Metadata</source>
+            </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_status">
+                <source>AI status</source>
+            </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_status.I.unknown">
+                <source>Unknown / not decided</source>
+            </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_status.I.original">
+                <source>Original – no AI</source>
+            </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_status.I.modified">
+                <source>Partially AI-modified</source>
+            </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_status.I.generated">
+                <source>Fully AI-generated</source>
+            </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_tool">
+                <source>AI tool</source>
+            </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_description">
+                <source>Remark</source>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

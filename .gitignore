@@ -1,0 +1,10 @@
+@eaDir/
+nbproject/
+/.php-cs-fixer.cache
+/.php-cs-fixer.php
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+/.Build/
+/composer.lock

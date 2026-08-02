@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<xliff version="1.0">
+    <file source-language="en" target-language="el" datatype="plaintext" original="messages">
+        <header/>
+        <body>
+            <trans-unit id="sys_file_metadata.tab.ai_metadata">
+                <source>AI Metadata</source>
+                <target>Μεταδεδομένα AI</target>
+            </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_status">
+                <source>AI status</source>
+                <target>Κατάσταση AI</target>
+            </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_status.I.unknown">
+                <source>Unknown / not decided</source>
+                <target>Άγνωστο / δεν αποφασίστηκε</target>
+            </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_status.I.original">
+                <source>Original – no AI</source>
+                <target>Πρωτότυπο – χωρίς AI</target>
+            </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_status.I.modified">
+                <source>Partially AI-modified</source>
+                <target>Μερικώς τροποποιημένο με AI</target>
+            </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_status.I.generated">
+                <source>Fully AI-generated</source>
+                <target>Πλήρως δημιουργημένο με AI</target>
+            </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_tool">
+                <source>AI tool</source>
+                <target>Εργαλείο AI</target>
+            </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_description">
+                <source>Remark</source>
+                <target>Παρατήρηση</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

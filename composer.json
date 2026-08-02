@@ -1,0 +1,27 @@
+{
+    "name": "davidkohr/ai-image-transparency",
+    "description": "EU AI Act image transparency: mark, manage and label AI-generated or AI-modified images in TYPO3.",
+    "license": "GPL-2.0-or-later",
+    "type": "typo3-cms-extension",
+    "keywords": ["TYPO3", "extension", "ai", "transparency", "eu-ai-act", "fal"],
+    "authors": [
+        {
+            "name": "David Kohr",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^7.4 || ^8.0 || ^8.1 || ^8.2 || ^8.3 || ^8.4",
+        "typo3/cms-core": "^11.5 || ^12.4 || ^13.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "DavidKohr\\AiImageTransparency\\": "Classes"
+        }
+    },
+    "extra": {
+        "typo3/cms": {
+            "extension-key": "ai_image_transparency"
+        }
+    }
+}
