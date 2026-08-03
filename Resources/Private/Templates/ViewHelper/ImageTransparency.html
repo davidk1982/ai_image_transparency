@@ -1,0 +1,51 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:spaceless>
+<span class="ai-transparency ai-transparency--{concept}">
+    <f:if condition="{popoverContent}">
+        <f:then>
+            <f:comment>Icon is decorative inside the trigger; the disclosure is the button's aria-label.</f:comment>
+            <f:variable name="iconAlt" value="" />
+            <f:switch expression="{popoverMode}">
+                <f:case value="bs4">
+                    <span class="ai-transparency__trigger" role="button" tabindex="0"
+                          data-toggle="popover" data-trigger="focus" data-placement="top"
+                          data-content="{popoverContent}" aria-label="{noticeText}">
+                        <f:render section="Body" arguments="{_all}" />
+                    </span>
+                </f:case>
+                <f:case value="bs5">
+                    <span class="ai-transparency__trigger" role="button" tabindex="0"
+                          data-bs-toggle="popover" data-bs-trigger="focus" data-bs-placement="top"
+                          data-bs-content="{popoverContent}" aria-label="{noticeText}">
+                        <f:render section="Body" arguments="{_all}" />
+                    </span>
+                </f:case>
+                <f:defaultCase>
+                    <span class="ai-transparency__trigger" role="button" tabindex="0"
+                          data-ai-popover-mode="native" data-ai-popover-content="{popoverContent}"
+                          aria-label="{noticeText}" aria-haspopup="true" aria-expanded="false"
+                          aria-describedby="{popoverId}">
+                        <f:render section="Body" arguments="{_all}" />
+                    </span>
+                </f:defaultCase>
+            </f:switch>
+        </f:then>
+        <f:else>
+            <f:comment>No popover: the icon itself carries the disclosure as alt text.</f:comment>
+            <f:variable name="iconAlt" value="{noticeText}" />
+            <f:render section="Body" arguments="{_all}" />
+        </f:else>
+    </f:if>
+</span>
+</f:spaceless>
+
+<f:section name="Body">
+    <f:if condition="{showIcon}">
+        <img class="ai-transparency__icon" alt="{iconAlt}"
+             src="{f:uri.resource(path: 'Icons/Eu/{iconFileName}', extensionName: 'AiImageTransparency')}" />
+    </f:if>
+    <f:if condition="{showText}">
+        <span class="ai-transparency__text">{noticeText}</span>
+    </f:if>
+</f:section>
+</html>

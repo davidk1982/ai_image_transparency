@@ -3,6 +3,18 @@
     <file source-language="en" target-language="ru" datatype="plaintext" original="messages">
         <header/>
         <body>
+            <trans-unit id="fe.notice.generated" resname="fe.notice.generated">
+                <source>This image was generated with artificial intelligence.</source>
+                <target>Это изображение создано с помощью искусственного интеллекта.</target>
+            </trans-unit>
+            <trans-unit id="fe.notice.modified" resname="fe.notice.modified">
+                <source>This image was modified with artificial intelligence.</source>
+                <target>Это изображение изменено с помощью искусственного интеллекта.</target>
+            </trans-unit>
+            <trans-unit id="fe.popover.label" resname="fe.popover.label">
+                <source>AI transparency details</source>
+                <target>Сведения о прозрачности ИИ</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

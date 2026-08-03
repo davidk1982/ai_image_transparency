@@ -30,4 +30,9 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
     // Phase 1.1: register the AI metadata extractor for the FAL indexer.
     GeneralUtility::makeInstance(ExtractorRegistry::class)
         ->registerExtractionService(AiMetadataExtractor::class);
+
+    // Phase 2: register the Fluid namespace for the frontend ViewHelper.
+    // Usage in templates:  <ai:imageTransparency image="{image}" />
+    $GLOBALS['TYPO3_CONF_VARS']['SYS']['fluid']['namespaces']['ai'][]
+        = 'DavidKohr\\AiImageTransparency\\ViewHelpers';
 })();
