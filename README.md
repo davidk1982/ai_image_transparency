@@ -1,0 +1,65 @@
+# AI Image Transparency
+
+TYPO3 extension for **EU AI Act (Article 50)** transparency of AI-generated and
+AI-modified images. It lets editors label images in FAL, detects existing metadata
+automatically, and renders the official EU disclosure label in the frontend.
+
+- **Compatibility:** TYPO3 `^11.5 || ^12.4 || ^13.4`, PHP 7.4–8.4
+- **Composer:** `davidkohr/ai-image-transparency`
+- **Extension key:** `ai_image_transparency`
+
+## Features
+
+### Backend metadata (Phase 1)
+Extends `sys_file_metadata` (images only) with an "AI Metadata" tab:
+
+- `ai_status` — Original / AI-modified / AI-generated / unknown
+- `ai_tool` — free-text AI tool name
+- `ai_description` — optional remark
+
+### Automatic detection (Phase 1.1)
+Reads EXIF / IPTC / XMP and C2PA presence during FAL indexing and pre-fills the
+status. Adds `ai_confidence`, `ai_has_c2pa` and `ai_detection_source`. Manually
+set values are never overwritten.
+
+### Frontend notice (Phase 2)
+A single ViewHelper is the only public frontend interface. The `ai` namespace is
+registered globally (in `ext_localconf.php`), so no `{namespace}` import is needed:
+
+```html
+<ai:imageTransparency image="{file}" />
+```
+
+The `image` argument accepts a FAL `File` or `FileReference` (core or Extbase).
+Only images flagged as AI-generated or AI-modified produce output. The
+always-visible EU icon carries the disclosure; a click reveals `ai_description`
+(or the localized notice as fallback) in a popover. Markup comes from an
+overridable Fluid template (`Resources/Private/Templates/ViewHelper/`).
+
+## Configuration
+
+Extension settings (`ext_conf_template.txt` → Extension Configuration):
+
+| Setting | Values | Default | Purpose |
+|---|---|---|---|
+| `popoverMode` | `native` \| `bs4` \| `bs5` | `native` | Popover mechanism (no auto Bootstrap detection) |
+| `iconVariant` | `black` \| `white` \| `black-50` \| `white-50` | `black` | Default EU icon variant |
+| `showIcon` | `0` \| `1` | `1` | Show the EU icon |
+| `showText` | `0` \| `1` | `0` | Show the notice text next to the icon |
+
+## Accessibility
+
+The interactive trigger exposes the disclosure via `aria-label`, associates the
+popover via `aria-describedby` / `aria-expanded`, and the native popover is
+operable by keyboard (Enter / Space / Escape). A visible disclosure is guaranteed
+even if both `showIcon` and `showText` are disabled.
+
+## EU icons
+
+The disclosure labels use the official EU icons for labelling AI-generated
+content, published by the European Commission (public domain):
+
+<https://digital-strategy.ec.europa.eu/en/policies/eu-icons-labelling-ai-generated-content>
+
+The icons are used unaltered in shape and proportion; only the SVG `viewBox` is
+cropped to the artwork so the graphic fills the space it needs.
