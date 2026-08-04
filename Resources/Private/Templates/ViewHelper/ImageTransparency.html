@@ -9,20 +9,21 @@
                 <f:case value="bs4">
                     <span class="ai-transparency__trigger" role="button" tabindex="0"
                           data-toggle="popover" data-trigger="focus" data-placement="top"
-                          data-content="{popoverContent}" aria-label="{noticeText}">
+                          data-html="true" data-content="{popoverHtml}" aria-label="{noticeText}">
                         <f:render section="Body" arguments="{_all}" />
                     </span>
                 </f:case>
                 <f:case value="bs5">
                     <span class="ai-transparency__trigger" role="button" tabindex="0"
                           data-bs-toggle="popover" data-bs-trigger="focus" data-bs-placement="top"
-                          data-bs-content="{popoverContent}" aria-label="{noticeText}">
+                          data-bs-html="true" data-bs-content="{popoverHtml}" aria-label="{noticeText}">
                         <f:render section="Body" arguments="{_all}" />
                     </span>
                 </f:case>
                 <f:defaultCase>
                     <span class="ai-transparency__trigger" role="button" tabindex="0"
                           data-ai-popover-mode="native" data-ai-popover-content="{popoverContent}"
+                          data-ai-popover-verified="{c2paVerified}" data-ai-popover-verified-label="{verifiedLabel}"
                           aria-label="{noticeText}" aria-haspopup="true" aria-expanded="false"
                           aria-describedby="{popoverId}">
                         <f:render section="Body" arguments="{_all}" />

@@ -43,6 +43,10 @@
                 <source>Content Credentials (C2PA) present</source>
                 <target>Obecne Content Credentials (C2PA)</target>
             </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_c2pa_verified">
+                <source>Content Credentials (C2PA) verified</source>
+                <target>Zweryfikowane Content Credentials (C2PA)</target>
+            </trans-unit>
             <trans-unit id="sys_file_metadata.ai_detection_source">
                 <source>Detection source</source>
                 <target>Źródło wykrycia</target>

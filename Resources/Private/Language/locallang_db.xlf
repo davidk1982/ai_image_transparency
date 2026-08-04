@@ -33,6 +33,9 @@
             <trans-unit id="sys_file_metadata.ai_has_c2pa">
                 <source>Content Credentials (C2PA) present</source>
             </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_c2pa_verified">
+                <source>Content Credentials (C2PA) verified</source>
+            </trans-unit>
             <trans-unit id="sys_file_metadata.ai_detection_source">
                 <source>Detection source</source>
             </trans-unit>

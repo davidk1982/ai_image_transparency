@@ -71,13 +71,17 @@ final class AiMetadataExtractor implements ExtractorInterface
         // Facts that are always safe to record.
         $data = [
             'ai_has_c2pa' => $result->hasC2pa() ? 1 : 0,
+            'ai_c2pa_verified' => $result->isVerified() ? 1 : 0,
             'ai_detection_source' => $result->getSource(),
         ];
 
         // Respect an existing manual classification: do not override it.
         $isManual = (($previousExtractedData['ai_detection_source'] ?? '') === 'manual');
         if ($isManual) {
-            return ['ai_has_c2pa' => $data['ai_has_c2pa']];
+            return [
+                'ai_has_c2pa' => $data['ai_has_c2pa'],
+                'ai_c2pa_verified' => $data['ai_c2pa_verified'],
+            ];
         }
 
         if ($result->getTool() !== '') {

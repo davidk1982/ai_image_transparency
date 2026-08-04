@@ -79,6 +79,22 @@ $aiColumns = [
             ],
         ],
     ],
+    'ai_c2pa_verified' => [
+        'exclude' => false,
+        'label' => $ll . 'sys_file_metadata.ai_c2pa_verified',
+        'config' => [
+            'type' => 'check',
+            'renderType' => 'checkboxToggle',
+            'default' => 0,
+            'readOnly' => true,
+            'items' => [
+                [
+                    0 => '',
+                    1 => '',
+                ],
+            ],
+        ],
+    ],
     'ai_detection_source' => [
         'exclude' => false,
         'label' => $ll . 'sys_file_metadata.ai_detection_source',
@@ -99,6 +115,6 @@ ExtensionManagementUtility::addToAllTCAtypes(
     'sys_file_metadata',
     '--div--;' . $ll . 'sys_file_metadata.tab.ai_metadata,'
         . 'ai_status,ai_tool,ai_description,'
-        . '--linebreak--,ai_detection_source,ai_confidence,ai_has_c2pa',
+        . '--linebreak--,ai_detection_source,ai_confidence,ai_has_c2pa,ai_c2pa_verified',
     (string)File::FILETYPE_IMAGE
 );

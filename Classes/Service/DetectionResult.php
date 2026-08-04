@@ -37,13 +37,25 @@ final class DetectionResult
      */
     private $source;
 
-    public function __construct(?int $status, string $tool, int $confidence, bool $hasC2pa, string $source)
-    {
+    /**
+     * @var bool Whether a C2PA manifest was cryptographically verified (Phase 4)
+     */
+    private $verified;
+
+    public function __construct(
+        ?int $status,
+        string $tool,
+        int $confidence,
+        bool $hasC2pa,
+        string $source,
+        bool $verified = false
+    ) {
         $this->status = $status;
         $this->tool = $tool;
         $this->confidence = $confidence;
         $this->hasC2pa = $hasC2pa;
         $this->source = $source;
+        $this->verified = $verified;
     }
 
     /**
@@ -51,7 +63,7 @@ final class DetectionResult
      */
     public static function empty(): self
     {
-        return new self(null, '', 0, false, 'none');
+        return new self(null, '', 0, false, 'none', false);
     }
 
     public function getStatus(): ?int
@@ -77,5 +89,10 @@ final class DetectionResult
     public function getSource(): string
     {
         return $this->source;
+    }
+
+    public function isVerified(): bool
+    {
+        return $this->verified;
     }
 }

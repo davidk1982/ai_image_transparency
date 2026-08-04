@@ -7,6 +7,10 @@ services:
   DavidKohr\AiImageTransparency\:
     resource: '../Classes/*'
 
+  # Bind the C2PA verifier interface to the c2patool implementation (autowiring).
+  DavidKohr\AiImageTransparency\Service\C2paVerifierInterface:
+    '@DavidKohr\AiImageTransparency\Service\C2paVerificationService'
+
   # The FAL indexer instantiates the extractor via GeneralUtility::makeInstance(),
   # so it must be public for constructor injection to resolve.
   DavidKohr\AiImageTransparency\Resource\AiMetadataExtractor:

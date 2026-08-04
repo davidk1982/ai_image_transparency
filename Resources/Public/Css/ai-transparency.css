@@ -58,3 +58,15 @@
 .ai-transparency__popover-body {
     display: block;
 }
+
+.ai-transparency__popover-verified {
+    display: block;
+    margin-top: 0.4em;
+    font-weight: 600;
+    color: #1a7f37;
+}
+
+/* Keep the badge legible on the dark native popover. */
+.ai-transparency__popover .ai-transparency__popover-verified {
+    color: #4ade80;
+}

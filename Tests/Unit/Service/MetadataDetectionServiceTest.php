@@ -8,6 +8,8 @@ use DavidKohr\AiImageTransparency\Parser\C2paPresenceParser;
 use DavidKohr\AiImageTransparency\Parser\ExifParser;
 use DavidKohr\AiImageTransparency\Parser\IptcParser;
 use DavidKohr\AiImageTransparency\Parser\XmpParser;
+use DavidKohr\AiImageTransparency\Service\C2paVerificationResult;
+use DavidKohr\AiImageTransparency\Service\C2paVerifierInterface;
 use DavidKohr\AiImageTransparency\Service\MetadataDetectionService;
 use PHPUnit\Framework\TestCase;
 
@@ -26,14 +28,41 @@ final class MetadataDetectionServiceTest extends TestCase
         parent::tearDown();
     }
 
-    private function service(): MetadataDetectionService
+    private function service(?C2paVerifierInterface $verifier = null): MetadataDetectionService
     {
         return new MetadataDetectionService(
             new ExifParser(),
             new IptcParser(),
             new XmpParser(),
-            new C2paPresenceParser()
+            new C2paPresenceParser(),
+            $verifier
         );
+    }
+
+    /**
+     * A stub verifier that reports the given signature-valid state.
+     */
+    private function verifier(bool $signatureValid): C2paVerifierInterface
+    {
+        return new class ($signatureValid) implements C2paVerifierInterface {
+            /** @var bool */
+            private $signatureValid;
+
+            public function __construct(bool $signatureValid)
+            {
+                $this->signatureValid = $signatureValid;
+            }
+
+            public function isAvailable(): bool
+            {
+                return true;
+            }
+
+            public function verify(string $absolutePath): ?C2paVerificationResult
+            {
+                return new C2paVerificationResult($this->signatureValid, false, null, null, null, [], [], []);
+            }
+        };
     }
 
     private function fileWith(string $contents): string
@@ -119,5 +148,27 @@ final class MetadataDetectionServiceTest extends TestCase
         self::assertFalse($result->hasC2pa());
         self::assertSame('none', $result->getSource());
         self::assertSame('', $result->getTool());
+    }
+
+    public function testVerifiedC2paRaisesConfidenceTo100(): void
+    {
+        $contents = "\x00jumb\x00 c2pa store "
+            . $this->xmp($this->digitalSourceType('trainedAlgorithmicMedia'));
+        $result = $this->service($this->verifier(true))->detect($this->fileWith($contents));
+
+        self::assertSame(MetadataDetectionService::STATUS_GENERATED, $result->getStatus());
+        self::assertTrue($result->isVerified());
+        self::assertSame(100, $result->getConfidence());
+        self::assertSame('c2pa', $result->getSource());
+    }
+
+    public function testUnverifiedC2paKeepsCorroboratedConfidence(): void
+    {
+        $contents = "\x00jumb\x00 c2pa store "
+            . $this->xmp($this->digitalSourceType('trainedAlgorithmicMedia'));
+        $result = $this->service($this->verifier(false))->detect($this->fileWith($contents));
+
+        self::assertFalse($result->isVerified());
+        self::assertSame(95, $result->getConfidence());
     }
 }

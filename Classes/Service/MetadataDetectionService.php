@@ -36,6 +36,11 @@ final class MetadataDetectionService
     private const CONFIDENCE_CORROBORATED_MAX = 95;
 
     /**
+     * Confidence for a cryptographically verified C2PA manifest (Phase 4).
+     */
+    private const CONFIDENCE_VERIFIED = 100;
+
+    /**
      * Lower-cased needles mapped to a canonical display name for known AI tools.
      *
      * @var array<string, string>
@@ -80,16 +85,23 @@ final class MetadataDetectionService
      */
     private $c2paParser;
 
+    /**
+     * @var C2paVerifierInterface|null Optional cryptographic C2PA verifier (Phase 4)
+     */
+    private $c2paVerifier;
+
     public function __construct(
         ExifParser $exifParser,
         IptcParser $iptcParser,
         XmpParser $xmpParser,
-        C2paPresenceParser $c2paParser
+        C2paPresenceParser $c2paParser,
+        ?C2paVerifierInterface $c2paVerifier = null
     ) {
         $this->exifParser = $exifParser;
         $this->iptcParser = $iptcParser;
         $this->xmpParser = $xmpParser;
         $this->c2paParser = $c2paParser;
+        $this->c2paVerifier = $c2paVerifier;
     }
 
     /**
@@ -138,6 +150,20 @@ final class MetadataDetectionService
             $iptc['source'],
         ], $xmp['softwareAgents']);
 
+        // Phase 4: cryptographic C2PA verification (optional, gated on presence).
+        // A verified manifest lets us fully trust the marking -> confidence 100.
+        $verified = false;
+        if ($c2paPresent && $this->c2paVerifier !== null && $this->c2paVerifier->isAvailable()) {
+            $verification = $this->c2paVerifier->verify($absoluteFilePath);
+            if ($verification !== null && $verification->isSignatureValid()) {
+                $verified = true;
+                if ($status !== null) {
+                    $confidence = self::CONFIDENCE_VERIFIED;
+                    $source = 'c2pa';
+                }
+            }
+        }
+
         // Report the most relevant origin when the status was not decided.
         if ($source === 'none') {
             if ($c2paPresent) {
@@ -147,7 +173,7 @@ final class MetadataDetectionService
             }
         }
 
-        return new DetectionResult($status, $tool, $confidence, $c2paPresent, $source);
+        return new DetectionResult($status, $tool, $confidence, $c2paPresent, $source, $verified);
     }
 
     /**

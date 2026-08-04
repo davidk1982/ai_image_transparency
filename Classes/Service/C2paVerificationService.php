@@ -1,0 +1,350 @@
+<?php
+
+declare(strict_types=1);
+
+namespace DavidKohr\AiImageTransparency\Service;
+
+use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
+
+/**
+ * Optional cryptographic C2PA verification via the official c2patool binary.
+ *
+ * When the binary is not installed/configured, {@see isAvailable()} is false and
+ * callers fall back to presence-only detection — the extension stays usable
+ * standalone. Verification is deliberately *not* implemented in pure PHP (no
+ * mature library exists); the binary is invoked via proc_open with an argument
+ * array (no shell → no injection) and a timeout.
+ *
+ * Grounded against real c2patool 0.9.12 output (see Tests/Fixtures).
+ */
+final class C2paVerificationService implements C2paVerifierInterface
+{
+    private const EXT_KEY = 'ai_image_transparency';
+
+    /**
+     * Suffixes of c2patool validation_status codes that denote success.
+     */
+    private const SUCCESS_CODE_SUFFIXES = ['.validated', '.match', '.trusted', '.accessible'];
+
+    private const CODE_SIGNATURE_VALID = 'claimSignature.validated';
+    private const CODE_TRUSTED = 'signingCredential.trusted';
+
+    // Current-format validation_state values (c2patool >= 0.2x).
+    private const STATE_VALID = 'Valid';
+    private const STATE_TRUSTED = 'Trusted';
+
+    private const TIMEOUT_SECONDS = 20;
+
+    /**
+     * @var string Binary name (resolved via PATH) or absolute path
+     */
+    private $binaryPath;
+
+    /**
+     * @var string Path to a PEM trust-anchor list (empty = no trust check)
+     */
+    private $trustAnchorsPath;
+
+    /**
+     * @var bool|null Cached availability probe
+     */
+    private $available;
+
+    public function __construct(?string $binaryPath = null, ?string $trustAnchorsPath = null)
+    {
+        if ($binaryPath === null || $trustAnchorsPath === null) {
+            $config = $this->loadConfig();
+            $binaryPath = $binaryPath ?? $config['binaryPath'];
+            $trustAnchorsPath = $trustAnchorsPath ?? $config['trustAnchors'];
+        }
+        $this->binaryPath = trim((string)$binaryPath);
+        $this->trustAnchorsPath = trim((string)$trustAnchorsPath);
+    }
+
+    /**
+     * Whether the c2patool binary can be executed.
+     */
+    public function isAvailable(): bool
+    {
+        if ($this->available !== null) {
+            return $this->available;
+        }
+        if ($this->binaryPath === '') {
+            return $this->available = false;
+        }
+        [$exit] = $this->run([$this->binaryPath, '--version'], null, 5);
+
+        return $this->available = ($exit === 0);
+    }
+
+    /**
+     * Verify a local file. Returns null when verification could not be performed
+     * (binary unavailable, unreadable file); a result with signatureValid=false
+     * when a manifest is present but invalid.
+     */
+    public function verify(string $absolutePath): ?C2paVerificationResult
+    {
+        if ($absolutePath === '' || !is_readable($absolutePath) || !$this->isAvailable()) {
+            return null;
+        }
+
+        $env = null;
+        if ($this->trustAnchorsPath !== '' && is_readable($this->trustAnchorsPath)) {
+            $env = ['C2PATOOL_TRUST_ANCHORS' => $this->trustAnchorsPath];
+        }
+
+        [, $stdout] = $this->run([$this->binaryPath, $absolutePath, '--detailed'], $env, self::TIMEOUT_SECONDS);
+
+        return $this->parseManifestJson($stdout);
+    }
+
+    /**
+     * Parse c2patool's `--detailed` JSON into a result. Pure (no process), so it
+     * can be unit-tested against captured fixtures. An empty/undecodable payload
+     * means the manifest is present but could not be validated → invalid.
+     */
+    public function parseManifestJson(string $stdout): C2paVerificationResult
+    {
+        $stdout = trim($stdout);
+        if ($stdout === '') {
+            return C2paVerificationResult::invalid();
+        }
+        $json = json_decode($stdout, true);
+        if (!is_array($json) || !isset($json['manifests']) || !is_array($json['manifests'])) {
+            return C2paVerificationResult::invalid();
+        }
+
+        $manifest = $this->activeManifest($json);
+
+        if (isset($json['validation_state'])) {
+            // Current format (c2patool >= 0.2x): a summarised state plus grouped results.
+            $state = (string)$json['validation_state'];
+            $signatureValid = in_array($state, [self::STATE_VALID, self::STATE_TRUSTED], true);
+            $trustValidated = ($state === self::STATE_TRUSTED);
+            $codes = $this->collectResultCodes((array)($json['validation_results'] ?? []));
+        } else {
+            // Legacy format (c2patool 0.9.x): a flat validation_status array of codes.
+            $codes = [];
+            foreach ((array)($json['validation_status'] ?? []) as $entry) {
+                if (is_array($entry) && isset($entry['code'])) {
+                    $codes[] = (string)$entry['code'];
+                }
+            }
+            $signatureValid = in_array(self::CODE_SIGNATURE_VALID, $codes, true) && !$this->hasFailure($codes);
+            $trustValidated = in_array(self::CODE_TRUSTED, $codes, true);
+        }
+
+        // signature_info (default output) or signature (detailed output)
+        $sig = (array)($manifest['signature'] ?? $manifest['signature_info'] ?? []);
+        $issuer = isset($sig['issuer']) && $sig['issuer'] !== '' ? (string)$sig['issuer'] : null;
+        $signedAt = null;
+        if (isset($sig['time']) && $sig['time'] !== '') {
+            $ts = strtotime((string)$sig['time']);
+            $signedAt = $ts !== false ? $ts : null;
+        }
+
+        $claimGenerator = null;
+        if (isset($manifest['claim']['claim_generator'])) {
+            $claimGenerator = (string)$manifest['claim']['claim_generator'];
+        } elseif (isset($manifest['claim_generator'])) {
+            $claimGenerator = (string)$manifest['claim_generator'];
+        }
+
+        [$editActions, $digitalSourceTypes] = $this->extractActions($manifest);
+
+        return new C2paVerificationResult(
+            $signatureValid,
+            $trustValidated,
+            $issuer,
+            $signedAt,
+            $claimGenerator !== '' ? $claimGenerator : null,
+            $editActions,
+            $digitalSourceTypes,
+            $codes
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $json
+     * @return array<string, mixed>
+     */
+    private function activeManifest(array $json): array
+    {
+        $manifests = (array)$json['manifests'];
+        $active = (string)($json['active_manifest'] ?? '');
+        if ($active !== '' && isset($manifests[$active]) && is_array($manifests[$active])) {
+            return $manifests[$active];
+        }
+        $first = reset($manifests);
+
+        return is_array($first) ? $first : [];
+    }
+
+    /**
+     * @param array<string, mixed> $manifest
+     * @return array{0: array<int, string>, 1: array<int, string>}
+     */
+    private function extractActions(array $manifest): array
+    {
+        $actions = [];
+        if (isset($manifest['assertion_store']['c2pa.actions']['actions'])) {
+            $actions = (array)$manifest['assertion_store']['c2pa.actions']['actions'];
+        } elseif (isset($manifest['assertions']) && is_array($manifest['assertions'])) {
+            foreach ($manifest['assertions'] as $assertion) {
+                if (is_array($assertion) && ($assertion['label'] ?? '') === 'c2pa.actions') {
+                    $actions = (array)($assertion['data']['actions'] ?? []);
+                    break;
+                }
+            }
+        }
+
+        $editActions = [];
+        $digitalSourceTypes = [];
+        foreach ($actions as $action) {
+            if (!is_array($action)) {
+                continue;
+            }
+            if (isset($action['action'])) {
+                $editActions[] = (string)$action['action'];
+            }
+            $dst = $action['parameters']['digitalSourceType'] ?? ($action['digitalSourceType'] ?? null);
+            if ($dst !== null && $dst !== '') {
+                $digitalSourceTypes[] = (string)$dst;
+            }
+        }
+
+        return [$editActions, array_values(array_unique($digitalSourceTypes))];
+    }
+
+    /**
+     * Collect all `code` values from the current-format validation_results
+     * (each section has success/informational/failure arrays).
+     *
+     * @param array<string, mixed> $validationResults
+     * @return array<int, string>
+     */
+    private function collectResultCodes(array $validationResults): array
+    {
+        $codes = [];
+        foreach ($validationResults as $section) {
+            if (!is_array($section)) {
+                continue;
+            }
+            foreach (['success', 'informational', 'failure'] as $bucket) {
+                foreach ((array)($section[$bucket] ?? []) as $entry) {
+                    if (is_array($entry) && isset($entry['code'])) {
+                        $codes[] = (string)$entry['code'];
+                    }
+                }
+            }
+        }
+
+        return $codes;
+    }
+
+    /**
+     * @param array<int, string> $codes
+     */
+    private function hasFailure(array $codes): bool
+    {
+        foreach ($codes as $code) {
+            $isSuccess = false;
+            foreach (self::SUCCESS_CODE_SUFFIXES as $suffix) {
+                if (substr($code, -strlen($suffix)) === $suffix) {
+                    $isSuccess = true;
+                    break;
+                }
+            }
+            if (!$isSuccess) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Run a command via proc_open with an argument array (no shell).
+     *
+     * @param array<int, string> $args
+     * @param array<string, string>|null $extraEnv
+     * @return array{0: int, 1: string, 2: string} [exitCode, stdout, stderr]
+     */
+    private function run(array $args, ?array $extraEnv, int $timeout): array
+    {
+        $descriptors = [
+            0 => ['pipe', 'r'],
+            1 => ['pipe', 'w'],
+            2 => ['pipe', 'w'],
+        ];
+
+        $env = null;
+        if ($extraEnv !== null) {
+            $current = getenv();
+            $env = array_merge(is_array($current) ? $current : [], $extraEnv);
+        }
+
+        $process = @proc_open($args, $descriptors, $pipes, null, $env);
+        if (!is_resource($process)) {
+            return [127, '', 'unable to start process'];
+        }
+
+        fclose($pipes[0]);
+        stream_set_blocking($pipes[1], false);
+        stream_set_blocking($pipes[2], false);
+
+        $stdout = '';
+        $stderr = '';
+        $exitCode = 0;
+        $deadline = microtime(true) + $timeout;
+
+        while (true) {
+            $stdout .= (string)stream_get_contents($pipes[1]);
+            $stderr .= (string)stream_get_contents($pipes[2]);
+
+            $status = proc_get_status($process);
+            if (!$status['running']) {
+                $exitCode = (int)$status['exitcode'];
+                break;
+            }
+            if (microtime(true) > $deadline) {
+                proc_terminate($process, 9);
+                $exitCode = 124;
+                break;
+            }
+            usleep(20000);
+        }
+
+        $stdout .= (string)stream_get_contents($pipes[1]);
+        $stderr .= (string)stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+        proc_close($process);
+
+        return [$exitCode, $stdout, $stderr];
+    }
+
+    /**
+     * @return array{binaryPath: string, trustAnchors: string}
+     */
+    private function loadConfig(): array
+    {
+        $raw = [];
+        try {
+            $raw = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get(self::EXT_KEY) ?: [];
+        } catch (\Throwable $e) {
+            $raw = [];
+        }
+
+        $binary = trim((string)($raw['c2patoolPath'] ?? ''));
+        if ($binary === '') {
+            $binary = '/usr/local/bin/c2patool';
+        }
+
+        return [
+            'binaryPath' => $binary,
+            'trustAnchors' => (string)($raw['c2paTrustAnchors'] ?? ''),
+        ];
+    }
+}

@@ -38,6 +38,16 @@
             body.className = 'ai-transparency__popover-body';
             body.textContent = content;
             box.appendChild(body);
+
+            // Optional "Content Credentials verified" badge, after the text.
+            if (trigger.getAttribute('data-ai-popover-verified') === '1') {
+                var verifiedLabel = trigger.getAttribute('data-ai-popover-verified-label') || '';
+                var verified = document.createElement('span');
+                verified.className = 'ai-transparency__popover-verified';
+                verified.textContent = '✓ ' + verifiedLabel;
+                box.appendChild(verified);
+            }
+
             trigger.appendChild(box);
 
             var toggle = function (show) {

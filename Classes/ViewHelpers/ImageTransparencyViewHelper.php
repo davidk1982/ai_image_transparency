@@ -76,6 +76,20 @@ final class ImageTransparencyViewHelper extends AbstractViewHelper
         // Unique id so the popover content can be programmatically associated (a11y).
         $popoverId = 'ai-transparency-popover-' . $file->getUid();
 
+        // Cryptographically verified Content Credentials (Phase 4) → optional badge.
+        $c2paVerified = (bool)$file->getProperty('ai_c2pa_verified');
+        $verifiedLabel = (string)(LocalizationUtility::translate('fe.verified', self::EXT_KEY) ?? '');
+
+        // HTML variant of the popover content for the Bootstrap html-popover: the
+        // user description is escaped here (single trusted source), the badge markup
+        // is static → safe to render as HTML.
+        $popoverHtml = htmlspecialchars($popoverContent, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        if ($c2paVerified && $verifiedLabel !== '') {
+            $popoverHtml .= '<span class="ai-transparency__popover-verified">✓ '
+                . htmlspecialchars($verifiedLabel, ENT_QUOTES | ENT_HTML5, 'UTF-8')
+                . '</span>';
+        }
+
         $this->includeAssets($popoverMode, $popoverContent !== '');
 
         $view = $this->createView();
@@ -88,10 +102,13 @@ final class ImageTransparencyViewHelper extends AbstractViewHelper
             'popoverLabel' => (string)(LocalizationUtility::translate('fe.popover.label', self::EXT_KEY) ?? ''),
             'description' => $description,
             'popoverContent' => $popoverContent,
+            'popoverHtml' => $popoverHtml,
             'popoverId' => $popoverId,
             'popoverMode' => $popoverMode,
             'showIcon' => $showIcon,
             'showText' => $showText,
+            'c2paVerified' => $c2paVerified,
+            'verifiedLabel' => $verifiedLabel,
         ]);
 
         return trim($view->render());

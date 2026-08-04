@@ -15,6 +15,10 @@
                 <source>AI transparency details</source>
                 <target>Détails sur la transparence de l'IA</target>
             </trans-unit>
+            <trans-unit id="fe.verified" resname="fe.verified">
+                <source>Verified</source>
+                <target>Vérifié</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

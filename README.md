@@ -46,6 +46,46 @@ Extension settings (`ext_conf_template.txt` → Extension Configuration):
 | `iconVariant` | `black` \| `white` \| `black-50` \| `white-50` | `black` | Default EU icon variant |
 | `showIcon` | `0` \| `1` | `1` | Show the EU icon |
 | `showText` | `0` \| `1` | `0` | Show the notice text next to the icon |
+| `c2patoolPath` | string | `/usr/local/bin/c2patool` | Absolute path to the c2patool binary (see below) |
+| `c2paTrustAnchors` | string | *(empty)* | Optional PEM trust-anchor list for C2PA |
+
+## C2PA verification (optional)
+
+Detection normally records only the **presence** of a C2PA / Content Credentials
+manifest (`ai_has_c2pa`) and caps confidence at 95, because embedded metadata is a
+claim, not proof. If the official **c2patool** is available, the extension additionally
+**verifies the manifest cryptographically** (signature + certificate chain). A verified
+manifest sets `ai_c2pa_verified` and raises `ai_confidence` to **100**.
+
+This is entirely optional — without the binary, detection silently falls back to the
+presence-only behaviour.
+
+This targets a **Linux web server** (the usual TYPO3 hosting). Other operating systems
+are out of scope here.
+
+**Which tool:** the official Content Authenticity Initiative CLI, `c2patool`, from the
+**`contentauth/c2pa-rs`** project (tested with **v0.27.4**). It is *not* any similarly
+named tool. Note: the old standalone `contentauth/c2patool` repository was archived in
+December 2024 — use `c2pa-rs`.
+
+1. Download the prebuilt **Linux** binary (asset
+   `c2patool-vX.Y.Z-x86_64-unknown-linux-gnu.tar.gz`) from
+   <https://github.com/contentauth/c2pa-rs/releases?q=c2patool> and unpack it. Needs
+   **glibc** (the standard on Debian/Ubuntu/RHEL) — it will not run on musl/Alpine images.
+2. Put `c2patool` on the server `PATH`, or set **`c2patoolPath`** to its absolute path
+   in the extension configuration.
+3. (Optional) Set **`c2paTrustAnchors`** to require the signing chain to lead to a
+   trusted root. Download the official **C2PA Trust List** from
+   <https://github.com/c2pa-org/conformance-public> (file `trust-list/C2PA-TRUST-LIST.pem`;
+   the old `contentcredentials.org/trust/anchors.pem` interim list is retired), save it
+   locally, and enter that **absolute file path** (e.g.
+   `/usr/local/lib/c2patool/trust/C2PA-TRUST-LIST.pem`) — a file path, not a URL.
+
+The output format is auto-detected, so both current (`validation_state`) and legacy
+(`validation_status`) c2patool versions work.
+
+Verification only runs for files that actually carry a manifest (gated on presence), so
+it adds no overhead for ordinary images and for the `ai:scan` command.
 
 ## Accessibility
 
