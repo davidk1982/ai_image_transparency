@@ -11,3 +11,11 @@ services:
   # so it must be public for constructor injection to resolve.
   DavidKohr\AiImageTransparency\Resource\AiMetadataExtractor:
     public: true
+
+  # Schedulable console command: ai:scan
+  DavidKohr\AiImageTransparency\Command\ScanCommand:
+    tags:
+      - name: 'console.command'
+        command: 'ai:scan'
+        description: 'Re-scan images in FAL and update AI transparency metadata.'
+        schedulable: true
