@@ -65,13 +65,8 @@ final class ImageTransparencyViewHelper extends AbstractViewHelper
         // description is maintained, so the disclosure text is always reachable.
         $popoverContent = $description !== '' ? $description : $noticeText;
 
-        // EU compliance guard: the disclosure must stay visible without interaction.
-        // If both visible elements were disabled, force the notice text.
+        // The EU icon is the visible disclosure (it should stay enabled).
         $showIcon = $config['showIcon'];
-        $showText = $config['showText'];
-        if (!$showIcon && !$showText) {
-            $showText = true;
-        }
 
         // Unique id so the popover content can be programmatically associated (a11y).
         $popoverId = 'ai-transparency-popover-' . $file->getUid();
@@ -79,6 +74,7 @@ final class ImageTransparencyViewHelper extends AbstractViewHelper
         // Cryptographically verified Content Credentials (Phase 4) → optional badge.
         $c2paVerified = (bool)$file->getProperty('ai_c2pa_verified');
         $verifiedLabel = (string)(LocalizationUtility::translate('fe.verified', self::EXT_KEY) ?? '');
+        $closeLabel = (string)(LocalizationUtility::translate('fe.close', self::EXT_KEY) ?? '');
 
         // HTML variant of the popover content for the Bootstrap html-popover: the
         // user description is escaped here (single trusted source), the badge markup
@@ -106,9 +102,9 @@ final class ImageTransparencyViewHelper extends AbstractViewHelper
             'popoverId' => $popoverId,
             'popoverMode' => $popoverMode,
             'showIcon' => $showIcon,
-            'showText' => $showText,
             'c2paVerified' => $c2paVerified,
             'verifiedLabel' => $verifiedLabel,
+            'closeLabel' => $closeLabel,
         ]);
 
         return trim($view->render());
@@ -143,7 +139,7 @@ final class ImageTransparencyViewHelper extends AbstractViewHelper
     }
 
     /**
-     * @return array{popoverMode: string, iconVariant: string, showIcon: bool, showText: bool}
+     * @return array{popoverMode: string, iconVariant: string, showIcon: bool}
      */
     private function getConfiguration(): array
     {
@@ -167,7 +163,6 @@ final class ImageTransparencyViewHelper extends AbstractViewHelper
             'popoverMode' => $popoverMode,
             'iconVariant' => $variant,
             'showIcon' => (bool)($raw['showIcon'] ?? true),
-            'showText' => (bool)($raw['showText'] ?? false),
         ];
     }
 

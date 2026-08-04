@@ -20,7 +20,7 @@
     align-items: center;
     gap: 0.35em;
     position: relative;
-    cursor: help;
+    cursor: pointer;
 }
 
 .ai-transparency__trigger:focus {
@@ -34,8 +34,11 @@
     bottom: calc(100% + 6px);
     left: 0;
     z-index: 1080;
-    max-width: 18rem;
-    padding: 0.5em 0.75em;
+    /* Wider than before, but never wider than the viewport (mobile-safe). */
+    max-width: 28rem;
+    max-width: min(28rem, calc(100vw - 1.5rem));
+    min-width: 12rem;
+    padding: 0.6em 2em 0.6em 0.85em;
     border-radius: 4px;
     background: #1c1c1c;
     color: #fff;
@@ -47,6 +50,34 @@
 
 .ai-transparency__popover[hidden] {
     display: none;
+}
+
+.ai-transparency__popover-close {
+    position: absolute;
+    top: 0.15em;
+    right: 0.2em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.6em;
+    height: 1.6em;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    opacity: 0.75;
+}
+
+.ai-transparency__popover-close svg {
+    display: block;
+    width: 1em;
+    height: 1em;
+}
+
+.ai-transparency__popover-close:hover,
+.ai-transparency__popover-close:focus {
+    opacity: 1;
 }
 
 .ai-transparency__popover-title {

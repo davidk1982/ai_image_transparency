@@ -24,6 +24,7 @@
                     <span class="ai-transparency__trigger" role="button" tabindex="0"
                           data-ai-popover-mode="native" data-ai-popover-content="{popoverContent}"
                           data-ai-popover-verified="{c2paVerified}" data-ai-popover-verified-label="{verifiedLabel}"
+                          data-ai-popover-close-label="{closeLabel}"
                           aria-label="{noticeText}" aria-haspopup="true" aria-expanded="false"
                           aria-describedby="{popoverId}">
                         <f:render section="Body" arguments="{_all}" />
@@ -44,9 +45,6 @@
     <f:if condition="{showIcon}">
         <img class="ai-transparency__icon" alt="{iconAlt}"
              src="{f:uri.resource(path: 'Icons/Eu/{iconFileName}', extensionName: 'AiImageTransparency')}" />
-    </f:if>
-    <f:if condition="{showText}">
-        <span class="ai-transparency__text">{noticeText}</span>
     </f:if>
 </f:section>
 </html>

@@ -45,7 +45,6 @@ Extension settings (`ext_conf_template.txt` → Extension Configuration):
 | `popoverMode` | `native` \| `bs4` \| `bs5` | `native` | Popover mechanism (no auto Bootstrap detection) |
 | `iconVariant` | `black` \| `white` \| `black-50` \| `white-50` | `black` | Default EU icon variant |
 | `showIcon` | `0` \| `1` | `1` | Show the EU icon |
-| `showText` | `0` \| `1` | `0` | Show the notice text next to the icon |
 | `c2patoolPath` | string | `/usr/local/bin/c2patool` | Absolute path to the c2patool binary (see below) |
 | `c2paTrustAnchors` | string | *(empty)* | Optional PEM trust-anchor list for C2PA |
 
@@ -91,8 +90,8 @@ it adds no overhead for ordinary images and for the `ai:scan` command.
 
 The interactive trigger exposes the disclosure via `aria-label`, associates the
 popover via `aria-describedby` / `aria-expanded`, and the native popover is
-operable by keyboard (Enter / Space / Escape). A visible disclosure is guaranteed
-even if both `showIcon` and `showText` are disabled.
+operable by keyboard (Enter / Space / Escape). The always-visible EU icon
+(`showIcon`, on by default) carries the disclosure without interaction.
 
 ## EU icons
 

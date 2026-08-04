@@ -19,6 +19,10 @@
                 <source>Verified</source>
                 <target>Verificado</target>
             </trans-unit>
+            <trans-unit id="fe.close" resname="fe.close">
+                <source>Close</source>
+                <target>Cerrar</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

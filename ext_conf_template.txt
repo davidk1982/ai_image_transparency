@@ -7,9 +7,6 @@ iconVariant = black
 # cat=frontend/enable/30; type=boolean; label=Show the EU transparency icon
 showIcon = 1
 
-# cat=frontend/enable/40; type=boolean; label=Show the transparency notice text next to the icon (off by default — the icon is the sole trigger and the notice is shown inside the popover)
-showText = 0
-
 # cat=detection/c2pa/10; type=string; label=c2patool binary path (optional): Enables cryptographic C2PA verification. Requires the official Content Authenticity Initiative tool "c2patool" from the contentauth/c2pa-rs project, installed on the Linux web server. Linux binary — https://github.com/contentauth/c2pa-rs/releases?q=c2patool (asset c2patool-vX.Y.Z-x86_64-unknown-linux-gnu.tar.gz). Tested with 0.27.4. An absolute path is recommended because php-fpm's PATH often omits /usr/local/bin, a bare name only works if it is on the server PATH. Verification is silently skipped when the binary is not found (detection then falls back to presence-only).
 c2patoolPath = /usr/local/bin/c2patool
 

@@ -15,6 +15,9 @@
             <trans-unit id="fe.verified" resname="fe.verified">
                 <source>Verified</source>
             </trans-unit>
+            <trans-unit id="fe.close" resname="fe.close">
+                <source>Close</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>
