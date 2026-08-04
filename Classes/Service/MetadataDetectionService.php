@@ -24,6 +24,18 @@ final class MetadataDetectionService
     public const STATUS_GENERATED = 2;
 
     /**
+     * Confidence bonus when a C2PA manifest is present alongside the authoritative
+     * XMP signal (two embedded sources agree).
+     */
+    private const CONFIDENCE_C2PA_BONUS = 5;
+
+    /**
+     * Ceiling for self-declared/present-but-unverified signals. 96–100 is reserved
+     * for cryptographically *verified* C2PA provenance (Phase 4).
+     */
+    private const CONFIDENCE_CORROBORATED_MAX = 95;
+
+    /**
      * Lower-cased needles mapped to a canonical display name for known AI tools.
      *
      * @var array<string, string>
@@ -105,6 +117,16 @@ final class MetadataDetectionService
                 $status = $mapped['status'];
                 $confidence = $mapped['confidence'];
                 $source = 'xmp';
+
+                // Corroboration: a present C2PA manifest backs the self-declared
+                // XMP signal, so raise confidence a notch. The value stays capped
+                // (96-100 is reserved for cryptographically verified C2PA, Phase 4).
+                if ($c2paPresent) {
+                    $confidence = min(
+                        self::CONFIDENCE_CORROBORATED_MAX,
+                        $confidence + self::CONFIDENCE_C2PA_BONUS
+                    );
+                }
             }
         }
 

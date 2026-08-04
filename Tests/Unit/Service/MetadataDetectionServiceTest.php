@@ -98,6 +98,19 @@ final class MetadataDetectionServiceTest extends TestCase
         self::assertSame('c2pa', $result->getSource());
     }
 
+    public function testC2paCorroborationRaisesConfidence(): void
+    {
+        $contents = "\x00jumb\x00 c2pa store "
+            . $this->xmp($this->digitalSourceType('trainedAlgorithmicMedia'));
+        $result = $this->service()->detect($this->fileWith($contents));
+
+        self::assertSame(MetadataDetectionService::STATUS_GENERATED, $result->getStatus());
+        self::assertTrue($result->hasC2pa());
+        // 90 (self-declared) + 5 (C2PA corroboration), capped at 95.
+        self::assertSame(95, $result->getConfidence());
+        self::assertSame('xmp', $result->getSource());
+    }
+
     public function testPlainFileYieldsNoFinding(): void
     {
         $result = $this->service()->detect($this->fileWith('nothing to see here'));
