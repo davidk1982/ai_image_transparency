@@ -36,6 +36,21 @@ final class AiStatisticsRepository
     }
 
     /**
+     * Execute a SELECT query builder version-safely: TYPO3 v12/13 use
+     * executeQuery() (execute() was removed in v13), v11 only has execute().
+     * The returned Statement/Result exposes fetchOne/fetchAssociative/
+     * fetchAllAssociative in both.
+     *
+     * @return \Doctrine\DBAL\Result|\Doctrine\DBAL\Driver\Statement|object
+     */
+    private function run(\TYPO3\CMS\Core\Database\Query\QueryBuilder $queryBuilder)
+    {
+        return method_exists($queryBuilder, 'executeQuery')
+            ? $queryBuilder->executeQuery()
+            : $queryBuilder->execute();
+    }
+
+    /**
      * Restrict every query to the storages the backend user may access, and
      * optionally to one selected storage. Multi-domain GDPR safeguard: without
      * this, one editor could see another domain's file statistics.
@@ -91,7 +106,7 @@ final class AiStatisticsRepository
             );
         $this->applyStorageScope($queryBuilder, 'storage');
 
-        return (int)$queryBuilder->execute()->fetchOne();
+        return (int)$this->run($queryBuilder)->fetchOne();
     }
 
     /**
@@ -104,11 +119,10 @@ final class AiStatisticsRepository
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable('sys_file_metadata');
         $this->joinImages($queryBuilder);
 
-        $rows = $queryBuilder
+        $queryBuilder
             ->addSelectLiteral('m.ai_status AS status', 'COUNT(m.uid) AS cnt')
-            ->groupBy('m.ai_status')
-            ->execute()
-            ->fetchAllAssociative();
+            ->groupBy('m.ai_status');
+        $rows = $this->run($queryBuilder)->fetchAllAssociative();
 
         $result = [];
         foreach ($rows as $row) {
@@ -126,11 +140,10 @@ final class AiStatisticsRepository
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable('sys_file_metadata');
         $this->joinImages($queryBuilder);
 
-        $rows = $queryBuilder
+        $queryBuilder
             ->addSelectLiteral('m.ai_detection_source AS src', 'COUNT(m.uid) AS cnt')
-            ->groupBy('m.ai_detection_source')
-            ->execute()
-            ->fetchAllAssociative();
+            ->groupBy('m.ai_detection_source');
+        $rows = $this->run($queryBuilder)->fetchAllAssociative();
 
         $result = [];
         foreach ($rows as $row) {
@@ -149,11 +162,11 @@ final class AiStatisticsRepository
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable('sys_file_metadata');
         $this->joinImages($queryBuilder);
 
-        return (int)$queryBuilder
+        $queryBuilder
             ->count('m.uid')
-            ->andWhere($queryBuilder->expr()->eq('m.' . $column, $queryBuilder->createNamedParameter(1, Connection::PARAM_INT)))
-            ->execute()
-            ->fetchOne();
+            ->andWhere($queryBuilder->expr()->eq('m.' . $column, $queryBuilder->createNamedParameter(1, Connection::PARAM_INT)));
+
+        return (int)$this->run($queryBuilder)->fetchOne();
     }
 
     private function countManual(): int
@@ -161,11 +174,11 @@ final class AiStatisticsRepository
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable('sys_file_metadata');
         $this->joinImages($queryBuilder);
 
-        return (int)$queryBuilder
+        $queryBuilder
             ->count('m.uid')
-            ->andWhere($queryBuilder->expr()->eq('m.ai_detection_source', $queryBuilder->createNamedParameter('manual')))
-            ->execute()
-            ->fetchOne();
+            ->andWhere($queryBuilder->expr()->eq('m.ai_detection_source', $queryBuilder->createNamedParameter('manual')));
+
+        return (int)$this->run($queryBuilder)->fetchOne();
     }
 
     /**
@@ -181,7 +194,7 @@ final class AiStatisticsRepository
         $this->restrictToInventory($queryBuilder);
         $this->applyFilters($queryBuilder, $filters);
 
-        return $queryBuilder
+        $queryBuilder
             ->addSelectLiteral(
                 'm.uid AS metaUid',
                 'm.file AS fileUid',
@@ -196,9 +209,9 @@ final class AiStatisticsRepository
             )
             ->orderBy('m.uid', 'DESC')
             ->setMaxResults($limit)
-            ->setFirstResult($offset)
-            ->execute()
-            ->fetchAllAssociative();
+            ->setFirstResult($offset);
+
+        return $this->run($queryBuilder)->fetchAllAssociative();
     }
 
     /**
@@ -211,7 +224,9 @@ final class AiStatisticsRepository
         $this->restrictToInventory($queryBuilder);
         $this->applyFilters($queryBuilder, $filters);
 
-        return (int)$queryBuilder->count('m.uid')->execute()->fetchOne();
+        $queryBuilder->count('m.uid');
+
+        return (int)$this->run($queryBuilder)->fetchOne();
     }
 
     /**
@@ -227,7 +242,7 @@ final class AiStatisticsRepository
         $this->restrictToInventory($queryBuilder);
         $this->applyFilters($queryBuilder, $filters);
 
-        return $queryBuilder
+        $queryBuilder
             ->addSelectLiteral(
                 'm.ai_status AS aiStatus',
                 'm.ai_tool AS aiTool',
@@ -238,9 +253,9 @@ final class AiStatisticsRepository
                 'f.identifier AS identifier'
             )
             ->orderBy('m.uid', 'DESC')
-            ->setMaxResults($limit)
-            ->execute()
-            ->fetchAllAssociative();
+            ->setMaxResults($limit);
+
+        return $this->run($queryBuilder)->fetchAllAssociative();
     }
 
     /**
@@ -256,12 +271,11 @@ final class AiStatisticsRepository
         $this->joinImages($queryBuilder);
         $this->restrictToInventory($queryBuilder);
 
-        $rows = $queryBuilder
+        $queryBuilder
             ->addSelectLiteral('DISTINCT m.ai_detection_source AS src')
             ->andWhere($queryBuilder->expr()->neq('m.ai_detection_source', $queryBuilder->createNamedParameter('')))
-            ->orderBy('m.ai_detection_source', 'ASC')
-            ->execute()
-            ->fetchAllAssociative();
+            ->orderBy('m.ai_detection_source', 'ASC');
+        $rows = $this->run($queryBuilder)->fetchAllAssociative();
 
         return array_map(static function (array $row): string {
             return (string)$row['src'];

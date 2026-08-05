@@ -198,8 +198,14 @@ final class ScanCommand extends Command
             $queryBuilder->setMaxResults($limit);
         }
 
+        // Version-safe execution: v13 removed QueryBuilder::execute() (use
+        // executeQuery()); v11 only has execute().
+        $result = method_exists($queryBuilder, 'executeQuery')
+            ? $queryBuilder->executeQuery()
+            : $queryBuilder->execute();
+
         $uids = [];
-        foreach ($queryBuilder->execute()->fetchAllAssociative() as $row) {
+        foreach ($result->fetchAllAssociative() as $row) {
             $uids[] = (int)$row['uid'];
         }
 
