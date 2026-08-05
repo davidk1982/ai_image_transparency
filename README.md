@@ -4,9 +4,31 @@ TYPO3 extension for **EU AI Act (Article 50)** transparency of AI-generated and
 AI-modified images. It lets editors label images in FAL, detects existing metadata
 automatically, and renders the official EU disclosure label in the frontend.
 
-- **Compatibility:** TYPO3 `^11.5 || ^12.4 || ^13.4`, PHP 7.4–8.4
 - **Composer:** `davidkohr/ai-image-transparency`
 - **Extension key:** `ai_image_transparency`
+
+## Compatibility
+
+Runs on TYPO3 **v11.5, v12.4 and v13.4** from a single codebase
+(`typo3/cms-core: ^11.5 || ^12.4 || ^13.4`), PHP **7.4–8.4**.
+
+| TYPO3 | PHP | Status |
+|---|---|---|
+| 11.5 LTS | 7.4 – 8.3 | Supported — tested live (DDEV) |
+| 12.4 LTS | 8.1 – 8.4 | Supported |
+| 13.4 LTS | 8.2 – 8.4 | Supported — backend module verified |
+
+Cross-version differences are handled internally, so the same package works on all
+three without configuration:
+
+- **Backend module registration** — `Configuration/Backend/Modules.php` on v12/v13;
+  `ExtensionManagementUtility::addModule()` in `ext_tables.php` on v11.
+- **Database queries** — the QueryBuilder is executed via `executeQuery()` on v12/v13
+  (Doctrine DBAL 3) and `execute()` on v11 (DBAL 2), selected at runtime.
+- **Module rendering** — `ModuleTemplate::renderResponse()` on v13; the deprecated
+  `setContent()` / `renderContent()` path on v11/v12.
+- **UI styling** — the module UI ships self-contained CSS and does not depend on the
+  backend Bootstrap version (BS4 on v11, BS5 on v12.4+).
 
 ## Features
 
