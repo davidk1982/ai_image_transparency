@@ -179,7 +179,7 @@ final class DashboardController
             'storageName' => $this->currentStorageName(),
             'items' => $this->decorateRows($rows, $returnUrl),
             'filters' => $filters,
-            'sources' => array_keys($this->statisticsRepository->getOverview()['bySource']),
+            'sources' => $this->sourceOptions(),
             'total' => $total,
             'page' => $page,
             'pageCount' => $pageCount,
@@ -356,6 +356,29 @@ final class DashboardController
                 'active' => $active === 'list',
             ],
         ];
+    }
+
+    /**
+     * Source filter options (value = raw detection source, label = human-readable),
+     * derived from the sources actually present in the inventory.
+     *
+     * @return array<int, array<string, string>>
+     */
+    private function sourceOptions(): array
+    {
+        $labels = [
+            'c2pa' => 'C2PA',
+            'xmp' => 'XMP / IPTC',
+            'iptc' => 'IPTC',
+            'exif' => 'EXIF',
+            'manual' => 'Manual',
+        ];
+        $options = [];
+        foreach ($this->statisticsRepository->distinctInventorySources() as $source) {
+            $options[] = ['value' => $source, 'label' => $labels[$source] ?? ucfirst($source)];
+        }
+
+        return $options;
     }
 
     private function createView(string $template): StandaloneView

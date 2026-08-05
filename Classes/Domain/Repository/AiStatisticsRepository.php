@@ -244,6 +244,31 @@ final class AiStatisticsRepository
     }
 
     /**
+     * Distinct detection sources that actually occur among flagged images
+     * (the inventory). Used to build the list's "source" filter so it never
+     * offers values that cannot match (e.g. the overview's empty "none" bucket).
+     *
+     * @return array<int, string>
+     */
+    public function distinctInventorySources(): array
+    {
+        $queryBuilder = $this->connectionPool->getQueryBuilderForTable('sys_file_metadata');
+        $this->joinImages($queryBuilder);
+        $this->restrictToInventory($queryBuilder);
+
+        $rows = $queryBuilder
+            ->addSelectLiteral('DISTINCT m.ai_detection_source AS src')
+            ->andWhere($queryBuilder->expr()->neq('m.ai_detection_source', $queryBuilder->createNamedParameter('')))
+            ->orderBy('m.ai_detection_source', 'ASC')
+            ->execute()
+            ->fetchAllAssociative();
+
+        return array_map(static function (array $row): string {
+            return (string)$row['src'];
+        }, $rows);
+    }
+
+    /**
      * The dashboard list is the "AI inventory": only flagged images
      * (ai_status = modified or generated), not the whole file storage.
      */

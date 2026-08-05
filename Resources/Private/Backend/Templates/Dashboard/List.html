@@ -23,7 +23,7 @@
             <select name="source">
                 <option value=""<f:if condition="{filters.source} == ''"> selected</f:if>>All</option>
                 <f:for each="{sources}" as="src">
-                    <option value="{src}"<f:if condition="{filters.source} == {src}"> selected</f:if>>{src}</option>
+                    <option value="{src.value}"<f:if condition="{filters.source} == {src.value}"> selected</f:if>>{src.label}</option>
                 </f:for>
             </select>
         </label>
