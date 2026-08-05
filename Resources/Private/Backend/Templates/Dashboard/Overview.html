@@ -3,7 +3,9 @@
 <div class="ait-dashboard">
 
     <f:render partial="Navigation" arguments="{nav: nav}" />
-    <f:render partial="StorageSwitch" arguments="{storageSwitch: storageSwitch}" />
+    <f:if condition="{storageName}">
+        <p class="ait-scope">Storage: <strong>{storageName}</strong></p>
+    </f:if>
 
     <div class="ait-kpis">
         <div class="ait-kpi">
@@ -47,9 +49,9 @@
                 </svg>
             </div>
             <ul class="ait-legend">
-                <li><span class="ait-legend__swatch" style="background:#b8123b"></span> AI-generated: <strong>{overview.byStatus.generated}</strong></li>
-                <li><span class="ait-legend__swatch" style="background:#c8830a"></span> partially AI: <strong>{overview.byStatus.modified}</strong></li>
-                <li><span class="ait-legend__swatch" style="background:#2b7a2b"></span> Original: <strong>{overview.byStatus.original}</strong></li>
+                <li><span class="ait-legend__swatch" style="background:#2b7a2b"></span> AI-generated: <strong>{overview.byStatus.generated}</strong></li>
+                <li><span class="ait-legend__swatch" style="background:#1f8a70"></span> partially AI: <strong>{overview.byStatus.modified}</strong></li>
+                <li><span class="ait-legend__swatch" style="background:#5b6b7a"></span> Original: <strong>{overview.byStatus.original}</strong></li>
                 <li><span class="ait-legend__swatch" style="background:#8a8a8a"></span> Unknown: <strong>{overview.byStatus.unknown}</strong></li>
             </ul>
         </section>

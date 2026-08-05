@@ -52,9 +52,14 @@ final class DashboardController
     private $storageMap = [];
 
     /**
-     * @var int Currently selected storage uid (0 = none/empty).
+     * @var int Currently selected storage uid (0 = all accessible).
      */
     private $currentStorage = 0;
+
+    /**
+     * @var string Raw combined identifier from the file storage tree (e.g. "116:/").
+     */
+    private $currentId = '';
 
     public function __construct(
         ModuleTemplateFactory $moduleTemplateFactory,
@@ -84,8 +89,10 @@ final class DashboardController
     }
 
     /**
-     * Determine the accessible storages (BE user file mounts; admin = all),
-     * validate the ?storage parameter against them, and scope the repository.
+     * Determine the accessible storages (BE user file mounts; admin = all) and
+     * read the storage selected in the file storage tree (the `id` combined
+     * identifier, e.g. "116:/"), then scope the repository. GDPR: a selection
+     * outside the accessible storages yields no results.
      */
     private function resolveStorageScope(ServerRequestInterface $request): void
     {
@@ -98,51 +105,40 @@ final class DashboardController
         }
         $allowed = array_keys($this->storageMap);
 
-        $requested = (int)($request->getQueryParams()['storage'] ?? 0);
-        if ($requested > 0 && in_array($requested, $allowed, true)) {
-            $this->currentStorage = $requested;
-        } else {
-            // Default to the first accessible storage (scope to one), 0 if none.
-            $this->currentStorage = $allowed[0] ?? 0;
+        // The file storage tree passes the selected node as `id` = "<storageUid>:/path/".
+        $this->currentId = (string)($request->getQueryParams()['id'] ?? '');
+        $this->currentStorage = 0;
+        if ($this->currentId !== '' && strpos($this->currentId, ':') !== false) {
+            $this->currentStorage = (int)explode(':', $this->currentId)[0];
         }
 
-        $this->statisticsRepository->restrictToStorages($allowed, $this->currentStorage);
+        // No selection → aggregate over all accessible storages; a selection is
+        // honoured only when accessible (otherwise restrictToStorages yields none).
+        $selected = $this->currentStorage > 0 ? $this->currentStorage : null;
+        $this->statisticsRepository->restrictToStorages($allowed, $selected);
     }
 
     /**
-     * Build a module URL that always carries the current storage scope.
+     * Build a module URL that carries the current file-tree selection (id), so
+     * the selected storage persists across filters, paging and export.
      *
      * @param array<string, mixed> $params
      */
     private function url(array $params): string
     {
-        if ($this->currentStorage > 0) {
-            $params['storage'] = $this->currentStorage;
+        if ($this->currentId !== '') {
+            $params['id'] = $this->currentId;
         }
 
         return (string)$this->uriBuilder->buildUriFromRoute(self::MODULE_ROUTE, $params);
     }
 
     /**
-     * Storage switch links (only meaningful when the user can access more than one).
-     *
-     * @return array<int, array<string, mixed>>
+     * Name of the currently selected storage (empty when none/all).
      */
-    private function storageSwitch(string $action): array
+    private function currentStorageName(): string
     {
-        if (count($this->storageMap) < 2) {
-            return [];
-        }
-        $links = [];
-        foreach ($this->storageMap as $uid => $name) {
-            $links[] = [
-                'name' => $name,
-                'href' => (string)$this->uriBuilder->buildUriFromRoute(self::MODULE_ROUTE, ['action' => $action, 'storage' => $uid]),
-                'active' => $uid === $this->currentStorage,
-            ];
-        }
-
-        return $links;
+        return $this->storageMap[$this->currentStorage] ?? '';
     }
 
     private function overviewAction(ServerRequestInterface $request): ResponseInterface
@@ -152,7 +148,7 @@ final class DashboardController
         $view = $this->createView('Overview');
         $view->assignMultiple([
             'nav' => $this->navigation('overview'),
-            'storageSwitch' => $this->storageSwitch('overview'),
+            'storageName' => $this->currentStorageName(),
             'overview' => $overview,
             'donut' => $this->statusDonut($overview['byStatus']),
         ]);
@@ -172,15 +168,15 @@ final class DashboardController
         $returnUrl = $this->url(['action' => 'list', 'page' => $page] + $this->filterQuery($filters));
 
         // A GET form drops the action URL's query string, so pass path + the
-        // route/token/action/storage params as hidden fields to keep them intact.
-        $moduleUri = $this->uriBuilder->buildUriFromRoute(self::MODULE_ROUTE, $this->currentStorage > 0 ? ['action' => 'list', 'storage' => $this->currentStorage] : ['action' => 'list']);
+        // route/token/action/id params as hidden fields to keep them intact.
+        $moduleUri = $this->uriBuilder->buildUriFromRoute(self::MODULE_ROUTE, $this->currentId !== '' ? ['action' => 'list', 'id' => $this->currentId] : ['action' => 'list']);
         $formHidden = [];
         parse_str($moduleUri->getQuery(), $formHidden);
 
         $view = $this->createView('List');
         $view->assignMultiple([
             'nav' => $this->navigation('list'),
-            'storageSwitch' => $this->storageSwitch('list'),
+            'storageName' => $this->currentStorageName(),
             'items' => $this->decorateRows($rows, $returnUrl),
             'filters' => $filters,
             'sources' => array_keys($this->statisticsRepository->getOverview()['bySource']),
@@ -403,9 +399,9 @@ final class DashboardController
     private function statusDonut(array $byStatus): array
     {
         $colors = [
-            'generated' => '#b8123b',
-            'modified' => '#c8830a',
-            'original' => '#2b7a2b',
+            'generated' => '#2b7a2b',
+            'modified' => '#1f8a70',
+            'original' => '#5b6b7a',
             'unknown' => '#8a8a8a',
         ];
         $total = array_sum($byStatus);
