@@ -95,7 +95,6 @@ final class ImageTransparencyViewHelper extends AbstractViewHelper
             'variant' => $variant,
             'iconFileName' => $concept . '-' . $variant . '.svg',
             'noticeText' => $noticeText,
-            'popoverLabel' => (string)(LocalizationUtility::translate('fe.popover.label', self::EXT_KEY) ?? ''),
             'description' => $description,
             'popoverContent' => $popoverContent,
             'popoverHtml' => $popoverHtml,

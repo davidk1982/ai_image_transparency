@@ -11,10 +11,6 @@
                 <source>This image was modified with artificial intelligence.</source>
                 <target>Αυτή η εικόνα τροποποιήθηκε με τεχνητή νοημοσύνη.</target>
             </trans-unit>
-            <trans-unit id="fe.popover.label" resname="fe.popover.label">
-                <source>AI transparency details</source>
-                <target>Λεπτομέρειες διαφάνειας τεχνητής νοημοσύνης</target>
-            </trans-unit>
             <trans-unit id="fe.verified" resname="fe.verified">
                 <source>Verified</source>
                 <target>Επαληθευμένο</target>

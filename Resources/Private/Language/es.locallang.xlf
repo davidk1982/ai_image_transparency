@@ -11,10 +11,6 @@
                 <source>This image was modified with artificial intelligence.</source>
                 <target>Esta imagen ha sido modificada con inteligencia artificial.</target>
             </trans-unit>
-            <trans-unit id="fe.popover.label" resname="fe.popover.label">
-                <source>AI transparency details</source>
-                <target>Detalles de transparencia de la IA</target>
-            </trans-unit>
             <trans-unit id="fe.verified" resname="fe.verified">
                 <source>Verified</source>
                 <target>Verificado</target>

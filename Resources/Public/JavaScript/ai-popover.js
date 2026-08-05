@@ -35,7 +35,6 @@
             trigger.setAttribute('data-ai-popover-ready', '1');
 
             var content = trigger.getAttribute('data-ai-popover-content') || '';
-            var title = trigger.getAttribute('data-ai-popover-title') || '';
             var box = document.createElement('span');
             box.className = 'ai-transparency__popover';
             // Associate the box with the trigger for assistive technology.
@@ -44,12 +43,6 @@
                 box.id = boxId;
             }
             box.hidden = true;
-            if (title !== '') {
-                var header = document.createElement('span');
-                header.className = 'ai-transparency__popover-title';
-                header.textContent = title;
-                box.appendChild(header);
-            }
             var body = document.createElement('span');
             body.className = 'ai-transparency__popover-body';
             body.textContent = content;

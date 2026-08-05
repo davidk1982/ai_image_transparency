@@ -80,12 +80,6 @@
     opacity: 1;
 }
 
-.ai-transparency__popover-title {
-    display: block;
-    margin-bottom: 0.25em;
-    font-weight: 600;
-}
-
 .ai-transparency__popover-body {
     display: block;
 }
