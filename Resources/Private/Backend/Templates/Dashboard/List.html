@@ -1,0 +1,86 @@
+<html data-namespace-typo3-fluid="true"
+      xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers">
+<div class="ait-dashboard">
+
+    <f:render partial="Navigation" arguments="{nav: nav}" />
+
+    <form class="ait-filters" method="get" action="{formAction}">
+        <f:for each="{formHidden}" as="val" key="key">
+            <input type="hidden" name="{key}" value="{val}" />
+        </f:for>
+        <f:variable name="sv">{filters.status}</f:variable>
+        <label class="ait-filters__field">Status
+            <select name="status">
+                <option value=""<f:if condition="{sv} == ''"> selected</f:if>>All flagged</option>
+                <option value="2"<f:if condition="{sv} == '2'"> selected</f:if>>AI-generated</option>
+                <option value="1"<f:if condition="{sv} == '1'"> selected</f:if>>Partially AI</option>
+            </select>
+        </label>
+        <label class="ait-filters__field">Source
+            <select name="source">
+                <option value=""<f:if condition="{filters.source} == ''"> selected</f:if>>All</option>
+                <f:for each="{sources}" as="src">
+                    <option value="{src}"<f:if condition="{filters.source} == {src}"> selected</f:if>>{src}</option>
+                </f:for>
+            </select>
+        </label>
+        <label class="ait-filters__field">Min. confidence
+            <input type="number" name="minConfidence" min="0" max="100" value="{filters.minConfidence}" />
+        </label>
+        <label class="ait-filters__check"><input type="checkbox" name="verified" value="1"<f:if condition="{filters.verified}"> checked</f:if> /> verified only</label>
+        <button type="submit" class="ait-btn">Filter</button>
+    </form>
+
+    <div class="ait-toolbar">
+        <span class="ait-result-count">{total} image(s)</span>
+        <span class="ait-toolbar__spacer"></span>
+        <a class="ait-btn" href="{exportCsvUrl}">Export CSV</a>
+        <a class="ait-btn" href="{exportJsonUrl}">Export JSON</a>
+    </div>
+
+    <table class="ait-table">
+        <thead>
+            <tr>
+                <th></th>
+                <th>File</th>
+                <th>Status</th>
+                <th>Tool</th>
+                <th>Conf.</th>
+                <th>C2PA</th>
+                <th>Verified</th>
+                <th>Source</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            <f:for each="{items}" as="item">
+                <tr>
+                    <td class="ait-table__thumb">
+                        <f:if condition="{item.thumbUrl}">
+                            <img src="{item.thumbUrl}" alt="" width="40" height="40" />
+                        </f:if>
+                    </td>
+                    <td><span title="{item.identifier}">{item.filename}</span></td>
+                    <td><span class="ait-badge ait-badge--{item.statusKey}">{item.statusKey}</span></td>
+                    <td>{item.tool}</td>
+                    <td>{item.confidence}<f:if condition="{item.confidence}">%</f:if></td>
+                    <td><f:if condition="{item.hasC2pa}">✓</f:if></td>
+                    <td><f:if condition="{item.verified}"><span class="ait-yes">✓</span></f:if></td>
+                    <td class="ait-mono">{item.source}</td>
+                    <td><a class="ait-link" href="{item.editUrl}">Edit</a></td>
+                </tr>
+            </f:for>
+            <f:if condition="{items -> f:count()} == 0">
+                <tr><td colspan="9" class="ait-empty">No images match the filter.</td></tr>
+            </f:if>
+        </tbody>
+    </table>
+
+    <div class="ait-pager">
+        <f:if condition="{prevUrl}"><a class="ait-btn" href="{prevUrl}">‹ Prev</a></f:if>
+        <span class="ait-pager__info">Page {page} / {pageCount}</span>
+        <f:if condition="{nextUrl}"><a class="ait-btn" href="{nextUrl}">Next ›</a></f:if>
+    </div>
+
+</div>
+</html>

@@ -1,0 +1,70 @@
+<html data-namespace-typo3-fluid="true"
+      xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers">
+<div class="ait-dashboard">
+
+    <f:render partial="Navigation" arguments="{nav: nav}" />
+
+    <div class="ait-kpis">
+        <div class="ait-kpi">
+            <span class="ait-kpi__value">{overview.totalImages}</span>
+            <span class="ait-kpi__label">Total images</span>
+        </div>
+        <div class="ait-kpi ait-kpi--ai">
+            <span class="ait-kpi__value">{overview.aiCount}</span>
+            <span class="ait-kpi__label">AI images</span>
+        </div>
+        <div class="ait-kpi">
+            <span class="ait-kpi__value">{overview.hasC2pa}</span>
+            <span class="ait-kpi__label">with C2PA</span>
+        </div>
+        <div class="ait-kpi ait-kpi--verified">
+            <span class="ait-kpi__value">{overview.verified}</span>
+            <span class="ait-kpi__label">verified</span>
+        </div>
+        <div class="ait-kpi">
+            <span class="ait-kpi__value">{overview.manual}</span>
+            <span class="ait-kpi__label">manually labelled</span>
+        </div>
+        <div class="ait-kpi">
+            <span class="ait-kpi__value">{overview.byStatus.unknown}</span>
+            <span class="ait-kpi__label">unknown</span>
+        </div>
+    </div>
+
+    <div class="ait-charts">
+        <section class="ait-card">
+            <h3 class="ait-card__title">Status distribution</h3>
+            <div class="ait-donut">
+                <svg viewBox="0 0 36 36" role="img" aria-label="Status distribution">
+                    <circle class="ait-donut__bg" cx="18" cy="18" r="15.9155" fill="none" stroke-width="4"/>
+                    <f:for each="{donut}" as="seg">
+                        <circle cx="18" cy="18" r="15.9155" fill="none"
+                                stroke="{seg.color}" stroke-width="4"
+                                stroke-dasharray="{seg.dash} {seg.gap}"
+                                stroke-dashoffset="{seg.offset}"/>
+                    </f:for>
+                </svg>
+            </div>
+            <ul class="ait-legend">
+                <li><span class="ait-legend__swatch" style="background:#b8123b"></span> AI-generated: <strong>{overview.byStatus.generated}</strong></li>
+                <li><span class="ait-legend__swatch" style="background:#c8830a"></span> partially AI: <strong>{overview.byStatus.modified}</strong></li>
+                <li><span class="ait-legend__swatch" style="background:#2b7a2b"></span> Original: <strong>{overview.byStatus.original}</strong></li>
+                <li><span class="ait-legend__swatch" style="background:#8a8a8a"></span> Unknown: <strong>{overview.byStatus.unknown}</strong></li>
+            </ul>
+        </section>
+
+        <section class="ait-card">
+            <h3 class="ait-card__title">Detection source</h3>
+            <ul class="ait-bars">
+                <f:for each="{overview.bySource}" as="cnt" key="src">
+                    <li class="ait-bars__row">
+                        <span class="ait-bars__label">{src}</span>
+                        <span class="ait-bars__value">{cnt}</span>
+                    </li>
+                </f:for>
+            </ul>
+        </section>
+    </div>
+
+</div>
+</html>

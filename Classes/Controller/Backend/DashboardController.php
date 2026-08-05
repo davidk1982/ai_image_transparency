@@ -1,0 +1,361 @@
+<?php
+
+declare(strict_types=1);
+
+namespace DavidKohr\AiImageTransparency\Controller\Backend;
+
+use DavidKohr\AiImageTransparency\Domain\Repository\AiStatisticsRepository;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use TYPO3\CMS\Backend\Routing\UriBuilder;
+use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
+use TYPO3\CMS\Core\Http\HtmlResponse;
+use TYPO3\CMS\Core\Http\Response;
+use TYPO3\CMS\Core\Page\PageRenderer;
+use TYPO3\CMS\Core\Resource\ProcessedFile;
+use TYPO3\CMS\Core\Resource\ResourceFactory;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Fluid\View\StandaloneView;
+
+/**
+ * Backend module "AI Transparency" — dashboard (overview + filterable list).
+ *
+ * A single route target dispatches on the `action` query parameter, so it works
+ * with the one route v11 addModule() registers and the v12/13 Modules.php route.
+ * The body is rendered with a StandaloneView (no Bootstrap markup) and injected
+ * into the core ModuleTemplate.
+ */
+final class DashboardController
+{
+    private const EXT_KEY = 'ai_image_transparency';
+    private const MODULE_ROUTE = 'file_AiTransparency';
+    private const PAGE_SIZE = 25;
+
+    /**
+     * @var ModuleTemplateFactory
+     */
+    private $moduleTemplateFactory;
+
+    /**
+     * @var AiStatisticsRepository
+     */
+    private $statisticsRepository;
+
+    /**
+     * @var UriBuilder
+     */
+    private $uriBuilder;
+
+    public function __construct(
+        ModuleTemplateFactory $moduleTemplateFactory,
+        AiStatisticsRepository $statisticsRepository,
+        UriBuilder $uriBuilder
+    ) {
+        $this->moduleTemplateFactory = $moduleTemplateFactory;
+        $this->statisticsRepository = $statisticsRepository;
+        $this->uriBuilder = $uriBuilder;
+    }
+
+    public function handleRequest(ServerRequestInterface $request): ResponseInterface
+    {
+        $action = (string)($request->getQueryParams()['action'] ?? 'overview');
+        switch ($action) {
+            case 'list':
+                return $this->listAction($request);
+            case 'export':
+                return $this->exportAction($request);
+            default:
+                return $this->overviewAction($request);
+        }
+    }
+
+    private function overviewAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $overview = $this->statisticsRepository->getOverview();
+
+        $view = $this->createView('Overview');
+        $view->assignMultiple([
+            'nav' => $this->navigation('overview'),
+            'overview' => $overview,
+            'donut' => $this->statusDonut($overview['byStatus']),
+        ]);
+
+        return $this->renderInModule($request, $view->render());
+    }
+
+    private function listAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $filters = $this->parseFilters($request);
+        $page = max(1, (int)($request->getQueryParams()['page'] ?? 1));
+        $total = $this->statisticsRepository->countFiltered($filters);
+        $pageCount = (int)max(1, ceil($total / self::PAGE_SIZE));
+        $page = min($page, $pageCount);
+
+        $rows = $this->statisticsRepository->findImages($filters, self::PAGE_SIZE, ($page - 1) * self::PAGE_SIZE);
+        $returnUrl = (string)$this->uriBuilder->buildUriFromRoute(self::MODULE_ROUTE, ['action' => 'list', 'page' => $page] + $this->filterQuery($filters));
+
+        // A GET form drops the action URL's query string, so pass path + the
+        // route/token/action params as hidden fields to keep the module route intact.
+        $moduleUri = $this->uriBuilder->buildUriFromRoute(self::MODULE_ROUTE, ['action' => 'list']);
+        $formHidden = [];
+        parse_str($moduleUri->getQuery(), $formHidden);
+
+        $view = $this->createView('List');
+        $view->assignMultiple([
+            'nav' => $this->navigation('list'),
+            'items' => $this->decorateRows($rows, $returnUrl),
+            'filters' => $filters,
+            'sources' => array_keys($this->statisticsRepository->getOverview()['bySource']),
+            'total' => $total,
+            'page' => $page,
+            'pageCount' => $pageCount,
+            'formAction' => $moduleUri->getPath(),
+            'formHidden' => $formHidden,
+            'baseUrl' => (string)$moduleUri,
+            'exportCsvUrl' => (string)$this->uriBuilder->buildUriFromRoute(self::MODULE_ROUTE, ['action' => 'export', 'format' => 'csv'] + $this->filterQuery($filters)),
+            'exportJsonUrl' => (string)$this->uriBuilder->buildUriFromRoute(self::MODULE_ROUTE, ['action' => 'export', 'format' => 'json'] + $this->filterQuery($filters)),
+            'prevUrl' => $page > 1 ? (string)$this->uriBuilder->buildUriFromRoute(self::MODULE_ROUTE, ['action' => 'list', 'page' => $page - 1] + $this->filterQuery($filters)) : '',
+            'nextUrl' => $page < $pageCount ? (string)$this->uriBuilder->buildUriFromRoute(self::MODULE_ROUTE, ['action' => 'list', 'page' => $page + 1] + $this->filterQuery($filters)) : '',
+        ]);
+
+        return $this->renderInModule($request, $view->render());
+    }
+
+    private function exportAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $filters = $this->parseFilters($request);
+        $format = ($request->getQueryParams()['format'] ?? 'csv') === 'json' ? 'json' : 'csv';
+        $rows = $this->statisticsRepository->findInventoryForExport($filters, 10000);
+        $labels = [-1 => 'unknown', 0 => 'original', 1 => 'modified', 2 => 'generated'];
+
+        $records = [];
+        foreach ($rows as $row) {
+            $records[] = [
+                'file' => (string)$row['identifier'],
+                'status' => $labels[(int)$row['aiStatus']] ?? 'unknown',
+                'tool' => (string)$row['aiTool'],
+                'confidence' => (int)$row['aiConfidence'],
+                'has_c2pa' => (int)$row['aiHasC2pa'] === 1,
+                'verified' => (int)$row['aiVerified'] === 1,
+                'source' => (string)$row['aiSource'],
+            ];
+        }
+
+        if ($format === 'json') {
+            $response = new Response();
+            $response->getBody()->write((string)json_encode($records, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+
+            return $response
+                ->withHeader('Content-Type', 'application/json; charset=utf-8')
+                ->withHeader('Content-Disposition', 'attachment; filename="ai-inventory.json"');
+        }
+
+        $handle = fopen('php://temp', 'r+');
+        fputcsv($handle, ['File', 'Status', 'Tool', 'Confidence', 'C2PA', 'Verified', 'Source']);
+        foreach ($records as $r) {
+            fputcsv($handle, [
+                $r['file'], $r['status'], $r['tool'], $r['confidence'],
+                $r['has_c2pa'] ? '1' : '0', $r['verified'] ? '1' : '0', $r['source'],
+            ]);
+        }
+        rewind($handle);
+        $csv = (string)stream_get_contents($handle);
+        fclose($handle);
+
+        $response = new Response();
+        $response->getBody()->write($csv);
+
+        return $response
+            ->withHeader('Content-Type', 'text/csv; charset=utf-8')
+            ->withHeader('Content-Disposition', 'attachment; filename="ai-inventory.csv"');
+    }
+
+    private function thumbUrl(int $fileUid): string
+    {
+        try {
+            $file = GeneralUtility::makeInstance(ResourceFactory::class)->getFileObject($fileUid);
+            if ($file->getStorage()->getDriverType() === 'Local' && $file->exists()) {
+                return (string)$file
+                    ->process(ProcessedFile::CONTEXT_IMAGECROPSCALEMASK, ['maxWidth' => 64, 'maxHeight' => 64])
+                    ->getPublicUrl();
+            }
+        } catch (\Throwable $e) {
+            // Orphaned / unreadable file → no thumbnail.
+        }
+
+        return '';
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function parseFilters(ServerRequestInterface $request): array
+    {
+        $q = $request->getQueryParams();
+        $status = isset($q['status']) && $q['status'] !== '' ? (int)$q['status'] : null;
+
+        return [
+            'status' => $status,
+            'source' => isset($q['source']) ? (string)$q['source'] : '',
+            'verified' => !empty($q['verified']),
+            'minConfidence' => (int)($q['minConfidence'] ?? 0),
+            'unknownOnly' => !empty($q['unknownOnly']),
+            'storage' => (int)($q['storage'] ?? 0),
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $filters
+     * @return array<string, mixed>
+     */
+    private function filterQuery(array $filters): array
+    {
+        $query = [];
+        if ($filters['status'] !== null) {
+            $query['status'] = $filters['status'];
+        }
+        if ($filters['source'] !== '') {
+            $query['source'] = $filters['source'];
+        }
+        if ($filters['verified']) {
+            $query['verified'] = 1;
+        }
+        if ($filters['minConfidence'] > 0) {
+            $query['minConfidence'] = $filters['minConfidence'];
+        }
+        if ($filters['unknownOnly']) {
+            $query['unknownOnly'] = 1;
+        }
+        if ($filters['storage'] > 0) {
+            $query['storage'] = $filters['storage'];
+        }
+
+        return $query;
+    }
+
+    /**
+     * Enrich raw rows with thumbnail URL, edit link and a status label.
+     *
+     * @param array<int, array<string, mixed>> $rows
+     * @return array<int, array<string, mixed>>
+     */
+    private function decorateRows(array $rows, string $returnUrl): array
+    {
+        $labels = [-1 => 'unknown', 0 => 'original', 1 => 'modified', 2 => 'generated'];
+        $items = [];
+
+        foreach ($rows as $row) {
+            $status = (int)$row['aiStatus'];
+            $items[] = [
+                'identifier' => (string)$row['identifier'],
+                'filename' => basename((string)$row['identifier']),
+                'status' => $status,
+                'statusKey' => $labels[$status] ?? 'unknown',
+                'tool' => (string)$row['aiTool'],
+                'confidence' => (int)$row['aiConfidence'],
+                'hasC2pa' => (int)$row['aiHasC2pa'] === 1,
+                'verified' => (int)$row['aiVerified'] === 1,
+                'source' => (string)$row['aiSource'],
+                'thumbUrl' => $this->thumbUrl((int)$row['fileUid']),
+                'editUrl' => (string)$this->uriBuilder->buildUriFromRoute('record_edit', [
+                    'edit' => ['sys_file_metadata' => [(int)$row['metaUid'] => 'edit']],
+                    'returnUrl' => $returnUrl,
+                ]),
+            ];
+        }
+
+        return $items;
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function navigation(string $active): array
+    {
+        return [
+            [
+                'key' => 'overview',
+                'title' => 'Overview',
+                'href' => (string)$this->uriBuilder->buildUriFromRoute(self::MODULE_ROUTE, ['action' => 'overview']),
+                'active' => $active === 'overview',
+            ],
+            [
+                'key' => 'list',
+                'title' => 'AI inventory',
+                'href' => (string)$this->uriBuilder->buildUriFromRoute(self::MODULE_ROUTE, ['action' => 'list']),
+                'active' => $active === 'list',
+            ],
+        ];
+    }
+
+    private function createView(string $template): StandaloneView
+    {
+        $base = 'EXT:' . self::EXT_KEY . '/Resources/Private/Backend/';
+        $view = GeneralUtility::makeInstance(StandaloneView::class);
+        $view->setTemplateRootPaths([$base . 'Templates/']);
+        $view->setPartialRootPaths([$base . 'Partials/']);
+        $view->setLayoutRootPaths([$base . 'Layouts/']);
+        $view->setTemplate('Dashboard/' . $template);
+
+        return $view;
+    }
+
+    private function renderInModule(ServerRequestInterface $request, string $content): ResponseInterface
+    {
+        GeneralUtility::makeInstance(PageRenderer::class)
+            ->addCssFile('EXT:' . self::EXT_KEY . '/Resources/Public/Css/backend-dashboard.css');
+
+        $moduleTemplate = $this->moduleTemplateFactory->create($request);
+        $moduleTemplate->setTitle('AI Transparency');
+
+        // v11 / v12: setContent() + renderContent(); v13: assign() + renderResponse().
+        if (method_exists($moduleTemplate, 'setContent')) {
+            $moduleTemplate->setContent($content);
+
+            return new HtmlResponse($moduleTemplate->renderContent());
+        }
+
+        $moduleTemplate->assign('content', $content);
+
+        return $moduleTemplate->renderResponse('Module');
+    }
+
+    /**
+     * Build an inline-SVG donut for the status distribution (no chart library).
+     *
+     * @param array<string, int> $byStatus
+     * @return array<int, array<string, mixed>>
+     */
+    private function statusDonut(array $byStatus): array
+    {
+        $colors = [
+            'generated' => '#b8123b',
+            'modified' => '#c8830a',
+            'original' => '#2b7a2b',
+            'unknown' => '#8a8a8a',
+        ];
+        $total = array_sum($byStatus);
+        $segments = [];
+        $offset = 0.0;
+        foreach ($byStatus as $key => $count) {
+            if ($total <= 0) {
+                break;
+            }
+            $length = ($count / $total) * 100.0;
+            if ($length <= 0) {
+                continue;
+            }
+            $segments[] = [
+                'key' => $key,
+                'count' => $count,
+                'dash' => round($length, 3),
+                'gap' => round(100.0 - $length, 3),
+                'offset' => round(25.0 - $offset, 3),
+                'color' => $colors[$key] ?? '#8a8a8a',
+            ];
+            $offset += $length;
+        }
+
+        return $segments;
+    }
+}

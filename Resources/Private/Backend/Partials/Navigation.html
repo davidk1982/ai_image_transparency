@@ -1,0 +1,10 @@
+<html data-namespace-typo3-fluid="true"
+      xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers">
+<f:spaceless>
+<nav class="ait-nav">
+    <f:for each="{nav}" as="item">
+        <a class="ait-nav__link{f:if(condition: item.active, then: ' ait-nav__link--active')}" href="{item.href}">{item.title}</a>
+    </f:for>
+</nav>
+</f:spaceless>
+</html>

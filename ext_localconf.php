@@ -27,6 +27,13 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
         );
     }
 
+    // Backend module icon (reuses the public-domain EU "AI" badge).
+    $iconRegistry->registerIcon(
+        'ai-image-transparency-module',
+        SvgIconProvider::class,
+        ['source' => 'EXT:ai_image_transparency/Resources/Public/Icons/Eu/basic-black.svg']
+    );
+
     // Phase 1.1: register the AI metadata extractor for the FAL indexer.
     GeneralUtility::makeInstance(ExtractorRegistry::class)
         ->registerExtractionService(AiMetadataExtractor::class);

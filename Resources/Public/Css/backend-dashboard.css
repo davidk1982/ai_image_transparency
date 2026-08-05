@@ -1,0 +1,272 @@
+/*
+ * AI Transparency backend dashboard — self-contained styling (no Bootstrap
+ * classes), so it renders correctly under both the v11 (BS4) and v12.4+ (BS5)
+ * backends. Uses only flexbox/grid and neutral colours.
+ */
+.ait-dashboard {
+    padding: 1rem 0;
+    color: inherit;
+}
+
+.ait-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 1.5rem;
+}
+
+.ait-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 14px 16px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.02);
+}
+
+.ait-kpi__value {
+    font-size: 1.7rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.ait-kpi__label {
+    font-size: 0.8rem;
+    opacity: 0.75;
+}
+
+.ait-kpi--ai {
+    border-color: #b8123b;
+}
+
+.ait-kpi--verified {
+    border-color: #2b7a2b;
+}
+
+.ait-charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.ait-card {
+    padding: 16px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 6px;
+}
+
+.ait-card__title {
+    margin: 0 0 12px;
+    font-size: 1rem;
+}
+
+.ait-donut {
+    max-width: 180px;
+    margin: 0 auto 12px;
+}
+
+.ait-donut svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    transform: rotate(-90deg);
+}
+
+.ait-donut__bg {
+    stroke: rgba(0, 0, 0, 0.08);
+}
+
+.ait-legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.85rem;
+}
+
+.ait-legend__swatch {
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    border-radius: 2px;
+    margin-right: 0.4em;
+    vertical-align: baseline;
+}
+
+.ait-bars {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.ait-bars__row {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    font-size: 0.9rem;
+}
+
+.ait-bars__label {
+    font-family: monospace;
+    opacity: 0.85;
+}
+
+.ait-bars__value {
+    font-weight: 600;
+}
+
+/* Navigation */
+.ait-nav {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.ait-nav__link {
+    padding: 8px 14px;
+    text-decoration: none;
+    color: inherit;
+    border-bottom: 2px solid transparent;
+}
+
+.ait-nav__link--active {
+    font-weight: 700;
+    border-bottom-color: #b8123b;
+}
+
+/* Filter bar */
+.ait-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 1rem;
+}
+
+.ait-filters__field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 0.8rem;
+}
+
+.ait-filters__field select,
+.ait-filters__field input {
+    min-width: 8em;
+}
+
+.ait-filters__check {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.85rem;
+}
+
+.ait-btn {
+    display: inline-block;
+    padding: 6px 14px;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.03);
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+.ait-result-count {
+    margin: 0 0 0.5rem;
+    opacity: 0.75;
+    font-size: 0.85rem;
+}
+
+/* Table */
+.ait-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.ait-table th,
+.ait-table td {
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    vertical-align: middle;
+}
+
+.ait-table th {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    opacity: 0.7;
+}
+
+.ait-table__thumb img {
+    display: block;
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 3px;
+}
+
+.ait-mono {
+    font-family: monospace;
+    opacity: 0.85;
+}
+
+.ait-yes {
+    color: #2b7a2b;
+    font-weight: 700;
+}
+
+.ait-empty {
+    text-align: center;
+    padding: 1.5rem;
+    opacity: 0.7;
+}
+
+/* Status badge */
+.ait-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.72rem;
+    color: #fff;
+    background: #8a8a8a;
+    text-transform: capitalize;
+}
+
+.ait-badge--generated { background: #b8123b; }
+.ait-badge--modified  { background: #c8830a; }
+.ait-badge--original  { background: #2b7a2b; }
+.ait-badge--unknown   { background: #8a8a8a; }
+
+/* Pager */
+.ait-pager {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 1rem;
+}
+
+.ait-pager__info {
+    font-size: 0.85rem;
+    opacity: 0.8;
+}
+
+/* Toolbar (result count + export) */
+.ait-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 0.5rem;
+}
+
+.ait-toolbar__spacer {
+    flex: 1;
+}

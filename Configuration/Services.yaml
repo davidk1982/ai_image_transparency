@@ -16,6 +16,10 @@ services:
   DavidKohr\AiImageTransparency\Resource\AiMetadataExtractor:
     public: true
 
+  # Backend module controller (resolved from the container as a route target).
+  DavidKohr\AiImageTransparency\Controller\Backend\DashboardController:
+    public: true
+
   # Schedulable console command: ai:scan
   DavidKohr\AiImageTransparency\Command\ScanCommand:
     tags:
