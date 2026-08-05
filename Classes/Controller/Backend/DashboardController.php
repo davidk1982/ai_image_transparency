@@ -46,6 +46,16 @@ final class DashboardController
      */
     private $uriBuilder;
 
+    /**
+     * @var array<int, string> Accessible storages (uid => name) for the current user.
+     */
+    private $storageMap = [];
+
+    /**
+     * @var int Currently selected storage uid (0 = none/empty).
+     */
+    private $currentStorage = 0;
+
     public function __construct(
         ModuleTemplateFactory $moduleTemplateFactory,
         AiStatisticsRepository $statisticsRepository,
@@ -58,6 +68,10 @@ final class DashboardController
 
     public function handleRequest(ServerRequestInterface $request): ResponseInterface
     {
+        // GDPR: restrict everything to the storages the user may access, scoped
+        // to the selected one. Must happen before any repository query.
+        $this->resolveStorageScope($request);
+
         $action = (string)($request->getQueryParams()['action'] ?? 'overview');
         switch ($action) {
             case 'list':
@@ -69,6 +83,68 @@ final class DashboardController
         }
     }
 
+    /**
+     * Determine the accessible storages (BE user file mounts; admin = all),
+     * validate the ?storage parameter against them, and scope the repository.
+     */
+    private function resolveStorageScope(ServerRequestInterface $request): void
+    {
+        $backendUser = $GLOBALS['BE_USER'] ?? null;
+        $this->storageMap = [];
+        if ($backendUser !== null) {
+            foreach ($backendUser->getFileStorages() as $storage) {
+                $this->storageMap[(int)$storage->getUid()] = (string)$storage->getName();
+            }
+        }
+        $allowed = array_keys($this->storageMap);
+
+        $requested = (int)($request->getQueryParams()['storage'] ?? 0);
+        if ($requested > 0 && in_array($requested, $allowed, true)) {
+            $this->currentStorage = $requested;
+        } else {
+            // Default to the first accessible storage (scope to one), 0 if none.
+            $this->currentStorage = $allowed[0] ?? 0;
+        }
+
+        $this->statisticsRepository->restrictToStorages($allowed, $this->currentStorage);
+    }
+
+    /**
+     * Build a module URL that always carries the current storage scope.
+     *
+     * @param array<string, mixed> $params
+     */
+    private function url(array $params): string
+    {
+        if ($this->currentStorage > 0) {
+            $params['storage'] = $this->currentStorage;
+        }
+
+        return (string)$this->uriBuilder->buildUriFromRoute(self::MODULE_ROUTE, $params);
+    }
+
+    /**
+     * Storage switch links (only meaningful when the user can access more than one).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function storageSwitch(string $action): array
+    {
+        if (count($this->storageMap) < 2) {
+            return [];
+        }
+        $links = [];
+        foreach ($this->storageMap as $uid => $name) {
+            $links[] = [
+                'name' => $name,
+                'href' => (string)$this->uriBuilder->buildUriFromRoute(self::MODULE_ROUTE, ['action' => $action, 'storage' => $uid]),
+                'active' => $uid === $this->currentStorage,
+            ];
+        }
+
+        return $links;
+    }
+
     private function overviewAction(ServerRequestInterface $request): ResponseInterface
     {
         $overview = $this->statisticsRepository->getOverview();
@@ -76,6 +152,7 @@ final class DashboardController
         $view = $this->createView('Overview');
         $view->assignMultiple([
             'nav' => $this->navigation('overview'),
+            'storageSwitch' => $this->storageSwitch('overview'),
             'overview' => $overview,
             'donut' => $this->statusDonut($overview['byStatus']),
         ]);
@@ -92,17 +169,18 @@ final class DashboardController
         $page = min($page, $pageCount);
 
         $rows = $this->statisticsRepository->findImages($filters, self::PAGE_SIZE, ($page - 1) * self::PAGE_SIZE);
-        $returnUrl = (string)$this->uriBuilder->buildUriFromRoute(self::MODULE_ROUTE, ['action' => 'list', 'page' => $page] + $this->filterQuery($filters));
+        $returnUrl = $this->url(['action' => 'list', 'page' => $page] + $this->filterQuery($filters));
 
         // A GET form drops the action URL's query string, so pass path + the
-        // route/token/action params as hidden fields to keep the module route intact.
-        $moduleUri = $this->uriBuilder->buildUriFromRoute(self::MODULE_ROUTE, ['action' => 'list']);
+        // route/token/action/storage params as hidden fields to keep them intact.
+        $moduleUri = $this->uriBuilder->buildUriFromRoute(self::MODULE_ROUTE, $this->currentStorage > 0 ? ['action' => 'list', 'storage' => $this->currentStorage] : ['action' => 'list']);
         $formHidden = [];
         parse_str($moduleUri->getQuery(), $formHidden);
 
         $view = $this->createView('List');
         $view->assignMultiple([
             'nav' => $this->navigation('list'),
+            'storageSwitch' => $this->storageSwitch('list'),
             'items' => $this->decorateRows($rows, $returnUrl),
             'filters' => $filters,
             'sources' => array_keys($this->statisticsRepository->getOverview()['bySource']),
@@ -112,10 +190,10 @@ final class DashboardController
             'formAction' => $moduleUri->getPath(),
             'formHidden' => $formHidden,
             'baseUrl' => (string)$moduleUri,
-            'exportCsvUrl' => (string)$this->uriBuilder->buildUriFromRoute(self::MODULE_ROUTE, ['action' => 'export', 'format' => 'csv'] + $this->filterQuery($filters)),
-            'exportJsonUrl' => (string)$this->uriBuilder->buildUriFromRoute(self::MODULE_ROUTE, ['action' => 'export', 'format' => 'json'] + $this->filterQuery($filters)),
-            'prevUrl' => $page > 1 ? (string)$this->uriBuilder->buildUriFromRoute(self::MODULE_ROUTE, ['action' => 'list', 'page' => $page - 1] + $this->filterQuery($filters)) : '',
-            'nextUrl' => $page < $pageCount ? (string)$this->uriBuilder->buildUriFromRoute(self::MODULE_ROUTE, ['action' => 'list', 'page' => $page + 1] + $this->filterQuery($filters)) : '',
+            'exportCsvUrl' => $this->url(['action' => 'export', 'format' => 'csv'] + $this->filterQuery($filters)),
+            'exportJsonUrl' => $this->url(['action' => 'export', 'format' => 'json'] + $this->filterQuery($filters)),
+            'prevUrl' => $page > 1 ? $this->url(['action' => 'list', 'page' => $page - 1] + $this->filterQuery($filters)) : '',
+            'nextUrl' => $page < $pageCount ? $this->url(['action' => 'list', 'page' => $page + 1] + $this->filterQuery($filters)) : '',
         ]);
 
         return $this->renderInModule($request, $view->render());
@@ -200,7 +278,6 @@ final class DashboardController
             'verified' => !empty($q['verified']),
             'minConfidence' => (int)($q['minConfidence'] ?? 0),
             'unknownOnly' => !empty($q['unknownOnly']),
-            'storage' => (int)($q['storage'] ?? 0),
         ];
     }
 
@@ -225,9 +302,6 @@ final class DashboardController
         }
         if ($filters['unknownOnly']) {
             $query['unknownOnly'] = 1;
-        }
-        if ($filters['storage'] > 0) {
-            $query['storage'] = $filters['storage'];
         }
 
         return $query;
@@ -276,13 +350,13 @@ final class DashboardController
             [
                 'key' => 'overview',
                 'title' => 'Overview',
-                'href' => (string)$this->uriBuilder->buildUriFromRoute(self::MODULE_ROUTE, ['action' => 'overview']),
+                'href' => $this->url(['action' => 'overview']),
                 'active' => $active === 'overview',
             ],
             [
                 'key' => 'list',
                 'title' => 'AI inventory',
-                'href' => (string)$this->uriBuilder->buildUriFromRoute(self::MODULE_ROUTE, ['action' => 'list']),
+                'href' => $this->url(['action' => 'list']),
                 'active' => $active === 'list',
             ],
         ];

@@ -3,6 +3,7 @@
 <div class="ait-dashboard">
 
     <f:render partial="Navigation" arguments="{nav: nav}" />
+    <f:render partial="StorageSwitch" arguments="{storageSwitch: storageSwitch}" />
 
     <form class="ait-filters" method="get" action="{formAction}">
         <f:for each="{formHidden}" as="val" key="key">

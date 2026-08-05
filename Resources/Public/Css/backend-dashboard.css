@@ -139,6 +139,34 @@
     border-bottom-color: #b8123b;
 }
 
+/* Storage switch (GDPR scope) */
+.ait-storage {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 1rem;
+    font-size: 0.85rem;
+}
+
+.ait-storage__label {
+    opacity: 0.7;
+}
+
+.ait-storage__link {
+    padding: 3px 10px;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 12px;
+    text-decoration: none;
+    color: inherit;
+}
+
+.ait-storage__link--active {
+    background: #b8123b;
+    border-color: #b8123b;
+    color: #fff;
+}
+
 /* Filter bar */
 .ait-filters {
     display: flex;

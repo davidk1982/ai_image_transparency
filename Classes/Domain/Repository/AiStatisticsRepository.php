@@ -19,9 +19,33 @@ final class AiStatisticsRepository
      */
     private $connectionPool;
 
+    /**
+     * @var array<int, int> Storage uids the current user may see (GDPR scope).
+     *                      Empty array = no accessible storage → no results.
+     */
+    private $allowedStorages = [];
+
+    /**
+     * @var int|null A single selected storage to scope to (must be in $allowedStorages).
+     */
+    private $selectedStorage;
+
     public function __construct(ConnectionPool $connectionPool)
     {
         $this->connectionPool = $connectionPool;
+    }
+
+    /**
+     * Restrict every query to the storages the backend user may access, and
+     * optionally to one selected storage. Multi-domain GDPR safeguard: without
+     * this, one editor could see another domain's file statistics.
+     *
+     * @param array<int, int> $allowedStorageUids
+     */
+    public function restrictToStorages(array $allowedStorageUids, ?int $selectedStorageUid = null): void
+    {
+        $this->allowedStorages = array_values(array_map('intval', $allowedStorageUids));
+        $this->selectedStorage = $selectedStorageUid !== null && $selectedStorageUid > 0 ? $selectedStorageUid : null;
     }
 
     /**
@@ -58,15 +82,16 @@ final class AiStatisticsRepository
     {
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable('sys_file');
 
-        return (int)$queryBuilder
+        $queryBuilder
             ->count('uid')
             ->from('sys_file')
             ->where(
                 $queryBuilder->expr()->eq('type', $queryBuilder->createNamedParameter(AbstractFile::FILETYPE_IMAGE, Connection::PARAM_INT)),
                 $queryBuilder->expr()->eq('missing', $queryBuilder->createNamedParameter(0, Connection::PARAM_INT))
-            )
-            ->execute()
-            ->fetchOne();
+            );
+        $this->applyStorageScope($queryBuilder, 'storage');
+
+        return (int)$queryBuilder->execute()->fetchOne();
     }
 
     /**
@@ -251,9 +276,7 @@ final class AiStatisticsRepository
         if (($filters['minConfidence'] ?? 0) > 0) {
             $queryBuilder->andWhere($queryBuilder->expr()->gte('m.ai_confidence', $queryBuilder->createNamedParameter((int)$filters['minConfidence'], Connection::PARAM_INT)));
         }
-        if (($filters['storage'] ?? 0) > 0) {
-            $queryBuilder->andWhere($queryBuilder->expr()->eq('f.storage', $queryBuilder->createNamedParameter((int)$filters['storage'], Connection::PARAM_INT)));
-        }
+        // Storage scoping is handled centrally by applyStorageScope() (GDPR).
     }
 
     /**
@@ -268,5 +291,30 @@ final class AiStatisticsRepository
                 $queryBuilder->expr()->eq('f.type', $queryBuilder->createNamedParameter(AbstractFile::FILETYPE_IMAGE, Connection::PARAM_INT)),
                 $queryBuilder->expr()->eq('f.missing', $queryBuilder->createNamedParameter(0, Connection::PARAM_INT))
             );
+        $this->applyStorageScope($queryBuilder, 'f.storage');
+    }
+
+    /**
+     * Apply the GDPR storage scope to a query. No accessible storage → 1=0
+     * (return nothing); a selected storage narrows further.
+     */
+    private function applyStorageScope(\TYPO3\CMS\Core\Database\Query\QueryBuilder $queryBuilder, string $storageColumn): void
+    {
+        if ($this->allowedStorages === []) {
+            $queryBuilder->andWhere('1=0');
+
+            return;
+        }
+        $queryBuilder->andWhere(
+            $queryBuilder->expr()->in(
+                $storageColumn,
+                $queryBuilder->createNamedParameter($this->allowedStorages, Connection::PARAM_INT_ARRAY)
+            )
+        );
+        if ($this->selectedStorage !== null) {
+            $queryBuilder->andWhere(
+                $queryBuilder->expr()->eq($storageColumn, $queryBuilder->createNamedParameter($this->selectedStorage, Connection::PARAM_INT))
+            );
+        }
     }
 }
