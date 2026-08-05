@@ -42,4 +42,11 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
     // Usage in templates:  <ai:imageTransparency image="{image}" />
     $GLOBALS['TYPO3_CONF_VARS']['SYS']['fluid']['namespaces']['ai'][]
         = 'DavidKohr\\AiImageTransparency\\ViewHelpers';
+
+    // Per-file "read AI metadata now" button in the AI Metadata tab.
+    $GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['nodeRegistry'][1730800000] = [
+        'nodeName' => 'aiRescanButton',
+        'priority' => 40,
+        'class' => \DavidKohr\AiImageTransparency\Backend\FormEngine\AiRescanButton::class,
+    ];
 })();

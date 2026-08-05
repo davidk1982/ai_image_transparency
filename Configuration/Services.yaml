@@ -20,6 +20,10 @@ services:
   DavidKohr\AiImageTransparency\Controller\Backend\DashboardController:
     public: true
 
+  # Per-file rescan route target (constructor injection → must be public).
+  DavidKohr\AiImageTransparency\Controller\Backend\RescanController:
+    public: true
+
   # Schedulable console command: ai:scan
   DavidKohr\AiImageTransparency\Command\ScanCommand:
     tags:

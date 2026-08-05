@@ -51,6 +51,26 @@
                 <source>Detection source</source>
                 <target>Источник обнаружения</target>
             </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_rescan">
+                <source>Read AI metadata</source>
+                <target>Считать метаданные ИИ</target>
+            </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_rescan.button">
+                <source>Read AI metadata now</source>
+                <target>Считать метаданные ИИ сейчас</target>
+            </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_rescan.done">
+                <source>AI metadata was read from the file.</source>
+                <target>Метаданные ИИ считаны из файла.</target>
+            </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_rescan.error">
+                <source>The AI metadata could not be read for this file.</source>
+                <target>Не удалось считать метаданные ИИ для этого файла.</target>
+            </trans-unit>
+            <trans-unit id="sys_file_metadata.ai_rescan.denied">
+                <source>You are not allowed to read this file.</source>
+                <target>У вас нет прав на чтение этого файла.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

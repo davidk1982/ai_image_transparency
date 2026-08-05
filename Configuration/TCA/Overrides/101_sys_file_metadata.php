@@ -105,6 +105,15 @@ $aiColumns = [
             'default' => '',
         ],
     ],
+    // Virtual field (no DB column): renders the "read AI metadata now" button.
+    'ai_rescan' => [
+        'exclude' => false,
+        'label' => $ll . 'sys_file_metadata.ai_rescan',
+        'config' => [
+            'type' => 'user',
+            'renderType' => 'aiRescanButton',
+        ],
+    ],
 ];
 
 ExtensionManagementUtility::addTCAcolumns('sys_file_metadata', $aiColumns);
@@ -115,6 +124,7 @@ ExtensionManagementUtility::addToAllTCAtypes(
     'sys_file_metadata',
     '--div--;' . $ll . 'sys_file_metadata.tab.ai_metadata,'
         . 'ai_status,ai_tool,ai_description,'
-        . '--linebreak--,ai_detection_source,ai_confidence,ai_has_c2pa,ai_c2pa_verified',
+        . '--linebreak--,ai_detection_source,ai_confidence,ai_has_c2pa,ai_c2pa_verified,'
+        . '--linebreak--,ai_rescan',
     (string)File::FILETYPE_IMAGE
 );
