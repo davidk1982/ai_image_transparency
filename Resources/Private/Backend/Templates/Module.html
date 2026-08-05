@@ -1,9 +1,0 @@
-<html data-namespace-typo3-fluid="true"
-      xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers">
-<f:comment>
-    v13 wrapper: ModuleTemplate::renderResponse('Module') outputs the body that
-    was pre-rendered by the controller's StandaloneView. On v11/v12 the module
-    uses setContent()/renderContent() and this template is not used.
-</f:comment>
-{content -> f:format.raw()}
-</html>
