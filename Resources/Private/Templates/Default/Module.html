@@ -1,11 +1,10 @@
 <html data-namespace-typo3-fluid="true"
       xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers">
 <f:comment>
-    v13 wrapper: ModuleTemplate::renderResponse('Module') resolves this file via the
+    ModuleTemplate::renderResponse('Module') resolves this file via the
     BackendViewFactory template root (Resources/Private/Templates/) under the default
     controller name "Default". It outputs the module body that the controller already
-    pre-rendered with a StandaloneView. On v11/v12 the module uses
-    setContent()/renderContent() and this template is not used.
+    pre-rendered through the ViewFactory.
 </f:comment>
 {content -> f:format.raw()}
 </html>

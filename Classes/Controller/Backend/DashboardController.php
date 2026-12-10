@@ -9,21 +9,21 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
 use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
-use TYPO3\CMS\Core\Http\HtmlResponse;
 use TYPO3\CMS\Core\Http\Response;
 use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Core\Resource\ProcessedFile;
 use TYPO3\CMS\Core\Resource\ResourceFactory;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Fluid\View\StandaloneView;
+use TYPO3\CMS\Core\View\ViewFactoryData;
+use TYPO3\CMS\Core\View\ViewFactoryInterface;
+use TYPO3\CMS\Core\View\ViewInterface;
 
 /**
  * Backend module "AI Transparency" — dashboard (overview + filterable list).
  *
- * A single route target dispatches on the `action` query parameter, so it works
- * with the one route v11 addModule() registers and the v12/13 Modules.php route.
- * The body is rendered with a StandaloneView (no Bootstrap markup) and injected
- * into the core ModuleTemplate.
+ * A single route target dispatches on the `action` query parameter. The body is
+ * rendered through the ViewFactory (no Bootstrap markup) and injected into the
+ * core ModuleTemplate.
  */
 final class DashboardController
 {
@@ -64,7 +64,8 @@ final class DashboardController
     public function __construct(
         ModuleTemplateFactory $moduleTemplateFactory,
         AiStatisticsRepository $statisticsRepository,
-        UriBuilder $uriBuilder
+        UriBuilder $uriBuilder,
+        private readonly ViewFactoryInterface $viewFactory,
     ) {
         $this->moduleTemplateFactory = $moduleTemplateFactory;
         $this->statisticsRepository = $statisticsRepository;
@@ -145,7 +146,7 @@ final class DashboardController
     {
         $overview = $this->statisticsRepository->getOverview();
 
-        $view = $this->createView('Overview');
+        $view = $this->createView($request, 'Overview');
         $view->assignMultiple([
             'nav' => $this->navigation('overview'),
             'storageName' => $this->currentStorageName(),
@@ -173,7 +174,7 @@ final class DashboardController
         $formHidden = [];
         parse_str($moduleUri->getQuery(), $formHidden);
 
-        $view = $this->createView('List');
+        $view = $this->createView($request, 'List');
         $view->assignMultiple([
             'nav' => $this->navigation('list'),
             'storageName' => $this->currentStorageName(),
@@ -381,16 +382,17 @@ final class DashboardController
         return $options;
     }
 
-    private function createView(string $template): StandaloneView
+    private function createView(ServerRequestInterface $request, string $template): ViewInterface
     {
         $base = 'EXT:' . self::EXT_KEY . '/Resources/Private/Backend/';
-        $view = GeneralUtility::makeInstance(StandaloneView::class);
-        $view->setTemplateRootPaths([$base . 'Templates/']);
-        $view->setPartialRootPaths([$base . 'Partials/']);
-        $view->setLayoutRootPaths([$base . 'Layouts/']);
-        $view->setTemplate('Dashboard/' . $template);
 
-        return $view;
+        return $this->viewFactory->create(new ViewFactoryData(
+            templateRootPaths: [$base . 'Templates/'],
+            partialRootPaths: [$base . 'Partials/'],
+            layoutRootPaths: [$base . 'Layouts/'],
+            templatePathAndFilename: GeneralUtility::getFileAbsFileName($base . 'Templates/Dashboard/' . $template . '.html'),
+            request: $request,
+        ));
     }
 
     private function renderInModule(ServerRequestInterface $request, string $content): ResponseInterface
@@ -400,13 +402,6 @@ final class DashboardController
 
         $moduleTemplate = $this->moduleTemplateFactory->create($request);
         $moduleTemplate->setTitle('AI Transparency');
-
-        // v11 / v12: setContent() + renderContent(); v13: assign() + renderResponse().
-        if (method_exists($moduleTemplate, 'setContent')) {
-            $moduleTemplate->setContent($content);
-
-            return new HtmlResponse($moduleTemplate->renderContent());
-        }
 
         $moduleTemplate->assign('content', $content);
 

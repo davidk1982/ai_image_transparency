@@ -19,12 +19,11 @@ $aiColumns = [
             'type' => 'select',
             'renderType' => 'selectSingle',
             'default' => -1,
-            // Indexed item format [label, value, icon] is compatible across TYPO3 v11/v12/v13.
             'items' => [
-                [$ll . 'sys_file_metadata.ai_status.I.unknown', -1, 'ai-image-transparency-status-unknown'],
-                [$ll . 'sys_file_metadata.ai_status.I.original', 0, 'ai-image-transparency-status-original'],
-                [$ll . 'sys_file_metadata.ai_status.I.modified', 1, 'ai-image-transparency-status-modified'],
-                [$ll . 'sys_file_metadata.ai_status.I.generated', 2, 'ai-image-transparency-status-generated'],
+                ['label' => $ll . 'sys_file_metadata.ai_status.I.unknown', 'value' => -1, 'icon' => 'ai-image-transparency-status-unknown'],
+                ['label' => $ll . 'sys_file_metadata.ai_status.I.original', 'value' => 0, 'icon' => 'ai-image-transparency-status-original'],
+                ['label' => $ll . 'sys_file_metadata.ai_status.I.modified', 'value' => 1, 'icon' => 'ai-image-transparency-status-modified'],
+                ['label' => $ll . 'sys_file_metadata.ai_status.I.generated', 'value' => 2, 'icon' => 'ai-image-transparency-status-generated'],
             ],
         ],
     ],
@@ -73,8 +72,7 @@ $aiColumns = [
             'readOnly' => true,
             'items' => [
                 [
-                    0 => '',
-                    1 => '',
+                    'label' => '',
                 ],
             ],
         ],
@@ -89,8 +87,7 @@ $aiColumns = [
             'readOnly' => true,
             'items' => [
                 [
-                    0 => '',
-                    1 => '',
+                    'label' => '',
                 ],
             ],
         ],

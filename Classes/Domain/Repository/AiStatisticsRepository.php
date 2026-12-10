@@ -10,7 +10,7 @@ use TYPO3\CMS\Core\Resource\AbstractFile;
 
 /**
  * Read-only aggregate queries over sys_file_metadata (joined with sys_file) for
- * the backend dashboard. Doctrine DBAL only, no Extbase — works across v11/12/13.
+ * the backend dashboard. Doctrine DBAL only, no Extbase.
  */
 final class AiStatisticsRepository
 {
@@ -35,19 +35,9 @@ final class AiStatisticsRepository
         $this->connectionPool = $connectionPool;
     }
 
-    /**
-     * Execute a SELECT query builder version-safely: TYPO3 v12/13 use
-     * executeQuery() (execute() was removed in v13), v11 only has execute().
-     * The returned Statement/Result exposes fetchOne/fetchAssociative/
-     * fetchAllAssociative in both.
-     *
-     * @return \Doctrine\DBAL\Result|\Doctrine\DBAL\Driver\Statement|object
-     */
-    private function run(\TYPO3\CMS\Core\Database\Query\QueryBuilder $queryBuilder)
+    private function run(\TYPO3\CMS\Core\Database\Query\QueryBuilder $queryBuilder): \Doctrine\DBAL\Result
     {
-        return method_exists($queryBuilder, 'executeQuery')
-            ? $queryBuilder->executeQuery()
-            : $queryBuilder->execute();
+        return $queryBuilder->executeQuery();
     }
 
     /**

@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace DavidKohr\AiImageTransparency\ViewHelpers;
 
 use DavidKohr\AiImageTransparency\Service\MetadataDetectionService;
+use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Core\View\ViewFactoryData;
+use TYPO3\CMS\Core\View\ViewFactoryInterface;
+use TYPO3\CMS\Core\View\ViewInterface;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
-use TYPO3\CMS\Fluid\View\StandaloneView;
 use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
 
 /**
@@ -30,6 +33,11 @@ final class ImageTransparencyViewHelper extends AbstractViewHelper
      * @var bool
      */
     protected $escapeOutput = false;
+
+    public function __construct(
+        private readonly ViewFactoryInterface $viewFactory,
+    ) {
+    }
 
     public function initializeArguments(): void
     {
@@ -181,14 +189,19 @@ final class ImageTransparencyViewHelper extends AbstractViewHelper
         }
     }
 
-    private function createView(): StandaloneView
+    private function createView(): ViewInterface
     {
-        $view = GeneralUtility::makeInstance(StandaloneView::class);
-        $view->setTemplateRootPaths(['EXT:' . self::EXT_KEY . '/Resources/Private/Templates/']);
-        $view->setPartialRootPaths(['EXT:' . self::EXT_KEY . '/Resources/Private/Partials/']);
-        $view->setLayoutRootPaths(['EXT:' . self::EXT_KEY . '/Resources/Private/Layouts/']);
-        $view->setTemplate('ViewHelper/ImageTransparency');
+        $base = 'EXT:' . self::EXT_KEY . '/Resources/Private/';
+        $request = $this->renderingContext->hasAttribute(ServerRequestInterface::class)
+            ? $this->renderingContext->getAttribute(ServerRequestInterface::class)
+            : null;
 
-        return $view;
+        return $this->viewFactory->create(new ViewFactoryData(
+            templateRootPaths: [$base . 'Templates/'],
+            partialRootPaths: [$base . 'Partials/'],
+            layoutRootPaths: [$base . 'Layouts/'],
+            templatePathAndFilename: GeneralUtility::getFileAbsFileName($base . 'Templates/ViewHelper/ImageTransparency.html'),
+            request: $request,
+        ));
     }
 }

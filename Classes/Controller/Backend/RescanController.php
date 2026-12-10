@@ -28,10 +28,6 @@ final class RescanController
 {
     private const LL = 'LLL:EXT:ai_image_transparency/Resources/Private/Language/locallang_db.xlf:';
 
-    // Integer severities (v11/12 FlashMessage); converted to the enum on v13.
-    private const SEVERITY_OK = 0;
-    private const SEVERITY_ERROR = 2;
-
     /**
      * @var AiMetadataExtractor
      */
@@ -49,7 +45,7 @@ final class RescanController
         $returnUrl = GeneralUtility::sanitizeLocalUrl((string)($params['returnUrl'] ?? '')) ?: $this->fallbackUrl();
 
         if ($fileUid <= 0) {
-            $this->flash('sys_file_metadata.ai_rescan.error', self::SEVERITY_ERROR);
+            $this->flash('sys_file_metadata.ai_rescan.error', ContextualFeedbackSeverity::ERROR);
 
             return new RedirectResponse($returnUrl);
         }
@@ -57,19 +53,19 @@ final class RescanController
         try {
             $file = GeneralUtility::makeInstance(ResourceFactory::class)->getFileObject($fileUid);
         } catch (\Throwable $e) {
-            $this->flash('sys_file_metadata.ai_rescan.error', self::SEVERITY_ERROR);
+            $this->flash('sys_file_metadata.ai_rescan.error', ContextualFeedbackSeverity::ERROR);
 
             return new RedirectResponse($returnUrl);
         }
 
         if (!$this->userMayAccess($file) || $file->getType() !== File::FILETYPE_IMAGE) {
-            $this->flash('sys_file_metadata.ai_rescan.denied', self::SEVERITY_ERROR);
+            $this->flash('sys_file_metadata.ai_rescan.denied', ContextualFeedbackSeverity::ERROR);
 
             return new RedirectResponse($returnUrl);
         }
 
         if ($file->getStorage()->getDriverType() !== 'Local' || !$file->exists()) {
-            $this->flash('sys_file_metadata.ai_rescan.error', self::SEVERITY_ERROR);
+            $this->flash('sys_file_metadata.ai_rescan.error', ContextualFeedbackSeverity::ERROR);
 
             return new RedirectResponse($returnUrl);
         }
@@ -85,7 +81,7 @@ final class RescanController
             $metaDataRepository->update($fileUid, $data);
         }
 
-        $this->flash('sys_file_metadata.ai_rescan.done', self::SEVERITY_OK);
+        $this->flash('sys_file_metadata.ai_rescan.done', ContextualFeedbackSeverity::OK);
 
         return new RedirectResponse($returnUrl);
     }
@@ -112,18 +108,13 @@ final class RescanController
         return false;
     }
 
-    private function flash(string $key, int $severity): void
+    private function flash(string $key, ContextualFeedbackSeverity $severity): void
     {
-        // v13 requires the ContextualFeedbackSeverity enum; v11/12 take an int.
-        $severityArg = class_exists(ContextualFeedbackSeverity::class)
-            ? ContextualFeedbackSeverity::from($severity)
-            : $severity;
-
         $message = GeneralUtility::makeInstance(
             FlashMessage::class,
             $GLOBALS['LANG']->sL(self::LL . $key),
             '',
-            $severityArg,
+            $severity,
             true
         );
         GeneralUtility::makeInstance(FlashMessageService::class)

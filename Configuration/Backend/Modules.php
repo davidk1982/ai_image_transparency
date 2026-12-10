@@ -5,8 +5,7 @@ declare(strict_types=1);
 use DavidKohr\AiImageTransparency\Controller\Backend\DashboardController;
 
 /**
- * Backend module registration for TYPO3 v12/13 (ignored by v11, which uses
- * ExtensionManagementUtility::addModule() in ext_tables.php instead).
+ * Backend module registration.
  */
 return [
     'file_AiTransparency' => [
