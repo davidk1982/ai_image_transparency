@@ -110,7 +110,7 @@ $aiColumns = [
         'exclude' => false,
         'label' => $ll . 'sys_file_metadata.ai_rescan',
         'config' => [
-            'type' => 'user',
+            'type' => 'none',
             'renderType' => 'aiRescanButton',
         ],
     ],

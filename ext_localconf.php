@@ -44,7 +44,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
         = 'DavidKohr\\AiImageTransparency\\ViewHelpers';
 
     // Per-file "read AI metadata now" button in the AI Metadata tab.
-    $GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['nodeRegistry'][1730800000] = [
+    $GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['nodeRegistry'][1796922784] = [
         'nodeName' => 'aiRescanButton',
         'priority' => 40,
         'class' => \DavidKohr\AiImageTransparency\Backend\FormEngine\AiRescanButton::class,
