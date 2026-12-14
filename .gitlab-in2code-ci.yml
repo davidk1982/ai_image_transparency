@@ -1,0 +1,4 @@
+include:
+  - project: ima/gitlab-ci
+    ref: main
+    file: /templates/composer.gitlab-ci.yaml
