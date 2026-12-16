@@ -10,6 +10,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
 use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
 use TYPO3\CMS\Core\Http\Response;
+use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Core\Resource\ProcessedFile;
 use TYPO3\CMS\Core\Resource\ResourceFactory;
@@ -22,8 +23,7 @@ use TYPO3\CMS\Core\View\ViewInterface;
  * Backend module "AI Transparency" — dashboard (overview + filterable list).
  *
  * A single route target dispatches on the `action` query parameter. The body is
- * rendered through the ViewFactory (no Bootstrap markup) and injected into the
- * core ModuleTemplate.
+ * rendered through the ViewFactory and injected into the core ModuleTemplate.
  */
 final class DashboardController
 {
@@ -346,13 +346,11 @@ final class DashboardController
         return [
             [
                 'key' => 'overview',
-                'title' => 'Overview',
                 'href' => $this->url(['action' => 'overview']),
                 'active' => $active === 'overview',
             ],
             [
                 'key' => 'list',
-                'title' => 'AI inventory',
                 'href' => $this->url(['action' => 'list']),
                 'active' => $active === 'list',
             ],
@@ -360,26 +358,13 @@ final class DashboardController
     }
 
     /**
-     * Source filter options (value = raw detection source, label = human-readable),
-     * derived from the sources actually present in the inventory.
+     * Source filter options: the raw detection sources present in the inventory.
      *
-     * @return array<int, array<string, string>>
+     * @return array<int, string>
      */
     private function sourceOptions(): array
     {
-        $labels = [
-            'c2pa' => 'C2PA',
-            'xmp' => 'XMP / IPTC',
-            'iptc' => 'IPTC',
-            'exif' => 'EXIF',
-            'manual' => 'Manual',
-        ];
-        $options = [];
-        foreach ($this->statisticsRepository->distinctInventorySources() as $source) {
-            $options[] = ['value' => $source, 'label' => $labels[$source] ?? ucfirst($source)];
-        }
-
-        return $options;
+        return $this->statisticsRepository->distinctInventorySources();
     }
 
     private function createView(ServerRequestInterface $request, string $template): ViewInterface
@@ -401,11 +386,18 @@ final class DashboardController
             ->addCssFile('EXT:' . self::EXT_KEY . '/Resources/Public/Css/backend-dashboard.css');
 
         $moduleTemplate = $this->moduleTemplateFactory->create($request);
-        $moduleTemplate->setTitle('AI Transparency');
+        $moduleTemplate->setTitle(
+            $this->getLanguageService()->sL('LLL:EXT:' . self::EXT_KEY . '/Resources/Private/Language/locallang_mod.xlf:mlang_tabs_tab')
+        );
 
         $moduleTemplate->assign('content', $content);
 
         return $moduleTemplate->renderResponse('Module');
+    }
+
+    private function getLanguageService(): LanguageService
+    {
+        return $GLOBALS['LANG'];
     }
 
     /**

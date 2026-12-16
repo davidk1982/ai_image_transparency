@@ -6,13 +6,6 @@
             <f:comment>Icon is decorative inside the trigger; the disclosure is the button's aria-label.</f:comment>
             <f:variable name="iconAlt" value="" />
             <f:switch expression="{popoverMode}">
-                <f:case value="bs4">
-                    <span class="ai-transparency__trigger" role="button" tabindex="0"
-                          data-toggle="popover" data-trigger="focus" data-placement="top"
-                          data-html="true" data-content="{popoverHtml}" aria-label="{noticeText}">
-                        <f:render section="Body" arguments="{_all}" />
-                    </span>
-                </f:case>
                 <f:case value="bs5">
                     <span class="ai-transparency__trigger" role="button" tabindex="0"
                           data-bs-toggle="popover" data-bs-trigger="focus" data-bs-placement="top"

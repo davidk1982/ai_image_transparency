@@ -1,44 +1,45 @@
 <html data-namespace-typo3-fluid="true"
       xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers">
+<f:variable name="ll">LLL:EXT:ai_image_transparency/Resources/Private/Language/locallang_be.xlf:</f:variable>
 <div class="ait-dashboard">
 
     <f:render partial="Navigation" arguments="{nav: nav}" />
     <f:if condition="{storageName}">
-        <p class="ait-scope">Storage: <strong>{storageName}</strong></p>
+        <p class="ait-scope"><f:translate key="{ll}dashboard.scope.storage" /> <strong>{storageName}</strong></p>
     </f:if>
 
     <div class="ait-kpis">
         <div class="ait-kpi">
             <span class="ait-kpi__value">{overview.totalImages}</span>
-            <span class="ait-kpi__label">Total images</span>
+            <span class="ait-kpi__label"><f:translate key="{ll}dashboard.kpi.total" /></span>
         </div>
         <div class="ait-kpi ait-kpi--ai">
             <span class="ait-kpi__value">{overview.aiCount}</span>
-            <span class="ait-kpi__label">AI images</span>
+            <span class="ait-kpi__label"><f:translate key="{ll}dashboard.kpi.ai" /></span>
         </div>
         <div class="ait-kpi">
             <span class="ait-kpi__value">{overview.hasC2pa}</span>
-            <span class="ait-kpi__label">with C2PA</span>
+            <span class="ait-kpi__label"><f:translate key="{ll}dashboard.kpi.c2pa" /></span>
         </div>
         <div class="ait-kpi ait-kpi--verified">
             <span class="ait-kpi__value">{overview.verified}</span>
-            <span class="ait-kpi__label">verified</span>
+            <span class="ait-kpi__label"><f:translate key="{ll}dashboard.kpi.verified" /></span>
         </div>
         <div class="ait-kpi">
             <span class="ait-kpi__value">{overview.manual}</span>
-            <span class="ait-kpi__label">manually labelled</span>
+            <span class="ait-kpi__label"><f:translate key="{ll}dashboard.kpi.manual" /></span>
         </div>
         <div class="ait-kpi">
             <span class="ait-kpi__value">{overview.byStatus.unknown}</span>
-            <span class="ait-kpi__label">unknown</span>
+            <span class="ait-kpi__label"><f:translate key="{ll}dashboard.kpi.unknown" /></span>
         </div>
     </div>
 
     <div class="ait-charts">
         <section class="ait-card">
-            <h3 class="ait-card__title">Status distribution</h3>
+            <h3 class="ait-card__title"><f:translate key="{ll}dashboard.chart.status" /></h3>
             <div class="ait-donut">
-                <svg viewBox="0 0 36 36" role="img" aria-label="Status distribution">
+                <svg viewBox="0 0 36 36" role="img" aria-label="{f:translate(key: '{ll}dashboard.chart.status')}">
                     <circle class="ait-donut__bg" cx="18" cy="18" r="15.9155" fill="none" stroke-width="4"/>
                     <f:for each="{donut}" as="seg">
                         <circle cx="18" cy="18" r="15.9155" fill="none"
@@ -49,23 +50,23 @@
                 </svg>
                 <div class="ait-donut__center">
                     <span class="ait-donut__total">{overview.totalImages}</span>
-                    <span class="ait-donut__caption">images</span>
+                    <span class="ait-donut__caption"><f:translate key="{ll}dashboard.chart.images" /></span>
                 </div>
             </div>
             <ul class="ait-legend">
-                <li><span class="ait-legend__swatch" style="background:#2b7a2b"></span> AI-generated: <strong>{overview.byStatus.generated}</strong></li>
-                <li><span class="ait-legend__swatch" style="background:#1f8a70"></span> partially AI: <strong>{overview.byStatus.modified}</strong></li>
-                <li><span class="ait-legend__swatch" style="background:#5b6b7a"></span> Original: <strong>{overview.byStatus.original}</strong></li>
-                <li><span class="ait-legend__swatch" style="background:#8a8a8a"></span> Unknown: <strong>{overview.byStatus.unknown}</strong></li>
+                <li><span class="ait-legend__swatch" style="background:#2b7a2b"></span> <f:translate key="{ll}dashboard.status.generated" />: <strong>{overview.byStatus.generated}</strong></li>
+                <li><span class="ait-legend__swatch" style="background:#1f8a70"></span> <f:translate key="{ll}dashboard.status.modified" />: <strong>{overview.byStatus.modified}</strong></li>
+                <li><span class="ait-legend__swatch" style="background:#5b6b7a"></span> <f:translate key="{ll}dashboard.status.original" />: <strong>{overview.byStatus.original}</strong></li>
+                <li><span class="ait-legend__swatch" style="background:#8a8a8a"></span> <f:translate key="{ll}dashboard.status.unknown" />: <strong>{overview.byStatus.unknown}</strong></li>
             </ul>
         </section>
 
         <section class="ait-card">
-            <h3 class="ait-card__title">Detection source</h3>
+            <h3 class="ait-card__title"><f:translate key="{ll}dashboard.chart.source" /></h3>
             <ul class="ait-bars">
                 <f:for each="{overview.bySource}" as="cnt" key="src">
                     <li class="ait-bars__row">
-                        <span class="ait-bars__label">{src}</span>
+                        <span class="ait-bars__label"><f:translate key="{ll}dashboard.source.{src}" default="{src}" /></span>
                         <span class="ait-bars__value">{cnt}</span>
                     </li>
                 </f:for>

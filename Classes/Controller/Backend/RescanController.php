@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DavidKohr\AiImageTransparency\Controller\Backend;
 
 use DavidKohr\AiImageTransparency\Resource\AiMetadataExtractor;
+use DavidKohr\AiImageTransparency\Service\MetaDataPageCacheFlusher;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Http\RedirectResponse;
@@ -33,9 +34,15 @@ final class RescanController
      */
     private $extractor;
 
-    public function __construct(AiMetadataExtractor $extractor)
+    /**
+     * @var MetaDataPageCacheFlusher
+     */
+    private $pageCacheFlusher;
+
+    public function __construct(AiMetadataExtractor $extractor, MetaDataPageCacheFlusher $pageCacheFlusher)
     {
         $this->extractor = $extractor;
+        $this->pageCacheFlusher = $pageCacheFlusher;
     }
 
     public function handle(ServerRequestInterface $request): ResponseInterface
@@ -78,7 +85,8 @@ final class RescanController
 
         $data = $this->extractor->extractMetaData($file, $existing);
         if ($data !== []) {
-            $metaDataRepository->update($fileUid, $data);
+            $record = $metaDataRepository->update($fileUid, $data);
+            $this->pageCacheFlusher->flush([(int)($record['uid'] ?? 0)]);
         }
 
         $this->flash('sys_file_metadata.ai_rescan.done', ContextualFeedbackSeverity::OK);

@@ -63,6 +63,7 @@ final class MetadataDetectionService
         'synthid' => 'Google SynthID',
         'bing image creator' => 'Bing Image Creator',
         'generative fill' => 'Adobe Generative Fill',
+        'apple photos clean up' => 'Apple Photos Clean Up',
     ];
 
     /**
@@ -206,7 +207,7 @@ final class MetadataDetectionService
     private function detectTool(array $candidates, array $softwareAgents): string
     {
         $haystacks = array_values(array_filter(array_merge($candidates, $softwareAgents), static function ($v): bool {
-            return is_string($v) && $v !== '';
+            return is_string($v) && preg_match('/\\p{L}/u', $v) === 1;
         }));
 
         foreach ($haystacks as $value) {

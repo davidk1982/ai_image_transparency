@@ -1,10 +1,11 @@
 <html data-namespace-typo3-fluid="true"
       xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers">
+<f:variable name="ll">LLL:EXT:ai_image_transparency/Resources/Private/Language/locallang_be.xlf:</f:variable>
 <div class="ait-dashboard">
 
     <f:render partial="Navigation" arguments="{nav: nav}" />
     <f:if condition="{storageName}">
-        <p class="ait-scope">Storage: <strong>{storageName}</strong></p>
+        <p class="ait-scope"><f:translate key="{ll}dashboard.scope.storage" /> <strong>{storageName}</strong></p>
     </f:if>
 
     <form class="ait-filters" method="get" action="{formAction}">
@@ -12,46 +13,52 @@
             <input type="hidden" name="{key}" value="{val}" />
         </f:for>
         <f:variable name="sv">{filters.status}</f:variable>
-        <label class="ait-filters__field">Status
-            <select name="status">
-                <option value=""<f:if condition="{sv} == ''"> selected</f:if>>All flagged</option>
-                <option value="2"<f:if condition="{sv} == '2'"> selected</f:if>>AI-generated</option>
-                <option value="1"<f:if condition="{sv} == '1'"> selected</f:if>>Partially AI</option>
+        <div class="ait-filters__field">
+            <label class="form-label" for="ait-filter-status"><f:translate key="{ll}dashboard.filter.status" /></label>
+            <select class="form-select" id="ait-filter-status" name="status">
+                <option value=""<f:if condition="{sv} == ''"> selected</f:if>><f:translate key="{ll}dashboard.filter.status.all" /></option>
+                <option value="2"<f:if condition="{sv} == '2'"> selected</f:if>><f:translate key="{ll}dashboard.status.generated" /></option>
+                <option value="1"<f:if condition="{sv} == '1'"> selected</f:if>><f:translate key="{ll}dashboard.status.modified" /></option>
             </select>
-        </label>
-        <label class="ait-filters__field">Source
-            <select name="source">
-                <option value=""<f:if condition="{filters.source} == ''"> selected</f:if>>All</option>
+        </div>
+        <div class="ait-filters__field">
+            <label class="form-label" for="ait-filter-source"><f:translate key="{ll}dashboard.filter.source" /></label>
+            <select class="form-select" id="ait-filter-source" name="source">
+                <option value=""<f:if condition="{filters.source} == ''"> selected</f:if>><f:translate key="{ll}dashboard.filter.source.all" /></option>
                 <f:for each="{sources}" as="src">
-                    <option value="{src.value}"<f:if condition="{filters.source} == {src.value}"> selected</f:if>>{src.label}</option>
+                    <option value="{src}"<f:if condition="{filters.source} == {src}"> selected</f:if>><f:translate key="{ll}dashboard.source.{src}" default="{src}" /></option>
                 </f:for>
             </select>
-        </label>
-        <label class="ait-filters__field">Min. confidence
-            <input type="number" name="minConfidence" min="0" max="100" value="{filters.minConfidence}" />
-        </label>
-        <label class="ait-filters__check"><input type="checkbox" name="verified" value="1"<f:if condition="{filters.verified}"> checked</f:if> /> verified only</label>
-        <button type="submit" class="ait-btn">Filter</button>
+        </div>
+        <div class="ait-filters__field">
+            <label class="form-label" for="ait-filter-confidence"><f:translate key="{ll}dashboard.filter.minConfidence" /></label>
+            <input class="form-control" type="number" id="ait-filter-confidence" name="minConfidence" min="0" max="100" value="{filters.minConfidence}" />
+        </div>
+        <div class="form-check ait-filters__check">
+            <input class="form-check-input" type="checkbox" id="ait-filter-verified" name="verified" value="1"<f:if condition="{filters.verified}"> checked</f:if> />
+            <label class="form-check-label" for="ait-filter-verified"><f:translate key="{ll}dashboard.filter.verifiedOnly" /></label>
+        </div>
+        <button type="submit" class="btn btn-default"><f:translate key="{ll}dashboard.filter.submit" /></button>
     </form>
 
     <div class="ait-toolbar">
-        <span class="ait-result-count">{total} image(s)</span>
+        <span class="ait-result-count"><f:translate key="{ll}dashboard.result.count" arguments="{0: total}" /></span>
         <span class="ait-toolbar__spacer"></span>
-        <a class="ait-btn" href="{exportCsvUrl}">Export CSV</a>
-        <a class="ait-btn" href="{exportJsonUrl}">Export JSON</a>
+        <a class="btn btn-default" href="{exportCsvUrl}"><f:translate key="{ll}dashboard.export.csv" /></a>
+        <a class="btn btn-default" href="{exportJsonUrl}"><f:translate key="{ll}dashboard.export.json" /></a>
     </div>
 
     <table class="ait-table">
         <thead>
             <tr>
                 <th></th>
-                <th>File</th>
-                <th>Status</th>
-                <th>Tool</th>
-                <th>Conf.</th>
-                <th>C2PA</th>
-                <th>Verified</th>
-                <th>Source</th>
+                <th><f:translate key="{ll}dashboard.table.file" /></th>
+                <th><f:translate key="{ll}dashboard.table.status" /></th>
+                <th><f:translate key="{ll}dashboard.table.tool" /></th>
+                <th><f:translate key="{ll}dashboard.table.confidence" /></th>
+                <th><f:translate key="{ll}dashboard.table.c2pa" /></th>
+                <th><f:translate key="{ll}dashboard.table.verified" /></th>
+                <th><f:translate key="{ll}dashboard.table.source" /></th>
                 <th></th>
             </tr>
         </thead>
@@ -64,25 +71,25 @@
                         </f:if>
                     </td>
                     <td><span title="{item.identifier}">{item.filename}</span></td>
-                    <td><span class="ait-badge ait-badge--{item.statusKey}">{item.statusKey}</span></td>
+                    <td><span class="ait-badge ait-badge--{item.statusKey}"><f:translate key="{ll}dashboard.status.{item.statusKey}" /></span></td>
                     <td>{item.tool}</td>
                     <td>{item.confidence}<f:if condition="{item.confidence}">%</f:if></td>
                     <td><f:if condition="{item.hasC2pa}">✓</f:if></td>
                     <td><f:if condition="{item.verified}"><span class="ait-yes">✓</span></f:if></td>
-                    <td class="ait-mono">{item.source}</td>
-                    <td><a class="ait-link" href="{item.editUrl}">Edit</a></td>
+                    <td><f:if condition="{item.source}"><f:translate key="{ll}dashboard.source.{item.source}" default="{item.source}" /></f:if></td>
+                    <td><a class="ait-link" href="{item.editUrl}"><f:translate key="{ll}dashboard.table.edit" /></a></td>
                 </tr>
             </f:for>
             <f:if condition="{items -> f:count()} == 0">
-                <tr><td colspan="9" class="ait-empty">No images match the filter.</td></tr>
+                <tr><td colspan="9" class="ait-empty"><f:translate key="{ll}dashboard.table.empty" /></td></tr>
             </f:if>
         </tbody>
     </table>
 
     <div class="ait-pager">
-        <f:if condition="{prevUrl}"><a class="ait-btn" href="{prevUrl}">‹ Prev</a></f:if>
-        <span class="ait-pager__info">Page {page} / {pageCount}</span>
-        <f:if condition="{nextUrl}"><a class="ait-btn" href="{nextUrl}">Next ›</a></f:if>
+        <f:if condition="{prevUrl}"><a class="btn btn-default" href="{prevUrl}"><f:translate key="{ll}dashboard.pager.prev" /></a></f:if>
+        <span class="ait-pager__info"><f:translate key="{ll}dashboard.pager.info" arguments="{0: page, 1: pageCount}" /></span>
+        <f:if condition="{nextUrl}"><a class="btn btn-default" href="{nextUrl}"><f:translate key="{ll}dashboard.pager.next" /></a></f:if>
     </div>
 
 </div>

@@ -95,3 +95,7 @@
 .ai-transparency__popover .ai-transparency__popover-verified {
     color: #4ade80;
 }
+
+.image-badge-tooltip .ai-transparency__popover-verified {
+    color: #4ade80;
+}

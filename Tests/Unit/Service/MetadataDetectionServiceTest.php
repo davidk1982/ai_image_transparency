@@ -118,6 +118,35 @@ final class MetadataDetectionServiceTest extends TestCase
         self::assertSame('Midjourney', $result->getTool());
     }
 
+    public function testAppleCleanUpIsRecordedAsTool(): void
+    {
+        $result = $this->service()->detect($this->fileWith($this->xmp(
+            $this->digitalSourceType('compositeWithTrainedAlgorithmicMedia')
+            . '<xmp:CreatorTool>26.0.1</xmp:CreatorTool>'
+            . '<xmpMM:History><rdf:Seq><rdf:li stEvt:softwareAgent="Apple Photos Clean Up"/></rdf:Seq></xmpMM:History>'
+        )));
+
+        self::assertSame(MetadataDetectionService::STATUS_MODIFIED, $result->getStatus());
+        self::assertSame('Apple Photos Clean Up', $result->getTool());
+    }
+
+    public function testVersionNumberAloneIsNotRecordedAsTool(): void
+    {
+        $result = $this->service()->detect($this->fileWith($this->xmp('<xmp:CreatorTool>26.0.1</xmp:CreatorTool>')));
+
+        self::assertSame('', $result->getTool());
+    }
+
+    public function testFirstNamedToolIsRecordedWhenNoKnownAiToolMatches(): void
+    {
+        $result = $this->service()->detect($this->fileWith($this->xmp(
+            '<xmp:CreatorTool>26.0.1</xmp:CreatorTool>'
+            . '<xmpMM:History><rdf:Seq><rdf:li stEvt:softwareAgent="Some Editor 3.1"/></rdf:Seq></xmpMM:History>'
+        )));
+
+        self::assertSame('Some Editor 3.1', $result->getTool());
+    }
+
     public function testC2paPresenceIsReportedWithoutDecidingStatus(): void
     {
         $result = $this->service()->detect($this->fileWith("\x00jumb\x00 c2pa store " . $this->xmp('')));

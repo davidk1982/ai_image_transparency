@@ -1,4 +1,4 @@
-# cat=frontend/enable/10; type=options[Native JavaScript=native,Bootstrap 4=bs4,Bootstrap 5=bs5]; label=Popover mode for the AI description: How the optional remark (ai_description) is shown. "native" uses a small bundled script and needs no Bootstrap.
+# cat=frontend/enable/10; type=options[Native JavaScript=native,Bootstrap 5=bs5]; label=Popover mode for the AI description: How the optional remark (ai_description) is shown. "native" uses a small bundled script and needs no Bootstrap.
 popoverMode = native
 
 # cat=frontend/enable/20; type=options[Black=black,White=white,Black 50%=black-50,White 50%=white-50]; label=Default EU icon variant

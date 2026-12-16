@@ -84,8 +84,11 @@ final class AiMetadataExtractor implements ExtractorInterface
             ];
         }
 
+        $previousTool = (string)($previousExtractedData['ai_tool'] ?? '');
         if ($result->getTool() !== '') {
             $data['ai_tool'] = $result->getTool();
+        } elseif ($previousTool !== '' && preg_match('/\\p{L}/u', $previousTool) !== 1) {
+            $data['ai_tool'] = '';
         }
 
         // Only set the status when detection produced a confident decision.
