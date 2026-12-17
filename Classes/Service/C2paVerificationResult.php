@@ -55,6 +55,11 @@ final class C2paVerificationResult
     private $validationCodes;
 
     /**
+     * @var bool Verification counts only when the signing certificate chained to a trust anchor
+     */
+    private $trustRequired = false;
+
+    /**
      * @param array<int, string> $editActions
      * @param array<int, string> $digitalSourceTypes
      * @param array<int, string> $validationCodes
@@ -98,6 +103,31 @@ final class C2paVerificationResult
     public function isTrustValidated(): bool
     {
         return $this->trustValidated;
+    }
+
+    /**
+     * Copy of this result that counts as verified only when the signing
+     * certificate chained to a configured trust anchor.
+     */
+    public function withTrustRequired(): self
+    {
+        $clone = clone $this;
+        $clone->trustRequired = true;
+
+        return $clone;
+    }
+
+    /**
+     * Whether the manifest counts as verified: a valid signature, and with a
+     * required trust check also a trusted signing certificate.
+     */
+    public function isVerified(): bool
+    {
+        if (!$this->signatureValid) {
+            return false;
+        }
+
+        return !$this->trustRequired || $this->trustValidated;
     }
 
     public function getIssuer(): ?string

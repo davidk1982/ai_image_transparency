@@ -144,7 +144,8 @@ December 2024 — use `c2pa-rs`.
 2. Put `c2patool` on the server `PATH`, or set **`c2patoolPath`** to its absolute path
    in the extension configuration.
 3. (Optional) Set **`c2paTrustAnchors`** to require the signing chain to lead to a
-   trusted root. Download the official **C2PA Trust List** from
+   trusted root. c2patool then runs with its `trust` subcommand (`--trust_anchors`),
+   and only a manifest with a trusted signing certificate counts as verified. Download the official **C2PA Trust List** from
    <https://github.com/c2pa-org/conformance-public> (file `trust-list/C2PA-TRUST-LIST.pem`;
    the old `contentcredentials.org/trust/anchors.pem` interim list is retired), save it
    locally, and enter that **absolute file path** (e.g.

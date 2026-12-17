@@ -89,14 +89,17 @@ final class C2paVerificationService implements C2paVerifierInterface
             return null;
         }
 
-        $env = null;
-        if ($this->trustAnchorsPath !== '' && is_readable($this->trustAnchorsPath)) {
-            $env = ['C2PATOOL_TRUST_ANCHORS' => $this->trustAnchorsPath];
+        $args = [$this->binaryPath, $absolutePath, '--detailed'];
+        $trustRequired = $this->trustAnchorsPath !== '' && is_readable($this->trustAnchorsPath);
+        if ($trustRequired) {
+            array_push($args, 'trust', '--trust_anchors', $this->trustAnchorsPath);
         }
 
-        [, $stdout] = $this->run([$this->binaryPath, $absolutePath, '--detailed'], $env, self::TIMEOUT_SECONDS);
+        [, $stdout] = $this->run($args, null, self::TIMEOUT_SECONDS);
 
-        return $this->parseManifestJson($stdout);
+        $result = $this->parseManifestJson($stdout);
+
+        return $trustRequired ? $result->withTrustRequired() : $result;
     }
 
     /**

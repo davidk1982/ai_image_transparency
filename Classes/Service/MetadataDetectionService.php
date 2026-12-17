@@ -156,7 +156,7 @@ final class MetadataDetectionService
         $verified = false;
         if ($c2paPresent && $this->c2paVerifier !== null && $this->c2paVerifier->isAvailable()) {
             $verification = $this->c2paVerifier->verify($absoluteFilePath);
-            if ($verification !== null && $verification->isSignatureValid()) {
+            if ($verification !== null && $verification->isVerified()) {
                 $verified = true;
                 if ($status !== null) {
                     $confidence = self::CONFIDENCE_VERIFIED;

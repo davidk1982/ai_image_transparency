@@ -42,15 +42,19 @@ final class MetadataDetectionServiceTest extends TestCase
     /**
      * A stub verifier that reports the given signature-valid state.
      */
-    private function verifier(bool $signatureValid): C2paVerifierInterface
+    private function verifier(bool $signatureValid, bool $trustRequired = false): C2paVerifierInterface
     {
-        return new class ($signatureValid) implements C2paVerifierInterface {
+        return new class ($signatureValid, $trustRequired) implements C2paVerifierInterface {
             /** @var bool */
             private $signatureValid;
 
-            public function __construct(bool $signatureValid)
+            /** @var bool */
+            private $trustRequired;
+
+            public function __construct(bool $signatureValid, bool $trustRequired)
             {
                 $this->signatureValid = $signatureValid;
+                $this->trustRequired = $trustRequired;
             }
 
             public function isAvailable(): bool
@@ -60,7 +64,9 @@ final class MetadataDetectionServiceTest extends TestCase
 
             public function verify(string $absolutePath): ?C2paVerificationResult
             {
-                return new C2paVerificationResult($this->signatureValid, false, null, null, null, [], [], []);
+                $result = new C2paVerificationResult($this->signatureValid, false, null, null, null, [], [], []);
+
+                return $this->trustRequired ? $result->withTrustRequired() : $result;
             }
         };
     }
@@ -196,6 +202,16 @@ final class MetadataDetectionServiceTest extends TestCase
         $contents = "\x00jumb\x00 c2pa store "
             . $this->xmp($this->digitalSourceType('trainedAlgorithmicMedia'));
         $result = $this->service($this->verifier(false))->detect($this->fileWith($contents));
+
+        self::assertFalse($result->isVerified());
+        self::assertSame(95, $result->getConfidence());
+    }
+
+    public function testUntrustedSignatureIsNotVerifiedWhenTrustIsRequired(): void
+    {
+        $contents = "\x00jumb\x00 c2pa store "
+            . $this->xmp($this->digitalSourceType('trainedAlgorithmicMedia'));
+        $result = $this->service($this->verifier(true, true))->detect($this->fileWith($contents));
 
         self::assertFalse($result->isVerified());
         self::assertSame(95, $result->getConfidence());
