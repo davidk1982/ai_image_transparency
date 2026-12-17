@@ -23,6 +23,6 @@ return [
     ],
     'ai-image-transparency-module' => [
         'provider' => SvgIconProvider::class,
-        'source' => 'EXT:ai_image_transparency/Resources/Public/Icons/Eu/basic-black.svg',
+        'source' => 'EXT:ai_image_transparency/Resources/Public/Icons/Extension.svg',
     ],
 ];
