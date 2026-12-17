@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DavidKohr\AiImageTransparency\Command;
 
 use DavidKohr\AiImageTransparency\Resource\AiMetadataExtractor;
+use DavidKohr\AiImageTransparency\Service\MetaDataPageCacheFlusher;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -44,11 +45,20 @@ final class ScanCommand extends Command
      */
     private $connectionPool;
 
-    public function __construct(AiMetadataExtractor $extractor, ConnectionPool $connectionPool)
-    {
+    /**
+     * @var MetaDataPageCacheFlusher
+     */
+    private $pageCacheFlusher;
+
+    public function __construct(
+        AiMetadataExtractor $extractor,
+        ConnectionPool $connectionPool,
+        MetaDataPageCacheFlusher $pageCacheFlusher
+    ) {
         parent::__construct();
         $this->extractor = $extractor;
         $this->connectionPool = $connectionPool;
+        $this->pageCacheFlusher = $pageCacheFlusher;
     }
 
     protected function configure(): void
@@ -101,6 +111,7 @@ final class ScanCommand extends Command
         $skipped = 0;
         $errors = 0;
         $errorSamples = [];
+        $updatedMetaDataUids = [];
 
         $io->progressStart(count($uids));
         foreach ($uids as $uid) {
@@ -130,7 +141,8 @@ final class ScanCommand extends Command
 
                 if ($this->hasChanges($metaData, $data)) {
                     if (!$dryRun) {
-                        $metaDataRepository->update($uid, $data);
+                        $record = $metaDataRepository->update($uid, $data);
+                        $updatedMetaDataUids[] = (int)($record['uid'] ?? 0);
                     }
                     $updated++;
                 }
@@ -148,6 +160,8 @@ final class ScanCommand extends Command
             }
         }
         $io->progressFinish();
+
+        $this->pageCacheFlusher->flush($updatedMetaDataUids);
 
         $io->definitionList(
             ['Scanned' => (string)$scanned],

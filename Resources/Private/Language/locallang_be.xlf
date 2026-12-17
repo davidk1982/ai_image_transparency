@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<xliff version="1.0">
+  <file source-language="en" datatype="plaintext" original="messages">
+    <header/>
+    <body>
+      <trans-unit id="dashboard.nav.overview" resname="dashboard.nav.overview">
+        <source>Overview</source>
+      </trans-unit>
+      <trans-unit id="dashboard.nav.list" resname="dashboard.nav.list">
+        <source>AI inventory</source>
+      </trans-unit>
+      <trans-unit id="dashboard.scope.storage" resname="dashboard.scope.storage">
+        <source>Storage:</source>
+      </trans-unit>
+      <trans-unit id="dashboard.kpi.total" resname="dashboard.kpi.total">
+        <source>Total images</source>
+      </trans-unit>
+      <trans-unit id="dashboard.kpi.ai" resname="dashboard.kpi.ai">
+        <source>AI images</source>
+      </trans-unit>
+      <trans-unit id="dashboard.kpi.c2pa" resname="dashboard.kpi.c2pa">
+        <source>with C2PA</source>
+      </trans-unit>
+      <trans-unit id="dashboard.kpi.verified" resname="dashboard.kpi.verified">
+        <source>verified</source>
+      </trans-unit>
+      <trans-unit id="dashboard.kpi.manual" resname="dashboard.kpi.manual">
+        <source>manually labelled</source>
+      </trans-unit>
+      <trans-unit id="dashboard.kpi.unknown" resname="dashboard.kpi.unknown">
+        <source>unknown</source>
+      </trans-unit>
+      <trans-unit id="dashboard.chart.status" resname="dashboard.chart.status">
+        <source>Status distribution</source>
+      </trans-unit>
+      <trans-unit id="dashboard.chart.images" resname="dashboard.chart.images">
+        <source>images</source>
+      </trans-unit>
+      <trans-unit id="dashboard.chart.source" resname="dashboard.chart.source">
+        <source>Detection source</source>
+      </trans-unit>
+      <trans-unit id="dashboard.status.generated" resname="dashboard.status.generated">
+        <source>AI-generated</source>
+      </trans-unit>
+      <trans-unit id="dashboard.status.modified" resname="dashboard.status.modified">
+        <source>Partially AI</source>
+      </trans-unit>
+      <trans-unit id="dashboard.status.original" resname="dashboard.status.original">
+        <source>Original</source>
+      </trans-unit>
+      <trans-unit id="dashboard.status.unknown" resname="dashboard.status.unknown">
+        <source>Unknown</source>
+      </trans-unit>
+      <trans-unit id="dashboard.source.none" resname="dashboard.source.none">
+        <source>None</source>
+      </trans-unit>
+      <trans-unit id="dashboard.source.c2pa" resname="dashboard.source.c2pa">
+        <source>C2PA</source>
+      </trans-unit>
+      <trans-unit id="dashboard.source.xmp" resname="dashboard.source.xmp">
+        <source>XMP / IPTC</source>
+      </trans-unit>
+      <trans-unit id="dashboard.source.iptc" resname="dashboard.source.iptc">
+        <source>IPTC</source>
+      </trans-unit>
+      <trans-unit id="dashboard.source.exif" resname="dashboard.source.exif">
+        <source>EXIF</source>
+      </trans-unit>
+      <trans-unit id="dashboard.source.manual" resname="dashboard.source.manual">
+        <source>Manual</source>
+      </trans-unit>
+      <trans-unit id="dashboard.filter.status" resname="dashboard.filter.status">
+        <source>Status</source>
+      </trans-unit>
+      <trans-unit id="dashboard.filter.status.all" resname="dashboard.filter.status.all">
+        <source>All flagged</source>
+      </trans-unit>
+      <trans-unit id="dashboard.filter.source" resname="dashboard.filter.source">
+        <source>Source</source>
+      </trans-unit>
+      <trans-unit id="dashboard.filter.source.all" resname="dashboard.filter.source.all">
+        <source>All</source>
+      </trans-unit>
+      <trans-unit id="dashboard.filter.minConfidence" resname="dashboard.filter.minConfidence">
+        <source>Min. confidence</source>
+      </trans-unit>
+      <trans-unit id="dashboard.filter.verifiedOnly" resname="dashboard.filter.verifiedOnly">
+        <source>verified only</source>
+      </trans-unit>
+      <trans-unit id="dashboard.filter.submit" resname="dashboard.filter.submit">
+        <source>Filter</source>
+      </trans-unit>
+      <trans-unit id="dashboard.result.count" resname="dashboard.result.count">
+        <source>%d image(s)</source>
+      </trans-unit>
+      <trans-unit id="dashboard.export.csv" resname="dashboard.export.csv">
+        <source>Export CSV</source>
+      </trans-unit>
+      <trans-unit id="dashboard.export.json" resname="dashboard.export.json">
+        <source>Export JSON</source>
+      </trans-unit>
+      <trans-unit id="dashboard.table.file" resname="dashboard.table.file">
+        <source>File</source>
+      </trans-unit>
+      <trans-unit id="dashboard.table.status" resname="dashboard.table.status">
+        <source>Status</source>
+      </trans-unit>
+      <trans-unit id="dashboard.table.tool" resname="dashboard.table.tool">
+        <source>Tool</source>
+      </trans-unit>
+      <trans-unit id="dashboard.table.confidence" resname="dashboard.table.confidence">
+        <source>Conf.</source>
+      </trans-unit>
+      <trans-unit id="dashboard.table.c2pa" resname="dashboard.table.c2pa">
+        <source>C2PA</source>
+      </trans-unit>
+      <trans-unit id="dashboard.table.verified" resname="dashboard.table.verified">
+        <source>Verified</source>
+      </trans-unit>
+      <trans-unit id="dashboard.table.source" resname="dashboard.table.source">
+        <source>Source</source>
+      </trans-unit>
+      <trans-unit id="dashboard.table.edit" resname="dashboard.table.edit">
+        <source>Edit</source>
+      </trans-unit>
+      <trans-unit id="dashboard.table.empty" resname="dashboard.table.empty">
+        <source>No images match the filter.</source>
+      </trans-unit>
+      <trans-unit id="dashboard.pager.prev" resname="dashboard.pager.prev">
+        <source>‹ Prev</source>
+      </trans-unit>
+      <trans-unit id="dashboard.pager.next" resname="dashboard.pager.next">
+        <source>Next ›</source>
+      </trans-unit>
+      <trans-unit id="dashboard.pager.info" resname="dashboard.pager.info">
+        <source>Page %1$d / %2$d</source>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

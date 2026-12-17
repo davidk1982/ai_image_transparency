@@ -3,7 +3,7 @@
 <f:spaceless>
 <nav class="ait-nav">
     <f:for each="{nav}" as="item">
-        <a class="ait-nav__link{f:if(condition: item.active, then: ' ait-nav__link--active')}" href="{item.href}">{item.title}</a>
+        <a class="ait-nav__link{f:if(condition: item.active, then: ' ait-nav__link--active')}" href="{item.href}"><f:translate key="LLL:EXT:ai_image_transparency/Resources/Private/Language/locallang_be.xlf:dashboard.nav.{item.key}" /></a>
     </f:for>
 </nav>
 </f:spaceless>

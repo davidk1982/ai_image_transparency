@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to the `ai_image_transparency` extension will be documented in this file.
+
+## Unreleased
+
+### Features
+- Image badge with EXT:theme_base: when theme_base is installed, the EU AI label is added as an image badge (`ai-transparency`, priority 100) to every FAL image flagged as AI-generated or AI-modified and rendered with `f:image`, `f:media`, `aavhs:image` or `aavhs:media` — no template changes. The badge sits in the bottom-right corner, in one row with theme_base's copyright badge (`© [AI label]`). Markup in the overridable partial `ImageBadges/AiLabel.html` (lookup also in `lib.contentElement.partialRootPaths`). theme_base's tooltip shows the description or notice; `popoverMode = bs5` switches to a Bootstrap 5 popover (theme_base #35)
+- theme_base is optional (`suggest`): the listener is registered in `Services.yaml` with the event name as a string, so the container also builds without theme_base
+
+### Breaking
+- `popoverMode = bs4` (Bootstrap 4 / jQuery popover) is removed; Bootstrap 4 is no longer in use. Installations still configured with `bs4` fall back to `native`
+
+### Bugfixes
+- Detection recorded the bare version number from `CreatorTool` / EXIF `Software` (e.g. `26.0.1`) as `ai_tool`. Values without a letter are no longer recorded, a version-only value from an earlier scan is cleared, and "Apple Photos Clean Up" is a known AI tool
+- Backend module: the filter fields were unreadable in the dark backend mode (white background with the light text colour). Form fields and buttons now use the TYPO3 backend classes (`form-select`, `form-control`, `form-check-input`, `btn btn-default`), and the borders and surfaces use the backend colour tokens, so the module follows the light and dark mode
+- C2PA verification ignored `c2paTrustAnchors`: the list was passed only as the environment variable `C2PATOOL_TRUST_ANCHORS`, which c2patool reads only with the `trust` subcommand, and any valid signature counted as verified. With a trust-anchor list, c2patool now runs as `c2patool <file> --detailed trust --trust_anchors <list>` and a manifest counts as verified only when its signing certificate chains to one of the anchors; without a list, a valid signature still suffices
+- Backend module: the content had no inner spacing and no doc header, because `Templates/Default/Module.html` printed the body without the core layout `Module`. It now renders inside the core layout (`.module` / `.module-body`)
+- Backend module: the module icon showed only a white "AI". The backend inlines the SVG into the module menu, and the class-based `<style>` of `Icons/Eu/basic-black.svg` (`.cls-1`, `.cls-2`) collided with other inlined SVGs, so the black circle lost its fill. The module now uses the new `Resources/Public/Icons/Extension.svg` (fill attributes, no classes), which is also the extension icon that was missing
+- Backend module: all texts were hardcoded in English. They now come from the new `locallang_be.xlf`; the module title comes from `locallang_mod.xlf`. The detection sources show labels (e.g. "XMP / IPTC") instead of the raw keys in the overview and in the list
+- `ai:scan` and the "read AI metadata now" button write `sys_file_metadata` without the DataHandler and left cached pages with the old label. Both now flush the page cache tag `sys_file_metadata_<uid>` after writing
+
+### Tasks
+- The render logic of `<ai:imageTransparency>` moved into the service `TransparencyLabelRenderer`; the ViewHelper output is unchanged
+- New `Classes/Constants.php`, `phpunit.xml` for the DDEV project tools, unit tests for the renderer, the badge listener and the cache flush
+- New `TECHNICAL.md` (architecture, badge contract, page cache, `ai:scan` reference, database diagram); README documents the badge, the page cache and `ai:scan`

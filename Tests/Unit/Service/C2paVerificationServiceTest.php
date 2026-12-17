@@ -99,4 +99,76 @@ final class C2paVerificationServiceTest extends TestCase
         // A failure code present -> overall not signature-valid.
         self::assertFalse($result->isSignatureValid());
     }
+
+    public function testValidUntrustedSignatureIsVerifiedWithoutTrustCheck(): void
+    {
+        $result = $this->service()->parseManifestJson($this->currentFormatJson('Valid'));
+
+        self::assertTrue($result->isVerified());
+    }
+
+    public function testValidUntrustedSignatureIsNotVerifiedWhenTrustIsRequired(): void
+    {
+        $result = $this->service()->parseManifestJson($this->currentFormatJson('Valid'))->withTrustRequired();
+
+        self::assertTrue($result->isSignatureValid());
+        self::assertFalse($result->isVerified());
+    }
+
+    public function testTrustedSignatureIsVerifiedWhenTrustIsRequired(): void
+    {
+        $result = $this->service()->parseManifestJson($this->currentFormatJson('Trusted'))->withTrustRequired();
+
+        self::assertTrue($result->isVerified());
+    }
+
+    public function testInvalidSignatureIsNeverVerified(): void
+    {
+        $result = $this->service()->parseManifestJson($this->currentFormatJson('Invalid'));
+
+        self::assertFalse($result->isVerified());
+    }
+
+    public function testVerifyPassesTrustAnchorsToTheTrustSubcommand(): void
+    {
+        $dir = sys_get_temp_dir() . '/ait-c2pa-' . bin2hex(random_bytes(4));
+        mkdir($dir);
+        $binary = $dir . '/c2patool';
+        $anchors = $dir . '/anchors.pem';
+        $image = $dir . '/image.jpg';
+        file_put_contents($anchors, 'pem');
+        file_put_contents($image, 'jpg');
+        file_put_contents(
+            $binary,
+            "#!/bin/sh\n"
+            . "if [ \"\$1\" = \"--version\" ]; then echo 'c2patool 0.27.4'; exit 0; fi\n"
+            . "if [ \"\$2\" = \"--detailed\" ] && [ \"\$3\" = \"trust\" ] && [ \"\$4\" = \"--trust_anchors\" ] && [ \"\$5\" = \"" . $anchors . "\" ]; then state=Trusted; else state=Valid; fi\n"
+            . "echo '{\"active_manifest\":\"m1\",\"manifests\":{\"m1\":{}},\"validation_state\":\"'\$state'\"}'\n"
+        );
+        chmod($binary, 0755);
+
+        try {
+            $withTrust = (new C2paVerificationService($binary, $anchors))->verify($image);
+            $withoutTrust = (new C2paVerificationService($binary, ''))->verify($image);
+        } finally {
+            array_map('unlink', [$binary, $anchors, $image]);
+            rmdir($dir);
+        }
+
+        self::assertNotNull($withTrust);
+        self::assertTrue($withTrust->isTrustValidated());
+        self::assertTrue($withTrust->isVerified());
+        self::assertNotNull($withoutTrust);
+        self::assertFalse($withoutTrust->isTrustValidated());
+        self::assertTrue($withoutTrust->isVerified());
+    }
+
+    private function currentFormatJson(string $state): string
+    {
+        return (string)json_encode([
+            'active_manifest' => 'm1',
+            'manifests' => ['m1' => ['signature' => ['issuer' => 'X']]],
+            'validation_state' => $state,
+        ]);
+    }
 }

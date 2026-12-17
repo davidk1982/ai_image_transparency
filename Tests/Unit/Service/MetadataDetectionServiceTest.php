@@ -42,15 +42,19 @@ final class MetadataDetectionServiceTest extends TestCase
     /**
      * A stub verifier that reports the given signature-valid state.
      */
-    private function verifier(bool $signatureValid): C2paVerifierInterface
+    private function verifier(bool $signatureValid, bool $trustRequired = false): C2paVerifierInterface
     {
-        return new class ($signatureValid) implements C2paVerifierInterface {
+        return new class ($signatureValid, $trustRequired) implements C2paVerifierInterface {
             /** @var bool */
             private $signatureValid;
 
-            public function __construct(bool $signatureValid)
+            /** @var bool */
+            private $trustRequired;
+
+            public function __construct(bool $signatureValid, bool $trustRequired)
             {
                 $this->signatureValid = $signatureValid;
+                $this->trustRequired = $trustRequired;
             }
 
             public function isAvailable(): bool
@@ -60,7 +64,9 @@ final class MetadataDetectionServiceTest extends TestCase
 
             public function verify(string $absolutePath): ?C2paVerificationResult
             {
-                return new C2paVerificationResult($this->signatureValid, false, null, null, null, [], [], []);
+                $result = new C2paVerificationResult($this->signatureValid, false, null, null, null, [], [], []);
+
+                return $this->trustRequired ? $result->withTrustRequired() : $result;
             }
         };
     }
@@ -118,6 +124,35 @@ final class MetadataDetectionServiceTest extends TestCase
         self::assertSame('Midjourney', $result->getTool());
     }
 
+    public function testAppleCleanUpIsRecordedAsTool(): void
+    {
+        $result = $this->service()->detect($this->fileWith($this->xmp(
+            $this->digitalSourceType('compositeWithTrainedAlgorithmicMedia')
+            . '<xmp:CreatorTool>26.0.1</xmp:CreatorTool>'
+            . '<xmpMM:History><rdf:Seq><rdf:li stEvt:softwareAgent="Apple Photos Clean Up"/></rdf:Seq></xmpMM:History>'
+        )));
+
+        self::assertSame(MetadataDetectionService::STATUS_MODIFIED, $result->getStatus());
+        self::assertSame('Apple Photos Clean Up', $result->getTool());
+    }
+
+    public function testVersionNumberAloneIsNotRecordedAsTool(): void
+    {
+        $result = $this->service()->detect($this->fileWith($this->xmp('<xmp:CreatorTool>26.0.1</xmp:CreatorTool>')));
+
+        self::assertSame('', $result->getTool());
+    }
+
+    public function testFirstNamedToolIsRecordedWhenNoKnownAiToolMatches(): void
+    {
+        $result = $this->service()->detect($this->fileWith($this->xmp(
+            '<xmp:CreatorTool>26.0.1</xmp:CreatorTool>'
+            . '<xmpMM:History><rdf:Seq><rdf:li stEvt:softwareAgent="Some Editor 3.1"/></rdf:Seq></xmpMM:History>'
+        )));
+
+        self::assertSame('Some Editor 3.1', $result->getTool());
+    }
+
     public function testC2paPresenceIsReportedWithoutDecidingStatus(): void
     {
         $result = $this->service()->detect($this->fileWith("\x00jumb\x00 c2pa store " . $this->xmp('')));
@@ -167,6 +202,16 @@ final class MetadataDetectionServiceTest extends TestCase
         $contents = "\x00jumb\x00 c2pa store "
             . $this->xmp($this->digitalSourceType('trainedAlgorithmicMedia'));
         $result = $this->service($this->verifier(false))->detect($this->fileWith($contents));
+
+        self::assertFalse($result->isVerified());
+        self::assertSame(95, $result->getConfidence());
+    }
+
+    public function testUntrustedSignatureIsNotVerifiedWhenTrustIsRequired(): void
+    {
+        $contents = "\x00jumb\x00 c2pa store "
+            . $this->xmp($this->digitalSourceType('trainedAlgorithmicMedia'));
+        $result = $this->service($this->verifier(true, true))->detect($this->fileWith($contents));
 
         self::assertFalse($result->isVerified());
         self::assertSame(95, $result->getConfidence());

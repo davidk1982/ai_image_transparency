@@ -19,8 +19,8 @@ Version 2.x runs on TYPO3 **v13.4** (`typo3/cms-core: ^13.4`), PHP **8.2–8.4**
 Version 1.x supports TYPO3 v11.5, v12.4 and v13.4 from a single codebase. Use it for
 installations that are not on TYPO3 13 yet.
 
-The module UI ships self-contained CSS and does not depend on the backend Bootstrap
-version.
+The backend module uses the TYPO3 backend form and button classes and the backend
+colour tokens, so it follows the light and dark backend mode.
 
 ## Features
 
@@ -50,6 +50,60 @@ always-visible EU icon carries the disclosure; a click reveals `ai_description`
 (or the localized notice as fallback) in a popover. Markup comes from an
 overridable Fluid template (`Resources/Private/Templates/ViewHelper/`).
 
+### Image badge with EXT:theme_base (optional)
+When `EXT:theme_base` is installed, the EU label is also added automatically as an
+**image badge** to every FAL image rendered with `f:image`, `f:media`, `aavhs:image` or
+`aavhs:media` — no template changes and no `<ai:imageTransparency>` call needed. The
+badge sits in the bottom-right corner of the image, in one row with theme_base's
+copyright badge: `© [AI label]` (the AI label in the corner, the © to its left).
+
+- Only images with `ai_status` = AI-generated or AI-modified get the badge; there is no
+  setting to switch it off per site (the disclosure is always on). With `showIcon = 0`
+  no badge is rendered (the icon is the badge).
+- The theme_base script turns the badge into a button with a tooltip that shows
+  `ai_description` (or the localized notice). A verified C2PA manifest adds the
+  "verified" line to the tooltip. With `popoverMode = bs5` the tooltip is replaced by a
+  Bootstrap 5 popover.
+- Opt out per image with the CSS class `no-image-badges` (theme_base).
+- Markup: partial `ImageBadges/AiLabel.html`. A theme overrides it in its content
+  element partial folder (`lib.contentElement.partialRootPaths`), next to theme_base's
+  `ImageBadges/Copyright.html`.
+
+theme_base is only a `suggest`; without it the extension works as before.
+
+### Page cache
+Pages that show an image carry the cache tag `sys_file_metadata_<uid>` (set by
+theme_base). Saving the metadata in the backend flushes it through the DataHandler. The
+`ai:scan` command and the "read AI metadata now" button write the metadata without the
+DataHandler and flush the tag themselves, so the label appears or disappears without a
+manual cache flush.
+
+## Console command `ai:scan`
+
+The FAL indexer runs the detection only for newly indexed files. `ai:scan` applies it to
+all indexed, non-missing images on local, online storages. A manual classification
+(`ai_detection_source = manual`) is never overwritten.
+
+```bash
+# Scan all images and write the metadata
+vendor/bin/typo3 ai:scan
+
+# Analyse only, write nothing
+vendor/bin/typo3 ai:scan --dry-run
+
+# Scan the first 500 images (ordered by sys_file uid)
+vendor/bin/typo3 ai:scan --limit=500
+```
+
+| Command | Parameter | Required/Default | Meaning |
+|---|---|---|---|
+| `ai:scan` | `--dry-run` | optional, flag (off) | Analyse only; no metadata is written and no page cache is flushed |
+| `ai:scan` | `--limit` | optional, `0` | Maximum number of images to process; `0` = all |
+
+Both options combine: `--dry-run --limit=100` reports what would change for the first 100
+images. The command is schedulable: add it in the Scheduler with the task "Execute
+console commands" (`ai:scan`), e.g. nightly.
+
 ## Configuration
 
 Extension settings (`ext_conf_template.txt` → Extension Configuration). They are system-wide on
@@ -58,7 +112,7 @@ so they are not Site Settings:
 
 | Setting | Values | Default | Purpose |
 |---|---|---|---|
-| `popoverMode` | `native` \| `bs4` \| `bs5` | `native` | Popover mechanism (no auto Bootstrap detection) |
+| `popoverMode` | `native` \| `bs5` | `native` | Popover mechanism (no auto Bootstrap detection) |
 | `iconVariant` | `black` \| `white` \| `black-50` \| `white-50` | `black` | Default EU icon variant |
 | `showIcon` | `0` \| `1` | `1` | Show the EU icon |
 | `c2patoolPath` | string | `/usr/local/bin/c2patool` | Absolute path to the c2patool binary (see below) |
@@ -90,7 +144,8 @@ December 2024 — use `c2pa-rs`.
 2. Put `c2patool` on the server `PATH`, or set **`c2patoolPath`** to its absolute path
    in the extension configuration.
 3. (Optional) Set **`c2paTrustAnchors`** to require the signing chain to lead to a
-   trusted root. Download the official **C2PA Trust List** from
+   trusted root. c2patool then runs with its `trust` subcommand (`--trust_anchors`),
+   and only a manifest with a trusted signing certificate counts as verified. Download the official **C2PA Trust List** from
    <https://github.com/c2pa-org/conformance-public> (file `trust-list/C2PA-TRUST-LIST.pem`;
    the old `contentcredentials.org/trust/anchors.pem` interim list is retired), save it
    locally, and enter that **absolute file path** (e.g.

@@ -1,9 +1,8 @@
 /**
  * AI Image Transparency — popover initialiser.
  *
- * Handles three modes without a hard dependency:
+ * Handles two modes without a hard dependency:
  *  - native: a small self-contained popover (no Bootstrap required)
- *  - bs4:    initialises Bootstrap 4 popovers if jQuery + $.fn.popover exist
  *  - bs5:    initialises Bootstrap 5 popovers if window.bootstrap.Popover exists
  */
 (function () {
@@ -136,13 +135,6 @@
         });
     }
 
-    function initBootstrap4(root) {
-        if (typeof window.jQuery === 'undefined' || typeof window.jQuery.fn.popover === 'undefined') {
-            return;
-        }
-        window.jQuery(root).find('[data-toggle="popover"]').popover();
-    }
-
     function initBootstrap5(root) {
         if (!window.bootstrap || typeof window.bootstrap.Popover === 'undefined') {
             return;
@@ -157,11 +149,64 @@
         });
     }
 
+    function appendVerified(tooltip, icon) {
+        if (icon.getAttribute('data-ai-badge-verified') !== '1') {
+            return;
+        }
+        var verified = document.createElement('span');
+        verified.className = 'ai-transparency__popover-verified';
+        verified.textContent = '✓ ' + (icon.getAttribute('data-ai-badge-verified-label') || '');
+        tooltip.appendChild(verified);
+    }
+
+    function replaceTooltip(button, tooltip) {
+        if (tooltip) {
+            tooltip.remove();
+        }
+        button.removeAttribute('aria-describedby');
+    }
+
+    function enhanceBadge(button, tooltip) {
+        var icon = button ? button.querySelector('img[data-ai-badge-mode]') : null;
+        if (!icon || button.getAttribute('data-ai-badge-ready') === '1') {
+            return;
+        }
+        button.setAttribute('data-ai-badge-ready', '1');
+
+        var mode = icon.getAttribute('data-ai-badge-mode');
+        var html = icon.getAttribute('data-ai-badge-html') || '';
+        var options = { trigger: 'focus', placement: 'top', html: true, content: html };
+
+        if (mode === 'bs5' && window.bootstrap && typeof window.bootstrap.Popover !== 'undefined') {
+            replaceTooltip(button, tooltip);
+            new window.bootstrap.Popover(button, options);
+            return;
+        }
+        if (tooltip) {
+            appendVerified(tooltip, icon);
+        }
+    }
+
+    function initBadges(root) {
+        var icons = root.querySelectorAll('button.image-badge img[data-ai-badge-mode]');
+        Array.prototype.forEach.call(icons, function (icon) {
+            var button = icon.closest('button');
+            var tooltipId = button ? button.getAttribute('aria-describedby') : null;
+            enhanceBadge(button, tooltipId ? document.getElementById(tooltipId) : null);
+        });
+    }
+
+    document.addEventListener('themebase:image-badge-enhanced', function (e) {
+        if (e.detail) {
+            enhanceBadge(e.detail.button, e.detail.tooltip);
+        }
+    });
+
     function init() {
         var root = document;
         initNative(root);
-        initBootstrap4(root);
         initBootstrap5(root);
+        initBadges(root);
     }
 
     if (document.readyState === 'loading') {

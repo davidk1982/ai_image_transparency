@@ -31,3 +31,9 @@ services:
         command: 'ai:scan'
         description: 'Re-scan images in FAL and update AI transparency metadata.'
         schedulable: true
+
+  DavidKohr\AiImageTransparency\EventListener\ThemeBaseImageBadgeListener:
+    tags:
+      - name: 'event.listener'
+        identifier: 'ai-image-transparency/theme-base-image-badge'
+        event: 'DavidKohr\ThemeBase\Event\CollectImageBadgesEvent'
