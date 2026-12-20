@@ -6,6 +6,7 @@ All notable changes to the `ai_image_transparency` extension will be documented 
 
 ### Features
 - Image badge with EXT:theme_base: when theme_base is installed, the EU AI label is added as an image badge (`ai-transparency`, priority 100) to every FAL image flagged as AI-generated or AI-modified and rendered with `f:image`, `f:media`, `aavhs:image` or `aavhs:media` — no template changes. The badge sits in the bottom-right corner, in one row with theme_base's copyright badge (`© [AI label]`). Markup in the overridable partial `ImageBadges/AiLabel.html` (lookup also in `lib.contentElement.partialRootPaths`). theme_base's tooltip shows the description or notice; `popoverMode = bs5` switches to a Bootstrap 5 popover (theme_base #35)
+- Compact image badge: `ImageBadges/AiLabel.html` adds the EU basic icon (`data-image-badge-compact-icon`) and, for verified C2PA manifests, the "verified" line (`data-image-badge-note`) for theme_base's compact mode on narrow images
 - theme_base is optional (`suggest`): the listener is registered in `Services.yaml` with the event name as a string, so the container also builds without theme_base
 
 ### Breaking

@@ -95,7 +95,9 @@ keyboard focus order match the visual order.
 
   ```html
   <span class="image-badge image-badge--ai image-badge--ai-generated"
-        data-image-badge-text="…popover content…" data-image-badge-label="…notice…">
+        data-image-badge-text="…popover content…" data-image-badge-label="…notice…"
+        data-image-badge-compact-icon="…/Icons/Eu/basic-black.svg"
+        data-image-badge-note="✓ …verified label…">
     <img src="…/Icons/Eu/generated-black.svg" alt=""
          data-ai-badge-mode="native" data-ai-badge-html="…" data-ai-badge-verified="0"
          data-ai-badge-verified-label="…" />
@@ -103,6 +105,10 @@ keyboard focus order match the visual order.
   </span>
   ```
 
+- `data-image-badge-compact-icon` (EU basic icon in the configured variant) and
+  `data-image-badge-note` (only when `ai_c2pa_verified`) feed theme_base's compact mode: on
+  images too narrow for the badges, the toggle shows the basic icon and the layer shows the full
+  label with the text and the "verified" line.
 - theme_base's `image-badges.js` turns the span into a `<button>` with a tooltip and moves the
   `<img>` (with its `data-ai-badge-*` attributes) into the button. `ai-popover.js` listens to
   `themebase:image-badge-enhanced` (and checks already enhanced buttons on load):
