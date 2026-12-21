@@ -6,11 +6,14 @@
     <extension class="\T3Docs\Typo3DocsTheme\DependencyInjection\Typo3DocsThemeExtension"
                project-home="https://davidkohr.de"
                project-contact="t3@davidkohr.de"
-               project-repository="https://gitlab.davidkohr.de/ima/typo3/common/ai-image-transparency"
+               project-repository="https://github.com/davidk1982/ai_image_transparency"
+               project-issues="https://github.com/davidk1982/ai_image_transparency/issues"
+               edit-on-github="davidk1982/ai_image_transparency"
+               edit-on-github-branch="13"
                typo3-core-preferred="stable"/>
     <project title="AI Image Transparency"
-             release="2.0.0"
-             version="2.0"
+             release="13.4.0"
+             version="13.4"
              copyright="since 2026 by David Kohr"/>
     <inventory id="t3coreapi" url="https://docs.typo3.org/m/typo3/reference-coreapi/main/en-us/"/>
     <inventory id="t3tca" url="https://docs.typo3.org/m/typo3/reference-tca/main/en-us/"/>

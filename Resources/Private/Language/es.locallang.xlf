@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes" ?>
 <xliff version="1.0">
-    <file source-language="en" target-language="es" datatype="plaintext" original="messages">
-        <header/>
-        <body>
-            <trans-unit id="fe.notice.generated" resname="fe.notice.generated">
-                <source>This image was generated with artificial intelligence.</source>
-                <target>Esta imagen ha sido generada con inteligencia artificial.</target>
-            </trans-unit>
-            <trans-unit id="fe.notice.modified" resname="fe.notice.modified">
-                <source>This image was modified with artificial intelligence.</source>
-                <target>Esta imagen ha sido modificada con inteligencia artificial.</target>
-            </trans-unit>
-            <trans-unit id="fe.verified" resname="fe.verified">
-                <source>Verified</source>
-                <target>Verificado</target>
-            </trans-unit>
-            <trans-unit id="fe.close" resname="fe.close">
-                <source>Close</source>
-                <target>Cerrar</target>
-            </trans-unit>
-        </body>
-    </file>
+  <file source-language="en" target-language="es" datatype="plaintext" original="messages">
+    <header/>
+    <body>
+      <trans-unit id="fe.notice.generated" resname="fe.notice.generated">
+        <source>This image was generated with artificial intelligence.</source>
+        <target>Esta imagen ha sido generada con inteligencia artificial.</target>
+      </trans-unit>
+      <trans-unit id="fe.notice.modified" resname="fe.notice.modified">
+        <source>This image was modified with artificial intelligence.</source>
+        <target>Esta imagen ha sido modificada con inteligencia artificial.</target>
+      </trans-unit>
+      <trans-unit id="fe.verified" resname="fe.verified">
+        <source>Verified</source>
+        <target>Verificado</target>
+      </trans-unit>
+      <trans-unit id="fe.close" resname="fe.close">
+        <source>Close</source>
+        <target>Cerrar</target>
+      </trans-unit>
+    </body>
+  </file>
 </xliff>

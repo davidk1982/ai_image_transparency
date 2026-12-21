@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<xliff version="1.0">
+  <file source-language="en" target-language="el" datatype="plaintext" original="messages">
+    <header/>
+    <body>
+      <trans-unit id="dashboard.nav.overview">
+        <source>Overview</source>
+        <target state="needs-review-translation">Επισκόπηση</target>
+      </trans-unit>
+      <trans-unit id="dashboard.nav.list">
+        <source>AI inventory</source>
+        <target state="needs-review-translation">Απογραφή ΤΝ</target>
+      </trans-unit>
+      <trans-unit id="dashboard.scope.storage">
+        <source>Storage:</source>
+        <target state="needs-review-translation">Αποθήκευση:</target>
+      </trans-unit>
+      <trans-unit id="dashboard.kpi.total">
+        <source>Total images</source>
+        <target state="needs-review-translation">Σύνολο εικόνων</target>
+      </trans-unit>
+      <trans-unit id="dashboard.kpi.ai">
+        <source>AI images</source>
+        <target state="needs-review-translation">Εικόνες ΤΝ</target>
+      </trans-unit>
+      <trans-unit id="dashboard.kpi.c2pa">
+        <source>with C2PA</source>
+        <target state="needs-review-translation">με C2PA</target>
+      </trans-unit>
+      <trans-unit id="dashboard.kpi.verified">
+        <source>verified</source>
+        <target state="needs-review-translation">επαληθευμένες</target>
+      </trans-unit>
+      <trans-unit id="dashboard.kpi.manual">
+        <source>manually labelled</source>
+        <target state="needs-review-translation">με χειροκίνητη σήμανση</target>
+      </trans-unit>
+      <trans-unit id="dashboard.kpi.unknown">
+        <source>unknown</source>
+        <target state="needs-review-translation">άγνωστες</target>
+      </trans-unit>
+      <trans-unit id="dashboard.chart.status">
+        <source>Status distribution</source>
+        <target state="needs-review-translation">Κατανομή κατάστασης</target>
+      </trans-unit>
+      <trans-unit id="dashboard.chart.images">
+        <source>images</source>
+        <target state="needs-review-translation">εικόνες</target>
+      </trans-unit>
+      <trans-unit id="dashboard.chart.source">
+        <source>Detection source</source>
+        <target state="needs-review-translation">Πηγή ανίχνευσης</target>
+      </trans-unit>
+      <trans-unit id="dashboard.status.generated">
+        <source>AI-generated</source>
+        <target state="needs-review-translation">Δημιουργήθηκε με ΤΝ</target>
+      </trans-unit>
+      <trans-unit id="dashboard.status.modified">
+        <source>Partially AI</source>
+        <target state="needs-review-translation">Μερικώς ΤΝ</target>
+      </trans-unit>
+      <trans-unit id="dashboard.status.original">
+        <source>Original</source>
+        <target state="needs-review-translation">Πρωτότυπη</target>
+      </trans-unit>
+      <trans-unit id="dashboard.status.unknown">
+        <source>Unknown</source>
+        <target state="needs-review-translation">Άγνωστη</target>
+      </trans-unit>
+      <trans-unit id="dashboard.source.none">
+        <source>None</source>
+        <target state="needs-review-translation">Καμία</target>
+      </trans-unit>
+      <trans-unit id="dashboard.source.c2pa">
+        <source>C2PA</source>
+        <target state="needs-review-translation">C2PA</target>
+      </trans-unit>
+      <trans-unit id="dashboard.source.xmp">
+        <source>XMP / IPTC</source>
+        <target state="needs-review-translation">XMP / IPTC</target>
+      </trans-unit>
+      <trans-unit id="dashboard.source.iptc">
+        <source>IPTC</source>
+        <target state="needs-review-translation">IPTC</target>
+      </trans-unit>
+      <trans-unit id="dashboard.source.exif">
+        <source>EXIF</source>
+        <target state="needs-review-translation">EXIF</target>
+      </trans-unit>
+      <trans-unit id="dashboard.source.manual">
+        <source>Manual</source>
+        <target state="needs-review-translation">Χειροκίνητα</target>
+      </trans-unit>
+      <trans-unit id="dashboard.filter.status">
+        <source>Status</source>
+        <target state="needs-review-translation">Κατάσταση</target>
+      </trans-unit>
+      <trans-unit id="dashboard.filter.status.all">
+        <source>All flagged</source>
+        <target state="needs-review-translation">Όλες οι σημασμένες</target>
+      </trans-unit>
+      <trans-unit id="dashboard.filter.source">
+        <source>Source</source>
+        <target state="needs-review-translation">Πηγή</target>
+      </trans-unit>
+      <trans-unit id="dashboard.filter.source.all">
+        <source>All</source>
+        <target state="needs-review-translation">Όλες</target>
+      </trans-unit>
+      <trans-unit id="dashboard.filter.minConfidence">
+        <source>Min. confidence</source>
+        <target state="needs-review-translation">Ελάχ. βεβαιότητα</target>
+      </trans-unit>
+      <trans-unit id="dashboard.filter.verifiedOnly">
+        <source>verified only</source>
+        <target state="needs-review-translation">μόνο επαληθευμένες</target>
+      </trans-unit>
+      <trans-unit id="dashboard.filter.submit">
+        <source>Filter</source>
+        <target state="needs-review-translation">Φιλτράρισμα</target>
+      </trans-unit>
+      <trans-unit id="dashboard.result.count">
+        <source>%d image(s)</source>
+        <target state="needs-review-translation">%d εικόνα(-ες)</target>
+      </trans-unit>
+      <trans-unit id="dashboard.export.csv">
+        <source>Export CSV</source>
+        <target state="needs-review-translation">Εξαγωγή CSV</target>
+      </trans-unit>
+      <trans-unit id="dashboard.export.json">
+        <source>Export JSON</source>
+        <target state="needs-review-translation">Εξαγωγή JSON</target>
+      </trans-unit>
+      <trans-unit id="dashboard.table.file">
+        <source>File</source>
+        <target state="needs-review-translation">Αρχείο</target>
+      </trans-unit>
+      <trans-unit id="dashboard.table.status">
+        <source>Status</source>
+        <target state="needs-review-translation">Κατάσταση</target>
+      </trans-unit>
+      <trans-unit id="dashboard.table.tool">
+        <source>Tool</source>
+        <target state="needs-review-translation">Εργαλείο</target>
+      </trans-unit>
+      <trans-unit id="dashboard.table.confidence">
+        <source>Conf.</source>
+        <target state="needs-review-translation">Βεβ.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.table.c2pa">
+        <source>C2PA</source>
+        <target state="needs-review-translation">C2PA</target>
+      </trans-unit>
+      <trans-unit id="dashboard.table.verified">
+        <source>Verified</source>
+        <target state="needs-review-translation">Επαληθευμένη</target>
+      </trans-unit>
+      <trans-unit id="dashboard.table.source">
+        <source>Source</source>
+        <target state="needs-review-translation">Πηγή</target>
+      </trans-unit>
+      <trans-unit id="dashboard.table.edit">
+        <source>Edit</source>
+        <target state="needs-review-translation">Επεξεργασία</target>
+      </trans-unit>
+      <trans-unit id="dashboard.table.empty">
+        <source>No images match the filter.</source>
+        <target state="needs-review-translation">Καμία εικόνα δεν ταιριάζει με το φίλτρο.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.pager.prev">
+        <source>‹ Prev</source>
+        <target state="needs-review-translation">‹ Προηγ.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.pager.next">
+        <source>Next ›</source>
+        <target state="needs-review-translation">Επόμ. ›</target>
+      </trans-unit>
+      <trans-unit id="dashboard.pager.info">
+        <source>Page %1$d / %2$d</source>
+        <target state="needs-review-translation">Σελίδα %1$d / %2$d</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

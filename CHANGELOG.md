@@ -2,7 +2,7 @@
 
 All notable changes to the `ai_image_transparency` extension will be documented in this file.
 
-## Unreleased
+## 13.4.0
 
 ### Features
 - Image badge with EXT:theme_base: when theme_base is installed, the EU AI label is added as an image badge (`ai-transparency`, priority 100) to every FAL image flagged as AI-generated or AI-modified and rendered with `f:image`, `f:media`, `aavhs:image` or `aavhs:media` — no template changes. The badge sits in the bottom-right corner, in one row with theme_base's copyright badge (`© [AI label]`). Markup in the overridable partial `ImageBadges/AiLabel.html` (lookup also in `lib.contentElement.partialRootPaths`). theme_base's tooltip shows the description or notice; `popoverMode = bs5` switches to a Bootstrap 5 popover (theme_base #35)
@@ -23,10 +23,12 @@ All notable changes to the `ai_image_transparency` extension will be documented 
 
 ### Documentation
 - New TYPO3 extension manual in `Documentation/` (reStructuredText, `guides.xml` for render-guides): introduction, installation incl. c2patool, configuration, editors, frontend (ViewHelper, theme_base badge), backend module, `ai:scan` reference, developer corner, known problems
-- `composer.json` declares the GitLab issue tracker and source repository (`support`)
+- `composer.json` declares the GitHub issue tracker and source repository (`support`)
 - README: the ViewHelper template is loaded from a fixed path and cannot be overridden (it was described as overridable)
 
 ### Tasks
+- Backend module texts translated into German, French, Spanish, Greek, Polish and Russian (`locallang_be.xlf`); all XLF files indented with 2 spaces per the TYPO3 coding standards
+- Version scheme aligned with the TYPO3 major version (first release 13.4.0)
 - Author e-mail and homepage in `composer.json`, author e-mail and company in `ext_emconf.php`
 - The render logic of `<ai:imageTransparency>` moved into the service `TransparencyLabelRenderer`; the ViewHelper output is unchanged
 - Properties are natively typed; services and values set once in the constructor are `private readonly` promoted constructor parameters (constructor signatures unchanged). `DashboardController` and `C2paVerificationService` use `Constants::EXT_KEY` instead of their own `EXT_KEY` constant

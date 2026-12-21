@@ -1,76 +1,76 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes" ?>
 <xliff version="1.0">
-    <file source-language="en" target-language="es" datatype="plaintext" original="messages">
-        <header/>
-        <body>
-            <trans-unit id="sys_file_metadata.tab.ai_metadata">
-                <source>AI Metadata</source>
-                <target>Metadatos de IA</target>
-            </trans-unit>
-            <trans-unit id="sys_file_metadata.ai_status">
-                <source>AI status</source>
-                <target>Estado de IA</target>
-            </trans-unit>
-            <trans-unit id="sys_file_metadata.ai_status.I.unknown">
-                <source>Unknown / not decided</source>
-                <target>Desconocido / sin decidir</target>
-            </trans-unit>
-            <trans-unit id="sys_file_metadata.ai_status.I.original">
-                <source>Original – no AI</source>
-                <target>Original – sin IA</target>
-            </trans-unit>
-            <trans-unit id="sys_file_metadata.ai_status.I.modified">
-                <source>Partially AI-modified</source>
-                <target>Parcialmente modificado por IA</target>
-            </trans-unit>
-            <trans-unit id="sys_file_metadata.ai_status.I.generated">
-                <source>Fully AI-generated</source>
-                <target>Totalmente generado por IA</target>
-            </trans-unit>
-            <trans-unit id="sys_file_metadata.ai_tool">
-                <source>AI tool</source>
-                <target>Herramienta de IA</target>
-            </trans-unit>
-            <trans-unit id="sys_file_metadata.ai_description">
-                <source>Remark</source>
-                <target>Observación</target>
-            </trans-unit>
-            <trans-unit id="sys_file_metadata.ai_confidence">
-                <source>Detection confidence (%)</source>
-                <target>Confianza de detección (%)</target>
-            </trans-unit>
-            <trans-unit id="sys_file_metadata.ai_has_c2pa">
-                <source>Content Credentials (C2PA) present</source>
-                <target>Content Credentials (C2PA) presentes</target>
-            </trans-unit>
-            <trans-unit id="sys_file_metadata.ai_c2pa_verified">
-                <source>Content Credentials (C2PA) verified</source>
-                <target>Content Credentials (C2PA) verificadas</target>
-            </trans-unit>
-            <trans-unit id="sys_file_metadata.ai_detection_source">
-                <source>Detection source</source>
-                <target>Fuente de detección</target>
-            </trans-unit>
-            <trans-unit id="sys_file_metadata.ai_rescan">
-                <source>Read AI metadata</source>
-                <target>Leer metadatos de IA</target>
-            </trans-unit>
-            <trans-unit id="sys_file_metadata.ai_rescan.button">
-                <source>Read AI metadata now</source>
-                <target>Leer metadatos de IA ahora</target>
-            </trans-unit>
-            <trans-unit id="sys_file_metadata.ai_rescan.done">
-                <source>AI metadata was read from the file.</source>
-                <target>Se leyeron los metadatos de IA del archivo.</target>
-            </trans-unit>
-            <trans-unit id="sys_file_metadata.ai_rescan.error">
-                <source>The AI metadata could not be read for this file.</source>
-                <target>No se pudieron leer los metadatos de IA de este archivo.</target>
-            </trans-unit>
-            <trans-unit id="sys_file_metadata.ai_rescan.denied">
-                <source>You are not allowed to read this file.</source>
-                <target>No tiene permiso para leer este archivo.</target>
-            </trans-unit>
-        </body>
-    </file>
+  <file source-language="en" target-language="es" datatype="plaintext" original="messages">
+    <header/>
+    <body>
+      <trans-unit id="sys_file_metadata.tab.ai_metadata">
+        <source>AI Metadata</source>
+        <target>Metadatos de IA</target>
+      </trans-unit>
+      <trans-unit id="sys_file_metadata.ai_status">
+        <source>AI status</source>
+        <target>Estado de IA</target>
+      </trans-unit>
+      <trans-unit id="sys_file_metadata.ai_status.I.unknown">
+        <source>Unknown / not decided</source>
+        <target>Desconocido / sin decidir</target>
+      </trans-unit>
+      <trans-unit id="sys_file_metadata.ai_status.I.original">
+        <source>Original – no AI</source>
+        <target>Original – sin IA</target>
+      </trans-unit>
+      <trans-unit id="sys_file_metadata.ai_status.I.modified">
+        <source>Partially AI-modified</source>
+        <target>Parcialmente modificado por IA</target>
+      </trans-unit>
+      <trans-unit id="sys_file_metadata.ai_status.I.generated">
+        <source>Fully AI-generated</source>
+        <target>Totalmente generado por IA</target>
+      </trans-unit>
+      <trans-unit id="sys_file_metadata.ai_tool">
+        <source>AI tool</source>
+        <target>Herramienta de IA</target>
+      </trans-unit>
+      <trans-unit id="sys_file_metadata.ai_description">
+        <source>Remark</source>
+        <target>Observación</target>
+      </trans-unit>
+      <trans-unit id="sys_file_metadata.ai_confidence">
+        <source>Detection confidence (%)</source>
+        <target>Confianza de detección (%)</target>
+      </trans-unit>
+      <trans-unit id="sys_file_metadata.ai_has_c2pa">
+        <source>Content Credentials (C2PA) present</source>
+        <target>Content Credentials (C2PA) presentes</target>
+      </trans-unit>
+      <trans-unit id="sys_file_metadata.ai_c2pa_verified">
+        <source>Content Credentials (C2PA) verified</source>
+        <target>Content Credentials (C2PA) verificadas</target>
+      </trans-unit>
+      <trans-unit id="sys_file_metadata.ai_detection_source">
+        <source>Detection source</source>
+        <target>Fuente de detección</target>
+      </trans-unit>
+      <trans-unit id="sys_file_metadata.ai_rescan">
+        <source>Read AI metadata</source>
+        <target>Leer metadatos de IA</target>
+      </trans-unit>
+      <trans-unit id="sys_file_metadata.ai_rescan.button">
+        <source>Read AI metadata now</source>
+        <target>Leer metadatos de IA ahora</target>
+      </trans-unit>
+      <trans-unit id="sys_file_metadata.ai_rescan.done">
+        <source>AI metadata was read from the file.</source>
+        <target>Se leyeron los metadatos de IA del archivo.</target>
+      </trans-unit>
+      <trans-unit id="sys_file_metadata.ai_rescan.error">
+        <source>The AI metadata could not be read for this file.</source>
+        <target>No se pudieron leer los metadatos de IA de este archivo.</target>
+      </trans-unit>
+      <trans-unit id="sys_file_metadata.ai_rescan.denied">
+        <source>You are not allowed to read this file.</source>
+        <target>No tiene permiso para leer este archivo.</target>
+      </trans-unit>
+    </body>
+  </file>
 </xliff>

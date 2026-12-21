@@ -10,15 +10,8 @@ automatically, and renders the official EU disclosure label in the frontend.
 
 ## Compatibility
 
-Version 2.x runs on TYPO3 **v13.4** (`typo3/cms-core: ^13.4`), PHP **8.2–8.4**.
-
-| Version | TYPO3 | PHP |
-|---|---|---|
-| 2.x | 13.4 LTS | 8.2 – 8.4 |
-| 1.x | 11.5 / 12.4 / 13.4 LTS | 7.4 – 8.4 |
-
-Version 1.x supports TYPO3 v11.5, v12.4 and v13.4 from a single codebase. Use it for
-installations that are not on TYPO3 13 yet.
+Version 13.4.x runs on TYPO3 **v13.4** (`typo3/cms-core: ^13.4`), PHP **8.2–8.4**.
+The major version follows the TYPO3 major version.
 
 The backend module uses the TYPO3 backend form and button classes and the backend
 colour tokens, so it follows the light and dark backend mode.

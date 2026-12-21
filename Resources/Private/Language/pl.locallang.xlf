@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes" ?>
 <xliff version="1.0">
-    <file source-language="en" target-language="pl" datatype="plaintext" original="messages">
-        <header/>
-        <body>
-            <trans-unit id="fe.notice.generated" resname="fe.notice.generated">
-                <source>This image was generated with artificial intelligence.</source>
-                <target>Ten obraz został wygenerowany przy użyciu sztucznej inteligencji.</target>
-            </trans-unit>
-            <trans-unit id="fe.notice.modified" resname="fe.notice.modified">
-                <source>This image was modified with artificial intelligence.</source>
-                <target>Ten obraz został zmodyfikowany przy użyciu sztucznej inteligencji.</target>
-            </trans-unit>
-            <trans-unit id="fe.verified" resname="fe.verified">
-                <source>Verified</source>
-                <target>Zweryfikowano</target>
-            </trans-unit>
-            <trans-unit id="fe.close" resname="fe.close">
-                <source>Close</source>
-                <target>Zamknij</target>
-            </trans-unit>
-        </body>
-    </file>
+  <file source-language="en" target-language="pl" datatype="plaintext" original="messages">
+    <header/>
+    <body>
+      <trans-unit id="fe.notice.generated" resname="fe.notice.generated">
+        <source>This image was generated with artificial intelligence.</source>
+        <target>Ten obraz został wygenerowany przy użyciu sztucznej inteligencji.</target>
+      </trans-unit>
+      <trans-unit id="fe.notice.modified" resname="fe.notice.modified">
+        <source>This image was modified with artificial intelligence.</source>
+        <target>Ten obraz został zmodyfikowany przy użyciu sztucznej inteligencji.</target>
+      </trans-unit>
+      <trans-unit id="fe.verified" resname="fe.verified">
+        <source>Verified</source>
+        <target>Zweryfikowano</target>
+      </trans-unit>
+      <trans-unit id="fe.close" resname="fe.close">
+        <source>Close</source>
+        <target>Zamknij</target>
+      </trans-unit>
+    </body>
+  </file>
 </xliff>

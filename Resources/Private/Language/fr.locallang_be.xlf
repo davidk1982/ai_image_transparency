@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<xliff version="1.0">
+  <file source-language="en" target-language="fr" datatype="plaintext" original="messages">
+    <header/>
+    <body>
+      <trans-unit id="dashboard.nav.overview">
+        <source>Overview</source>
+        <target state="needs-review-translation">Vue d’ensemble</target>
+      </trans-unit>
+      <trans-unit id="dashboard.nav.list">
+        <source>AI inventory</source>
+        <target state="needs-review-translation">Inventaire IA</target>
+      </trans-unit>
+      <trans-unit id="dashboard.scope.storage">
+        <source>Storage:</source>
+        <target state="needs-review-translation">Stockage :</target>
+      </trans-unit>
+      <trans-unit id="dashboard.kpi.total">
+        <source>Total images</source>
+        <target state="needs-review-translation">Images au total</target>
+      </trans-unit>
+      <trans-unit id="dashboard.kpi.ai">
+        <source>AI images</source>
+        <target state="needs-review-translation">Images IA</target>
+      </trans-unit>
+      <trans-unit id="dashboard.kpi.c2pa">
+        <source>with C2PA</source>
+        <target state="needs-review-translation">avec C2PA</target>
+      </trans-unit>
+      <trans-unit id="dashboard.kpi.verified">
+        <source>verified</source>
+        <target state="needs-review-translation">vérifiées</target>
+      </trans-unit>
+      <trans-unit id="dashboard.kpi.manual">
+        <source>manually labelled</source>
+        <target state="needs-review-translation">étiquetées manuellement</target>
+      </trans-unit>
+      <trans-unit id="dashboard.kpi.unknown">
+        <source>unknown</source>
+        <target state="needs-review-translation">inconnues</target>
+      </trans-unit>
+      <trans-unit id="dashboard.chart.status">
+        <source>Status distribution</source>
+        <target state="needs-review-translation">Répartition des statuts</target>
+      </trans-unit>
+      <trans-unit id="dashboard.chart.images">
+        <source>images</source>
+        <target state="needs-review-translation">images</target>
+      </trans-unit>
+      <trans-unit id="dashboard.chart.source">
+        <source>Detection source</source>
+        <target state="needs-review-translation">Source de détection</target>
+      </trans-unit>
+      <trans-unit id="dashboard.status.generated">
+        <source>AI-generated</source>
+        <target state="needs-review-translation">Générée par IA</target>
+      </trans-unit>
+      <trans-unit id="dashboard.status.modified">
+        <source>Partially AI</source>
+        <target state="needs-review-translation">Partiellement IA</target>
+      </trans-unit>
+      <trans-unit id="dashboard.status.original">
+        <source>Original</source>
+        <target state="needs-review-translation">Original</target>
+      </trans-unit>
+      <trans-unit id="dashboard.status.unknown">
+        <source>Unknown</source>
+        <target state="needs-review-translation">Inconnu</target>
+      </trans-unit>
+      <trans-unit id="dashboard.source.none">
+        <source>None</source>
+        <target state="needs-review-translation">Aucune</target>
+      </trans-unit>
+      <trans-unit id="dashboard.source.c2pa">
+        <source>C2PA</source>
+        <target state="needs-review-translation">C2PA</target>
+      </trans-unit>
+      <trans-unit id="dashboard.source.xmp">
+        <source>XMP / IPTC</source>
+        <target state="needs-review-translation">XMP / IPTC</target>
+      </trans-unit>
+      <trans-unit id="dashboard.source.iptc">
+        <source>IPTC</source>
+        <target state="needs-review-translation">IPTC</target>
+      </trans-unit>
+      <trans-unit id="dashboard.source.exif">
+        <source>EXIF</source>
+        <target state="needs-review-translation">EXIF</target>
+      </trans-unit>
+      <trans-unit id="dashboard.source.manual">
+        <source>Manual</source>
+        <target state="needs-review-translation">Manuelle</target>
+      </trans-unit>
+      <trans-unit id="dashboard.filter.status">
+        <source>Status</source>
+        <target state="needs-review-translation">Statut</target>
+      </trans-unit>
+      <trans-unit id="dashboard.filter.status.all">
+        <source>All flagged</source>
+        <target state="needs-review-translation">Toutes les signalées</target>
+      </trans-unit>
+      <trans-unit id="dashboard.filter.source">
+        <source>Source</source>
+        <target state="needs-review-translation">Source</target>
+      </trans-unit>
+      <trans-unit id="dashboard.filter.source.all">
+        <source>All</source>
+        <target state="needs-review-translation">Toutes</target>
+      </trans-unit>
+      <trans-unit id="dashboard.filter.minConfidence">
+        <source>Min. confidence</source>
+        <target state="needs-review-translation">Confiance min.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.filter.verifiedOnly">
+        <source>verified only</source>
+        <target state="needs-review-translation">vérifiées uniquement</target>
+      </trans-unit>
+      <trans-unit id="dashboard.filter.submit">
+        <source>Filter</source>
+        <target state="needs-review-translation">Filtrer</target>
+      </trans-unit>
+      <trans-unit id="dashboard.result.count">
+        <source>%d image(s)</source>
+        <target state="needs-review-translation">%d image(s)</target>
+      </trans-unit>
+      <trans-unit id="dashboard.export.csv">
+        <source>Export CSV</source>
+        <target state="needs-review-translation">Exporter en CSV</target>
+      </trans-unit>
+      <trans-unit id="dashboard.export.json">
+        <source>Export JSON</source>
+        <target state="needs-review-translation">Exporter en JSON</target>
+      </trans-unit>
+      <trans-unit id="dashboard.table.file">
+        <source>File</source>
+        <target state="needs-review-translation">Fichier</target>
+      </trans-unit>
+      <trans-unit id="dashboard.table.status">
+        <source>Status</source>
+        <target state="needs-review-translation">Statut</target>
+      </trans-unit>
+      <trans-unit id="dashboard.table.tool">
+        <source>Tool</source>
+        <target state="needs-review-translation">Outil</target>
+      </trans-unit>
+      <trans-unit id="dashboard.table.confidence">
+        <source>Conf.</source>
+        <target state="needs-review-translation">Conf.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.table.c2pa">
+        <source>C2PA</source>
+        <target state="needs-review-translation">C2PA</target>
+      </trans-unit>
+      <trans-unit id="dashboard.table.verified">
+        <source>Verified</source>
+        <target state="needs-review-translation">Vérifiée</target>
+      </trans-unit>
+      <trans-unit id="dashboard.table.source">
+        <source>Source</source>
+        <target state="needs-review-translation">Source</target>
+      </trans-unit>
+      <trans-unit id="dashboard.table.edit">
+        <source>Edit</source>
+        <target state="needs-review-translation">Modifier</target>
+      </trans-unit>
+      <trans-unit id="dashboard.table.empty">
+        <source>No images match the filter.</source>
+        <target state="needs-review-translation">Aucune image ne correspond au filtre.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.pager.prev">
+        <source>‹ Prev</source>
+        <target state="needs-review-translation">‹ Préc.</target>
+      </trans-unit>
+      <trans-unit id="dashboard.pager.next">
+        <source>Next ›</source>
+        <target state="needs-review-translation">Suiv. ›</target>
+      </trans-unit>
+      <trans-unit id="dashboard.pager.info">
+        <source>Page %1$d / %2$d</source>
+        <target state="needs-review-translation">Page %1$d / %2$d</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

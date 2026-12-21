@@ -57,4 +57,4 @@ Support
 =======
 
 For issues, questions or feature requests please use the
-`GitLab issue tracker <https://gitlab.davidkohr.de/ima/typo3/common/ai-image-transparency/-/issues>`__.
+`GitHub issue tracker <https://github.com/davidk1982/ai_image_transparency/issues>`__.

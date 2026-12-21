@@ -18,9 +18,6 @@ Requirements
 *  Optional: :bash:`c2patool` on the web server for cryptographic C2PA
    verification
 
-Version 1.x of the extension supports TYPO3 11.5, 12.4 and 13.4 from one
-codebase. Use it for installations that are not on TYPO3 13 yet.
-
 .. _installation-composer:
 
 Installation with Composer
