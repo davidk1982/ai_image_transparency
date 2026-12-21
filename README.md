@@ -63,10 +63,9 @@ the ViewHelper.
 ### Page cache
 Saving the metadata in the backend flushes the cache tag `sys_file_metadata_<uid>`
 through the DataHandler. The `ai:scan` command and the "read AI metadata now" button
-write the metadata without the DataHandler and flush the same tag themselves, so pages
-that carry this tag show the new label without a manual cache flush. The extension does
-not set the tag on pages itself; if your templates do not tag pages with it, flush the
-page cache after a status change.
+write the metadata without the DataHandler and flush the same tag themselves. The
+ViewHelper tags every page it renders an image on with this tag (also for original
+images), so the label appears or disappears without a manual cache flush.
 
 ## Console command `ai:scan`
 
