@@ -11,6 +11,10 @@
             "role": "Developer"
         }
     ],
+    "support": {
+        "issues": "https://gitlab.davidkohr.de/ima/typo3/common/ai-image-transparency/-/issues",
+        "source": "https://gitlab.davidkohr.de/ima/typo3/common/ai-image-transparency"
+    },
     "require": {
         "php": "^8.2",
         "typo3/cms-backend": "^13.4",

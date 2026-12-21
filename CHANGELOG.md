@@ -21,6 +21,10 @@ All notable changes to the `ai_image_transparency` extension will be documented 
 - Backend module: all texts were hardcoded in English. They now come from the new `locallang_be.xlf`; the module title comes from `locallang_mod.xlf`. The detection sources show labels (e.g. "XMP / IPTC") instead of the raw keys in the overview and in the list
 - `ai:scan` and the "read AI metadata now" button write `sys_file_metadata` without the DataHandler and left cached pages with the old label. Both now flush the page cache tag `sys_file_metadata_<uid>` after writing
 
+### Documentation
+- New TYPO3 extension manual in `Documentation/` (reStructuredText, `guides.xml` for render-guides): introduction, installation incl. c2patool, configuration, editors, frontend (ViewHelper, theme_base badge), backend module, `ai:scan` reference, developer corner, known problems
+- `composer.json` declares the GitLab issue tracker and source repository (`support`)
+
 ### Tasks
 - The render logic of `<ai:imageTransparency>` moved into the service `TransparencyLabelRenderer`; the ViewHelper output is unchanged
 - Properties are natively typed; services and values set once in the constructor are `private readonly` promoted constructor parameters (constructor signatures unchanged). `DashboardController` and `C2paVerificationService` use `Constants::EXT_KEY` instead of their own `EXT_KEY` constant
