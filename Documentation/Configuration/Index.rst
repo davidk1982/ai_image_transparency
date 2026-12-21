@@ -49,8 +49,8 @@ Frontend
    :type: boolean
    :Default: 1
 
-   Shows the EU transparency icon. With :php:`0` the theme_base image badge is
-   not rendered either, because the icon is the badge.
+   Shows the EU transparency icon. With :php:`0` no image badge is rendered
+   either, because the icon is the badge.
 
 .. _configuration-c2pa:
 

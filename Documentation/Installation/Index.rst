@@ -13,8 +13,6 @@ Requirements
 
 *  TYPO3 13.4 LTS
 *  PHP 8.2 – 8.4
-*  Optional: EXT:theme_base (package :bash:`davidkohr/theme-base`) for the
-   automatic image badge
 *  Optional: :bash:`c2patool` on the web server for cryptographic C2PA
    verification
 

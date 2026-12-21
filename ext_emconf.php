@@ -2,7 +2,7 @@
 
 $EM_CONF[$_EXTKEY] = [
     'title' => 'AI Image Transparency',
-    'description' => 'EU AI Act image transparency: mark, manage and label AI-generated or AI-modified images in TYPO3. Runs standalone without theme_base or aa_starterkit.',
+    'description' => 'EU AI Act image transparency: mark, manage and label AI-generated or AI-modified images in TYPO3.',
     'category' => 'be',
     'author' => 'David Kohr',
     'author_email' => 't3@davidkohr.de',

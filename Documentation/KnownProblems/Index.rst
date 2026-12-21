@@ -41,7 +41,8 @@ detection records only the presence of a manifest.
 No label in the frontend
 ========================
 
-Without EXT:theme_base there is no automatic badge. Add
+Without an image badge integration in the theme there is no automatic badge.
+Add
 :html:`<ai:imageTransparency image="{file}" />` to the templates that render
 images (see :ref:`frontend-viewhelper`). Check also that the status is
 :guilabel:`Partially AI-modified` or :guilabel:`Fully AI-generated` and that
