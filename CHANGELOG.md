@@ -24,6 +24,7 @@ All notable changes to the `ai_image_transparency` extension will be documented 
 ### Documentation
 - New TYPO3 extension manual in `Documentation/` (reStructuredText, `guides.xml` for render-guides): introduction, installation incl. c2patool, configuration, editors, frontend (ViewHelper, theme_base badge), backend module, `ai:scan` reference, developer corner, known problems
 - `composer.json` declares the GitLab issue tracker and source repository (`support`)
+- README: the ViewHelper template is loaded from a fixed path and cannot be overridden (it was described as overridable)
 
 ### Tasks
 - The render logic of `<ai:imageTransparency>` moved into the service `TransparencyLabelRenderer`; the ViewHelper output is unchanged

@@ -48,8 +48,9 @@ registered globally (in `ext_localconf.php`), so no `{namespace}` import is need
 The `image` argument accepts a FAL `File` or `FileReference` (core or Extbase).
 Only images flagged as AI-generated or AI-modified produce output. The
 always-visible EU icon carries the disclosure; a click reveals `ai_description`
-(or the localized notice as fallback) in a popover. Markup comes from an
-overridable Fluid template (`Resources/Private/Templates/ViewHelper/`).
+(or the localized notice as fallback) in a popover. Markup comes from the Fluid
+template `Resources/Private/Templates/ViewHelper/ImageTransparency.html`, which is
+loaded from this fixed path and cannot be overridden by template root paths.
 
 ### Image badge with EXT:theme_base (optional)
 When `EXT:theme_base` is installed, the EU label is also added automatically as an
