@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DavidKohr\AiImageTransparency\Controller\Backend;
 
+use DavidKohr\AiImageTransparency\Constants;
 use DavidKohr\AiImageTransparency\Domain\Repository\AiStatisticsRepository;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -27,49 +28,30 @@ use TYPO3\CMS\Core\View\ViewInterface;
  */
 final class DashboardController
 {
-    private const EXT_KEY = 'ai_image_transparency';
     private const MODULE_ROUTE = 'file_AiTransparency';
     private const PAGE_SIZE = 25;
 
     /**
-     * @var ModuleTemplateFactory
-     */
-    private $moduleTemplateFactory;
-
-    /**
-     * @var AiStatisticsRepository
-     */
-    private $statisticsRepository;
-
-    /**
-     * @var UriBuilder
-     */
-    private $uriBuilder;
-
-    /**
      * @var array<int, string> Accessible storages (uid => name) for the current user.
      */
-    private $storageMap = [];
+    private array $storageMap = [];
 
     /**
      * @var int Currently selected storage uid (0 = all accessible).
      */
-    private $currentStorage = 0;
+    private int $currentStorage = 0;
 
     /**
      * @var string Raw combined identifier from the file storage tree (e.g. "116:/").
      */
-    private $currentId = '';
+    private string $currentId = '';
 
     public function __construct(
-        ModuleTemplateFactory $moduleTemplateFactory,
-        AiStatisticsRepository $statisticsRepository,
-        UriBuilder $uriBuilder,
+        private readonly ModuleTemplateFactory $moduleTemplateFactory,
+        private readonly AiStatisticsRepository $statisticsRepository,
+        private readonly UriBuilder $uriBuilder,
         private readonly ViewFactoryInterface $viewFactory,
     ) {
-        $this->moduleTemplateFactory = $moduleTemplateFactory;
-        $this->statisticsRepository = $statisticsRepository;
-        $this->uriBuilder = $uriBuilder;
     }
 
     public function handleRequest(ServerRequestInterface $request): ResponseInterface
@@ -369,7 +351,7 @@ final class DashboardController
 
     private function createView(ServerRequestInterface $request, string $template): ViewInterface
     {
-        $base = 'EXT:' . self::EXT_KEY . '/Resources/Private/Backend/';
+        $base = 'EXT:' . Constants::EXT_KEY . '/Resources/Private/Backend/';
 
         return $this->viewFactory->create(new ViewFactoryData(
             templateRootPaths: [$base . 'Templates/'],
@@ -383,11 +365,11 @@ final class DashboardController
     private function renderInModule(ServerRequestInterface $request, string $content): ResponseInterface
     {
         GeneralUtility::makeInstance(PageRenderer::class)
-            ->addCssFile('EXT:' . self::EXT_KEY . '/Resources/Public/Css/backend-dashboard.css');
+            ->addCssFile('EXT:' . Constants::EXT_KEY . '/Resources/Public/Css/backend-dashboard.css');
 
         $moduleTemplate = $this->moduleTemplateFactory->create($request);
         $moduleTemplate->setTitle(
-            $this->getLanguageService()->sL('LLL:EXT:' . self::EXT_KEY . '/Resources/Private/Language/locallang_mod.xlf:mlang_tabs_tab')
+            $this->getLanguageService()->sL('LLL:EXT:' . Constants::EXT_KEY . '/Resources/Private/Language/locallang_mod.xlf:mlang_tabs_tab')
         );
 
         $moduleTemplate->assign('content', $content);

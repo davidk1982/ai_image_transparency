@@ -15,24 +15,18 @@ use TYPO3\CMS\Core\Resource\AbstractFile;
 final class AiStatisticsRepository
 {
     /**
-     * @var ConnectionPool
-     */
-    private $connectionPool;
-
-    /**
      * @var array<int, int> Storage uids the current user may see (GDPR scope).
      *                      Empty array = no accessible storage → no results.
      */
-    private $allowedStorages = [];
+    private array $allowedStorages = [];
 
     /**
      * @var int|null A single selected storage to scope to (must be in $allowedStorages).
      */
-    private $selectedStorage;
+    private ?int $selectedStorage = null;
 
-    public function __construct(ConnectionPool $connectionPool)
+    public function __construct(private readonly ConnectionPool $connectionPool)
     {
-        $this->connectionPool = $connectionPool;
     }
 
     private function run(\TYPO3\CMS\Core\Database\Query\QueryBuilder $queryBuilder): \Doctrine\DBAL\Result

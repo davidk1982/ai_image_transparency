@@ -35,30 +35,12 @@ final class ScanCommand extends Command
      */
     private const MAX_ERROR_SAMPLES = 15;
 
-    /**
-     * @var AiMetadataExtractor
-     */
-    private $extractor;
-
-    /**
-     * @var ConnectionPool
-     */
-    private $connectionPool;
-
-    /**
-     * @var MetaDataPageCacheFlusher
-     */
-    private $pageCacheFlusher;
-
     public function __construct(
-        AiMetadataExtractor $extractor,
-        ConnectionPool $connectionPool,
-        MetaDataPageCacheFlusher $pageCacheFlusher
+        private readonly AiMetadataExtractor $extractor,
+        private readonly ConnectionPool $connectionPool,
+        private readonly MetaDataPageCacheFlusher $pageCacheFlusher
     ) {
         parent::__construct();
-        $this->extractor = $extractor;
-        $this->connectionPool = $connectionPool;
-        $this->pageCacheFlusher = $pageCacheFlusher;
     }
 
     protected function configure(): void

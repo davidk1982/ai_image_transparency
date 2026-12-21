@@ -21,9 +21,6 @@
     "suggest": {
         "davidkohr/theme-base": "Adds the AI label as an image badge to every FAL image rendered by theme_base"
     },
-    "require-dev": {
-        "phpunit/phpunit": "^9.6"
-    },
     "autoload": {
         "psr-4": {
             "DavidKohr\\AiImageTransparency\\": "Classes"

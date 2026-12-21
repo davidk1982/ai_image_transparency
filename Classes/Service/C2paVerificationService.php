@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DavidKohr\AiImageTransparency\Service;
 
+use DavidKohr\AiImageTransparency\Constants;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
@@ -20,8 +21,6 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  */
 final class C2paVerificationService implements C2paVerifierInterface
 {
-    private const EXT_KEY = 'ai_image_transparency';
-
     /**
      * Suffixes of c2patool validation_status codes that denote success.
      */
@@ -39,17 +38,17 @@ final class C2paVerificationService implements C2paVerifierInterface
     /**
      * @var string Binary name (resolved via PATH) or absolute path
      */
-    private $binaryPath;
+    private readonly string $binaryPath;
 
     /**
      * @var string Path to a PEM trust-anchor list (empty = no trust check)
      */
-    private $trustAnchorsPath;
+    private readonly string $trustAnchorsPath;
 
     /**
      * @var bool|null Cached availability probe
      */
-    private $available;
+    private ?bool $available = null;
 
     public function __construct(?string $binaryPath = null, ?string $trustAnchorsPath = null)
     {
@@ -335,7 +334,7 @@ final class C2paVerificationService implements C2paVerifierInterface
     {
         $raw = [];
         try {
-            $raw = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get(self::EXT_KEY) ?: [];
+            $raw = GeneralUtility::makeInstance(ExtensionConfiguration::class)->get(Constants::EXT_KEY) ?: [];
         } catch (\Throwable $e) {
             $raw = [];
         }
