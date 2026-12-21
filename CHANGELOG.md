@@ -2,6 +2,13 @@
 
 All notable changes to the `ai_image_transparency` extension will be documented in this file.
 
+## Unreleased
+
+### Tasks
+- Extension state `stable`
+- `.gitattributes` with `export-ignore`: tests, CI and editor configuration are no longer part of the Composer dist and TER archives
+- GitHub Action `ter-release.yml` publishes every version tag to the TYPO3 Extension Repository with tailor (secret `TYPO3_API_TOKEN`)
+
 ## 13.4.0
 
 ### Features
