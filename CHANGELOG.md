@@ -2,7 +2,7 @@
 
 All notable changes to the `ai_image_transparency` extension will be documented in this file.
 
-## Unreleased
+## 13.4.2
 
 ### Bugfixes
 - `<ai:imageTransparency>` tags the page with `sys_file_metadata_<uid>` of the image (also for original and unknown images). Before, only an image badge integration of the theme set the tag, so a status change on pages that use the ViewHelper stayed invisible until the page cache was flushed
