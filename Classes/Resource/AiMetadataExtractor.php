@@ -17,14 +17,8 @@ use TYPO3\CMS\Core\Resource\Index\ExtractorInterface;
  */
 final class AiMetadataExtractor implements ExtractorInterface
 {
-    /**
-     * @var MetadataDetectionService
-     */
-    private $detectionService;
-
-    public function __construct(MetadataDetectionService $detectionService)
+    public function __construct(private readonly MetadataDetectionService $detectionService)
     {
-        $this->detectionService = $detectionService;
     }
 
     /**

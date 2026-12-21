@@ -29,20 +29,10 @@ final class RescanController
 {
     private const LL = 'LLL:EXT:ai_image_transparency/Resources/Private/Language/locallang_db.xlf:';
 
-    /**
-     * @var AiMetadataExtractor
-     */
-    private $extractor;
-
-    /**
-     * @var MetaDataPageCacheFlusher
-     */
-    private $pageCacheFlusher;
-
-    public function __construct(AiMetadataExtractor $extractor, MetaDataPageCacheFlusher $pageCacheFlusher)
-    {
-        $this->extractor = $extractor;
-        $this->pageCacheFlusher = $pageCacheFlusher;
+    public function __construct(
+        private readonly AiMetadataExtractor $extractor,
+        private readonly MetaDataPageCacheFlusher $pageCacheFlusher
+    ) {
     }
 
     public function handle(ServerRequestInterface $request): ResponseInterface

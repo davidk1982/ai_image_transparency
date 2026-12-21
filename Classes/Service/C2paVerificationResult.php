@@ -15,73 +15,30 @@ namespace DavidKohr\AiImageTransparency\Service;
 final class C2paVerificationResult
 {
     /**
-     * @var bool Claim signature validated and no validation failure reported
-     */
-    private $signatureValid;
-
-    /**
-     * @var bool Signing certificate chained to a configured trust anchor
-     */
-    private $trustValidated;
-
-    /**
-     * @var string|null Certificate issuer / signer common name
-     */
-    private $issuer;
-
-    /**
-     * @var int|null Unix timestamp of the signature (null if unsigned/unknown)
-     */
-    private $signedAt;
-
-    /**
-     * @var string|null Claim generator (the tool that produced the manifest)
-     */
-    private $claimGenerator;
-
-    /**
-     * @var array<int, string> c2pa action labels (e.g. c2pa.created, c2pa.color_adjustments)
-     */
-    private $editActions;
-
-    /**
-     * @var array<int, string> IPTC Digital Source Type URIs found in the manifest
-     */
-    private $digitalSourceTypes;
-
-    /**
-     * @var array<int, string> Raw c2patool validation_status codes
-     */
-    private $validationCodes;
-
-    /**
      * @var bool Verification counts only when the signing certificate chained to a trust anchor
      */
-    private $trustRequired = false;
+    private bool $trustRequired = false;
 
     /**
-     * @param array<int, string> $editActions
-     * @param array<int, string> $digitalSourceTypes
-     * @param array<int, string> $validationCodes
+     * @param bool $signatureValid Claim signature validated and no validation failure reported
+     * @param bool $trustValidated Signing certificate chained to a configured trust anchor
+     * @param string|null $issuer Certificate issuer / signer common name
+     * @param int|null $signedAt Unix timestamp of the signature (null if unsigned/unknown)
+     * @param string|null $claimGenerator Claim generator (the tool that produced the manifest)
+     * @param array<int, string> $editActions c2pa action labels (e.g. c2pa.created, c2pa.color_adjustments)
+     * @param array<int, string> $digitalSourceTypes IPTC Digital Source Type URIs found in the manifest
+     * @param array<int, string> $validationCodes Raw c2patool validation_status codes
      */
     public function __construct(
-        bool $signatureValid,
-        bool $trustValidated,
-        ?string $issuer,
-        ?int $signedAt,
-        ?string $claimGenerator,
-        array $editActions,
-        array $digitalSourceTypes,
-        array $validationCodes
+        private readonly bool $signatureValid,
+        private readonly bool $trustValidated,
+        private readonly ?string $issuer,
+        private readonly ?int $signedAt,
+        private readonly ?string $claimGenerator,
+        private readonly array $editActions,
+        private readonly array $digitalSourceTypes,
+        private readonly array $validationCodes
     ) {
-        $this->signatureValid = $signatureValid;
-        $this->trustValidated = $trustValidated;
-        $this->issuer = $issuer;
-        $this->signedAt = $signedAt;
-        $this->claimGenerator = $claimGenerator;
-        $this->editActions = $editActions;
-        $this->digitalSourceTypes = $digitalSourceTypes;
-        $this->validationCodes = $validationCodes;
     }
 
     /**

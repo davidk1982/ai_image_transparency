@@ -67,42 +67,15 @@ final class MetadataDetectionService
     ];
 
     /**
-     * @var ExifParser
+     * @param C2paVerifierInterface|null $c2paVerifier Optional cryptographic C2PA verifier (Phase 4)
      */
-    private $exifParser;
-
-    /**
-     * @var IptcParser
-     */
-    private $iptcParser;
-
-    /**
-     * @var XmpParser
-     */
-    private $xmpParser;
-
-    /**
-     * @var C2paPresenceParser
-     */
-    private $c2paParser;
-
-    /**
-     * @var C2paVerifierInterface|null Optional cryptographic C2PA verifier (Phase 4)
-     */
-    private $c2paVerifier;
-
     public function __construct(
-        ExifParser $exifParser,
-        IptcParser $iptcParser,
-        XmpParser $xmpParser,
-        C2paPresenceParser $c2paParser,
-        ?C2paVerifierInterface $c2paVerifier = null
+        private readonly ExifParser $exifParser,
+        private readonly IptcParser $iptcParser,
+        private readonly XmpParser $xmpParser,
+        private readonly C2paPresenceParser $c2paParser,
+        private readonly ?C2paVerifierInterface $c2paVerifier = null
     ) {
-        $this->exifParser = $exifParser;
-        $this->iptcParser = $iptcParser;
-        $this->xmpParser = $xmpParser;
-        $this->c2paParser = $c2paParser;
-        $this->c2paVerifier = $c2paVerifier;
     }
 
     /**

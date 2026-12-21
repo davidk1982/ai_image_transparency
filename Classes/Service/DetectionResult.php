@@ -13,49 +13,21 @@ namespace DavidKohr\AiImageTransparency\Service;
 final class DetectionResult
 {
     /**
-     * @var int|null One of MetadataDetectionService::STATUS_*, or null if undecided
+     * @param int|null $status One of MetadataDetectionService::STATUS_*, or null if undecided
+     * @param string $tool Detected AI tool name (empty if none)
+     * @param int $confidence Detection confidence 0-100
+     * @param bool $hasC2pa Whether a C2PA/Content Credentials manifest is present
+     * @param string $source Origin of the decisive signal: manual|exif|iptc|xmp|c2pa|none
+     * @param bool $verified Whether a C2PA manifest was cryptographically verified (Phase 4)
      */
-    private $status;
-
-    /**
-     * @var string Detected AI tool name (empty if none)
-     */
-    private $tool;
-
-    /**
-     * @var int Detection confidence 0-100
-     */
-    private $confidence;
-
-    /**
-     * @var bool Whether a C2PA/Content Credentials manifest is present
-     */
-    private $hasC2pa;
-
-    /**
-     * @var string Origin of the decisive signal: manual|exif|iptc|xmp|c2pa|none
-     */
-    private $source;
-
-    /**
-     * @var bool Whether a C2PA manifest was cryptographically verified (Phase 4)
-     */
-    private $verified;
-
     public function __construct(
-        ?int $status,
-        string $tool,
-        int $confidence,
-        bool $hasC2pa,
-        string $source,
-        bool $verified = false
+        private readonly ?int $status,
+        private readonly string $tool,
+        private readonly int $confidence,
+        private readonly bool $hasC2pa,
+        private readonly string $source,
+        private readonly bool $verified = false
     ) {
-        $this->status = $status;
-        $this->tool = $tool;
-        $this->confidence = $confidence;
-        $this->hasC2pa = $hasC2pa;
-        $this->source = $source;
-        $this->verified = $verified;
     }
 
     /**
