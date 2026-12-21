@@ -45,33 +45,28 @@ always-visible EU icon carries the disclosure; a click reveals `ai_description`
 template `Resources/Private/Templates/ViewHelper/ImageTransparency.html`, which is
 loaded from this fixed path and cannot be overridden by template root paths.
 
-### Image badge with EXT:theme_base (optional)
-When `EXT:theme_base` is installed, the EU label is also added automatically as an
-**image badge** to every FAL image rendered with `f:image`, `f:media`, `aavhs:image` or
-`aavhs:media` — no template changes and no `<ai:imageTransparency>` call needed. The
-badge sits in the bottom-right corner of the image, in one row with theme_base's
-copyright badge: `© [AI label]` (the AI label in the corner, the © to its left).
+### Image badge (optional)
+If the theme provides an image badge integration (an event that collects badges for
+every rendered FAL image), the EU label is added to it automatically — no template
+changes and no `<ai:imageTransparency>` call needed. Without such an integration, use
+the ViewHelper.
 
 - Only images with `ai_status` = AI-generated or AI-modified get the badge; there is no
   setting to switch it off per site (the disclosure is always on). With `showIcon = 0`
   no badge is rendered (the icon is the badge).
-- The theme_base script turns the badge into a button with a tooltip that shows
-  `ai_description` (or the localized notice). A verified C2PA manifest adds the
-  "verified" line to the tooltip. With `popoverMode = bs5` the tooltip is replaced by a
-  Bootstrap 5 popover.
-- Opt out per image with the CSS class `no-image-badges` (theme_base).
+- The badge carries `ai_description` (or the localized notice) for the theme's badge
+  script, plus a "verified" line for a verified C2PA manifest. With `popoverMode = bs5`
+  the extension's script replaces the theme's tooltip with a Bootstrap 5 popover.
 - Markup: partial `ImageBadges/AiLabel.html`. A theme overrides it in its content
-  element partial folder (`lib.contentElement.partialRootPaths`), next to theme_base's
-  `ImageBadges/Copyright.html`.
-
-theme_base is only a `suggest`; without it the extension works as before.
+  element partial folder (`lib.contentElement.partialRootPaths`).
 
 ### Page cache
-Pages that show an image carry the cache tag `sys_file_metadata_<uid>` (set by
-theme_base). Saving the metadata in the backend flushes it through the DataHandler. The
-`ai:scan` command and the "read AI metadata now" button write the metadata without the
-DataHandler and flush the tag themselves, so the label appears or disappears without a
-manual cache flush.
+Saving the metadata in the backend flushes the cache tag `sys_file_metadata_<uid>`
+through the DataHandler. The `ai:scan` command and the "read AI metadata now" button
+write the metadata without the DataHandler and flush the same tag themselves, so pages
+that carry this tag show the new label without a manual cache flush. The extension does
+not set the tag on pages itself; if your templates do not tag pages with it, flush the
+page cache after a status change.
 
 ## Console command `ai:scan`
 

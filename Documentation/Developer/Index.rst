@@ -91,17 +91,16 @@ and calls :bash:`c2patool <file> --detailed`, with a trust-anchor list
 20 seconds. Bind your own implementation of the interface in your
 :file:`Services.yaml` to replace it.
 
-.. _developer-theme-base:
+.. _developer-image-badge:
 
-Optional EXT:theme_base integration
-===================================
+Optional image badge integration
+================================
 
-:php:`EventListener\ThemeBaseImageBadgeListener` listens to
-:php:`DavidKohr\ThemeBase\Event\CollectImageBadgesEvent` and adds the badge
-:php:`ai-transparency` with priority 100. It is registered in
-:file:`Configuration/Services.yaml` with the event class name as a string, so
-the service container also compiles when theme_base is not installed; the
-listener is then simply never called.
+An event listener in :file:`Classes/EventListener/` adds the badge
+:php:`ai-transparency` with priority 100 to an image badge collection event of
+the theme. It is registered in :file:`Configuration/Services.yaml` with the
+event class name as a string, so the service container also compiles when the
+event class does not exist; the listener is then simply never called.
 
 Rendering of both the ViewHelper and the badge is done by
 :php:`Service\TransparencyLabelRenderer`.
@@ -117,4 +116,5 @@ The unit tests run with the test tools of the TYPO3 project root (PHPUnit 10):
 
    vendor/bin/phpunit -c packages/ai_image_transparency/phpunit.xml
 
-The theme_base listener tests are skipped when theme_base is not installed.
+The tests of the image badge listener are skipped when the event class is not
+available.

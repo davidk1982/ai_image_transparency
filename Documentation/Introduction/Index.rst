@@ -32,11 +32,11 @@ Features
 *  Optional cryptographic C2PA verification with the official :bash:`c2patool`
 *  A manual classification is never overwritten by the detection
 *  Fluid ViewHelper :html:`<ai:imageTransparency>` for the frontend label
-*  Automatic image badge on every FAL image when EXT:theme_base is installed
+*  Automatic image badge for themes that provide an image badge integration
 *  Backend module :guilabel:`File > AI Transparency` with statistics, inventory
    and CSV / JSON export
 *  Console command :bash:`ai:scan` for existing images, schedulable
-*  Runs standalone; EXT:theme_base is optional
+*  Runs standalone, no other extension required
 *  Backend in light and dark mode
 
 .. _eu-icons:

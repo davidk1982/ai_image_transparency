@@ -17,9 +17,9 @@ All notable changes to the `ai_image_transparency` extension will be documented 
 ## 13.4.0
 
 ### Features
-- Image badge with EXT:theme_base: when theme_base is installed, the EU AI label is added as an image badge (`ai-transparency`, priority 100) to every FAL image flagged as AI-generated or AI-modified and rendered with `f:image`, `f:media`, `aavhs:image` or `aavhs:media` — no template changes. The badge sits in the bottom-right corner, in one row with theme_base's copyright badge (`© [AI label]`). Markup in the overridable partial `ImageBadges/AiLabel.html` (lookup also in `lib.contentElement.partialRootPaths`). theme_base's tooltip shows the description or notice; `popoverMode = bs5` switches to a Bootstrap 5 popover (theme_base #35)
-- Compact image badge: `ImageBadges/AiLabel.html` adds the EU basic icon (`data-image-badge-compact-icon`) and, for verified C2PA manifests, the "verified" line (`data-image-badge-note`) for theme_base's compact mode on narrow images
-- theme_base is optional (`suggest`): the listener is registered in `Services.yaml` with the event name as a string, so the container also builds without theme_base
+- Image badge: for themes that provide an image badge integration, the EU AI label is added as an image badge (`ai-transparency`, priority 100) to every FAL image flagged as AI-generated or AI-modified — no template changes. Markup in the overridable partial `ImageBadges/AiLabel.html` (lookup also in `lib.contentElement.partialRootPaths`). The theme's tooltip shows the description or notice; `popoverMode = bs5` switches to a Bootstrap 5 popover
+- Compact image badge: `ImageBadges/AiLabel.html` adds the EU basic icon (`data-image-badge-compact-icon`) and, for verified C2PA manifests, the "verified" line (`data-image-badge-note`) for a compact display on narrow images
+- The image badge integration is optional: the listener is registered in `Services.yaml` with the event name as a string, so the container also builds without the event class
 
 ### Breaking
 - `popoverMode = bs4` (Bootstrap 4 / jQuery popover) is removed; Bootstrap 4 is no longer in use. Installations still configured with `bs4` fall back to `native`
@@ -34,7 +34,7 @@ All notable changes to the `ai_image_transparency` extension will be documented 
 - `ai:scan` and the "read AI metadata now" button write `sys_file_metadata` without the DataHandler and left cached pages with the old label. Both now flush the page cache tag `sys_file_metadata_<uid>` after writing
 
 ### Documentation
-- New TYPO3 extension manual in `Documentation/` (reStructuredText, `guides.xml` for render-guides): introduction, installation incl. c2patool, configuration, editors, frontend (ViewHelper, theme_base badge), backend module, `ai:scan` reference, developer corner, known problems
+- New TYPO3 extension manual in `Documentation/` (reStructuredText, `guides.xml` for render-guides): introduction, installation incl. c2patool, configuration, editors, frontend (ViewHelper, image badge), backend module, `ai:scan` reference, developer corner, known problems
 - `composer.json` declares the GitHub issue tracker and source repository (`support`)
 - README: the ViewHelper template is loaded from a fixed path and cannot be overridden (it was described as overridable)
 
@@ -44,6 +44,6 @@ All notable changes to the `ai_image_transparency` extension will be documented 
 - Author e-mail and homepage in `composer.json`, author e-mail and company in `ext_emconf.php`
 - The render logic of `<ai:imageTransparency>` moved into the service `TransparencyLabelRenderer`; the ViewHelper output is unchanged
 - Properties are natively typed; services and values set once in the constructor are `private readonly` promoted constructor parameters (constructor signatures unchanged). `DashboardController` and `C2paVerificationService` use `Constants::EXT_KEY` instead of their own `EXT_KEY` constant
-- Removed the `require-dev` block (`phpunit/phpunit ^9.6`) from `composer.json` and the legacy `phpunit.xml.dist` (PHPUnit 9.6 schema). The unit tests run with `phpunit.xml` and the test tools of the DDEV project root
-- New `Classes/Constants.php`, `phpunit.xml` for the DDEV project tools, unit tests for the renderer, the badge listener and the cache flush
+- Removed the `require-dev` block (`phpunit/phpunit ^9.6`) from `composer.json` and the legacy `phpunit.xml.dist` (PHPUnit 9.6 schema). The unit tests run with `phpunit.xml` and the test tools of the TYPO3 project root
+- New `Classes/Constants.php`, `phpunit.xml` for the project's test tools, unit tests for the renderer, the badge listener and the cache flush
 - New `TECHNICAL.md` (architecture, badge contract, page cache, `ai:scan` reference, database diagram); README documents the badge, the page cache and `ai:scan`
