@@ -25,6 +25,7 @@ flowchart LR
     TB[theme_base CollectImageBadgesEvent] -->|"listener"| L[ThemeBaseImageBadgeListener]
     L -->|"renderBadge()"| R
     R -->|"reads ai_* via FileInterface::getProperty()"| DB
+    R -->|"ViewHelper path: tag sys_file_metadata_uid"| PC
 ```
 
 ## Classes
@@ -133,8 +134,14 @@ compiles with `ListenerProviderPass` and registers the listener for the event na
 
 ## Page cache
 
-theme_base's `ImageBadgeService` tags every frontend page that renders a FAL image with
-`sys_file_metadata_<uid>` of the original file. The DataHandler flushes `<table>_<uid>` on save.
+Frontend pages are tagged with `sys_file_metadata_<uid>` of the original file:
+
+| Tagger | When |
+|---|---|
+| `TransparencyLabelRenderer::addMetaDataCacheTag()` | every `<ai:imageTransparency>` call with a file (also original / unknown images, so a later status change flushes the page), via the request attribute `frontend.cache.collector` (`CacheDataCollectorInterface::addCacheTags()`); nothing without request or collector |
+| theme_base's `ImageBadgeService` | every FAL image it renders (the badge path, so `renderBadge()` does not tag itself) |
+
+The DataHandler flushes `<table>_<uid>` on save.
 Code that writes the metadata without the DataHandler flushes the tag through
 `MetaDataPageCacheFlusher::flush()` → `CacheManager::flushCachesInGroupByTags('pages', …)`:
 

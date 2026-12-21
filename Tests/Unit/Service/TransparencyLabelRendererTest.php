@@ -10,7 +10,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use TYPO3\CMS\Core\Cache\CacheDataCollector;
 use TYPO3\CMS\Core\Cache\CacheManager;
+use TYPO3\CMS\Core\Cache\CacheTag;
 use TYPO3\CMS\Core\Cache\Frontend\FrontendInterface;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Http\ServerRequest;
@@ -21,6 +23,7 @@ use TYPO3\CMS\Core\Package\PackageManager;
 use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\FileReference;
+use TYPO3\CMS\Core\Resource\MetaDataAspect;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\View\ViewFactoryData;
@@ -287,6 +290,36 @@ final class TransparencyLabelRendererTest extends TestCase
     }
 
     #[Test]
+    public function renderTagsThePageWithTheMetaDataRecordAlsoForOriginalImages(): void
+    {
+        $this->extensionConfiguration->method('get')->willReturn([]);
+        $this->view->method('render')->willReturn('<span>label</span>');
+        $collector = new CacheDataCollector();
+        $request = (new ServerRequest('https://example.org/'))->withAttribute('frontend.cache.collector', $collector);
+
+        $this->subject->render($this->createFile(['ai_status' => 2], 7), null, $request);
+        $this->subject->render($this->createFile(['ai_status' => 0], 8), null, $request);
+
+        self::assertSame(
+            ['sys_file_metadata_7', 'sys_file_metadata_8'],
+            array_values(array_map(static fn(CacheTag $tag): string => $tag->name, $collector->getCacheTags())),
+        );
+    }
+
+    #[Test]
+    public function addMetaDataCacheTagDoesNothingWithoutCollectorOrMetaDataRecord(): void
+    {
+        $collector = new CacheDataCollector();
+        $request = (new ServerRequest('https://example.org/'))->withAttribute('frontend.cache.collector', $collector);
+
+        $this->subject->addMetaDataCacheTag($this->createFile([], 7), null);
+        $this->subject->addMetaDataCacheTag($this->createFile([], 7), new ServerRequest('https://example.org/'));
+        $this->subject->addMetaDataCacheTag($this->createFile([], 0), $request);
+
+        self::assertSame([], $collector->getCacheTags());
+    }
+
+    #[Test]
     public function renderBadgeRendersThePartialWithTheGivenPaths(): void
     {
         $this->extensionConfiguration->method('get')->willReturn(['popoverMode' => 'native', 'iconVariant' => 'white', 'showIcon' => '1']);
@@ -321,9 +354,12 @@ final class TransparencyLabelRendererTest extends TestCase
     /**
      * @param array<string, mixed> $properties
      */
-    private function createFile(array $properties): File&MockObject
+    private function createFile(array $properties, int $metaDataUid = 0): File&MockObject
     {
+        $metaData = $this->createMock(MetaDataAspect::class);
+        $metaData->method('get')->willReturn($metaDataUid > 0 ? ['uid' => $metaDataUid] : []);
         $file = $this->createMock(File::class);
+        $file->method('getMetaData')->willReturn($metaData);
         $file->method('hasProperty')->willReturnCallback(
             static fn(string $key): bool => isset($properties[$key])
         );

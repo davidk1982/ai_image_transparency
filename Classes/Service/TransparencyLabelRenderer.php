@@ -6,11 +6,15 @@ namespace DavidKohr\AiImageTransparency\Service;
 
 use DavidKohr\AiImageTransparency\Constants;
 use Psr\Http\Message\ServerRequestInterface;
+use TYPO3\CMS\Core\Cache\CacheDataCollectorInterface;
+use TYPO3\CMS\Core\Cache\CacheTag;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Core\Resource\AbstractFile;
+use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\FileInterface;
 use TYPO3\CMS\Core\Resource\FileReference;
+use TYPO3\CMS\Core\Resource\ProcessedFile;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\View\ViewFactoryData;
 use TYPO3\CMS\Core\View\ViewFactoryInterface;
@@ -46,6 +50,7 @@ final class TransparencyLabelRenderer
         if ($file === null) {
             return '';
         }
+        $this->addMetaDataCacheTag($file, $request);
 
         $configuration = $this->getConfiguration();
         $variables = $this->buildVariables(
@@ -277,5 +282,33 @@ final class TransparencyLabelRenderer
     private function getUid(FileInterface $file): int
     {
         return $file instanceof AbstractFile || $file instanceof FileReference ? (int)$file->getUid() : 0;
+    }
+
+    /**
+     * Tags the current page with the cache tag of the file's metadata record.
+     *
+     * @param FileInterface $file Rendered file
+     * @param ServerRequestInterface|null $request Current request
+     */
+    public function addMetaDataCacheTag(FileInterface $file, ?ServerRequestInterface $request): void
+    {
+        $collector = $request?->getAttribute('frontend.cache.collector');
+        if (!$collector instanceof CacheDataCollectorInterface) {
+            return;
+        }
+
+        $originalFile = match (true) {
+            $file instanceof FileReference, $file instanceof ProcessedFile => $file->getOriginalFile(),
+            default => $file,
+        };
+        if (!$originalFile instanceof File) {
+            return;
+        }
+
+        $metaDataUid = $originalFile->getMetaData()->get()['uid'] ?? 0;
+        $metaDataUid = is_numeric($metaDataUid) ? (int)$metaDataUid : 0;
+        if ($metaDataUid > 0) {
+            $collector->addCacheTags(new CacheTag(Constants::METADATA_CACHE_TAG_PREFIX . $metaDataUid));
+        }
     }
 }

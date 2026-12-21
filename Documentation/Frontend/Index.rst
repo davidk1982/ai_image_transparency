@@ -93,9 +93,8 @@ Page cache
 Saving the metadata in the backend form flushes the cache tag
 :php:`sys_file_metadata_<uid>`. The :bash:`ai:scan` command and the
 :guilabel:`Read AI metadata now` button write the metadata directly and flush
-the same tag themselves. Pages that carry this tag therefore show the new
-label without a manual cache flush.
+the same tag themselves.
 
-The extension does not set the tag on pages itself. If your templates do not
-tag pages with :php:`sys_file_metadata_<uid>`, flush the page cache after a
-status change.
+The ViewHelper tags every page on which it renders an image with this tag,
+also for original and unknown images. A later status change therefore shows
+up without a manual cache flush.
