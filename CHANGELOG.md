@@ -2,7 +2,7 @@
 
 All notable changes to the `ai_image_transparency` extension will be documented in this file.
 
-## Unreleased
+## 13.4.1
 
 ### Tasks
 - Extension state `stable`
