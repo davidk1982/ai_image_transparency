@@ -27,6 +27,7 @@ All notable changes to the `ai_image_transparency` extension will be documented 
 - README: the ViewHelper template is loaded from a fixed path and cannot be overridden (it was described as overridable)
 
 ### Tasks
+- Author e-mail and homepage in `composer.json`, author e-mail and company in `ext_emconf.php`
 - The render logic of `<ai:imageTransparency>` moved into the service `TransparencyLabelRenderer`; the ViewHelper output is unchanged
 - Properties are natively typed; services and values set once in the constructor are `private readonly` promoted constructor parameters (constructor signatures unchanged). `DashboardController` and `C2paVerificationService` use `Constants::EXT_KEY` instead of their own `EXT_KEY` constant
 - Removed the `require-dev` block (`phpunit/phpunit ^9.6`) from `composer.json` and the legacy `phpunit.xml.dist` (PHPUnit 9.6 schema). The unit tests run with `phpunit.xml` and the test tools of the DDEV project root
