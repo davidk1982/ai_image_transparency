@@ -2,6 +2,11 @@
 
 All notable changes to the `ai_image_transparency` extension will be documented in this file.
 
+## Unreleased
+
+### Tasks
+- TER release workflow: manual start (`workflow_dispatch` with a version input) and tag filter `*.*.*`
+
 ## 13.4.1
 
 ### Tasks
