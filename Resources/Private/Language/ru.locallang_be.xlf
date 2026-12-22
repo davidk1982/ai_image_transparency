@@ -111,6 +111,10 @@
         <source>Min. confidence</source>
         <target state="translated">Мин. уверенность</target>
       </trans-unit>
+      <trans-unit id="dashboard.filter.c2paOnly">
+        <source>with C2PA only</source>
+        <target state="translated">только с C2PA</target>
+      </trans-unit>
       <trans-unit id="dashboard.filter.verifiedOnly">
         <source>verified only</source>
         <target state="translated">только проверенные</target>
@@ -159,9 +163,13 @@
         <source>Source</source>
         <target state="translated">Источник</target>
       </trans-unit>
-      <trans-unit id="dashboard.table.edit">
-        <source>Edit</source>
-        <target state="translated">Редактировать</target>
+      <trans-unit id="dashboard.table.editMetadata">
+        <source>Edit metadata</source>
+        <target state="translated">Редактировать метаданные</target>
+      </trans-unit>
+      <trans-unit id="dashboard.table.openFolder">
+        <source>Show in file list</source>
+        <target state="translated">Показать в списке файлов</target>
       </trans-unit>
       <trans-unit id="dashboard.table.empty">
         <source>No images match the filter.</source>

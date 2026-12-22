@@ -111,6 +111,10 @@
         <source>Min. confidence</source>
         <target state="translated">Ελάχ. βεβαιότητα</target>
       </trans-unit>
+      <trans-unit id="dashboard.filter.c2paOnly">
+        <source>with C2PA only</source>
+        <target state="translated">μόνο με C2PA</target>
+      </trans-unit>
       <trans-unit id="dashboard.filter.verifiedOnly">
         <source>verified only</source>
         <target state="translated">μόνο επαληθευμένες</target>
@@ -159,9 +163,13 @@
         <source>Source</source>
         <target state="translated">Πηγή</target>
       </trans-unit>
-      <trans-unit id="dashboard.table.edit">
-        <source>Edit</source>
-        <target state="translated">Επεξεργασία</target>
+      <trans-unit id="dashboard.table.editMetadata">
+        <source>Edit metadata</source>
+        <target state="translated">Επεξεργασία μεταδεδομένων</target>
+      </trans-unit>
+      <trans-unit id="dashboard.table.openFolder">
+        <source>Show in file list</source>
+        <target state="translated">Εμφάνιση στη λίστα αρχείων</target>
       </trans-unit>
       <trans-unit id="dashboard.table.empty">
         <source>No images match the filter.</source>
