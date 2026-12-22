@@ -46,6 +46,41 @@ flowchart LR
 | `Domain\Repository\AiStatisticsRepository` | Read-only statistics and inventory queries for the dashboard |
 | `Backend\FormEngine\AiRescanButton` | FormEngine element `aiRescanButton` (virtual field `ai_rescan`, `type => none`) |
 
+## Detection
+
+`MetadataDetectionService::detect()` decides the status in this order:
+
+```mermaid
+flowchart TD
+    A[Image file] -->|"XmpParser"| X{"XMP Digital Source Type maps to a status?"}
+    X -->|"yes"| XS["status from XMP, confidence 90 / 70, +5 with C2PA present (max 95), source xmp"]
+    X -->|"no"| U[status undecided]
+    XS --> V{"C2PA present and c2patool available?"}
+    U --> V
+    V -->|"no"| R[result]
+    V -->|"yes: verify()"| S{"signature valid?"}
+    S -->|"no"| R
+    S -->|"yes"| M{"status still undecided?"}
+    M -->|"yes"| MS["status from the manifest Digital Source Types, confidence 90 / 70, source c2pa"]
+    M -->|"no"| T
+    MS --> T{"verified (trusted when trust anchors are set)?"}
+    T -->|"yes, status decided"| C100["confidence 100, source c2pa"]
+    T -->|"no"| R
+    C100 --> R
+```
+
+- `C2paVerificationService::parseManifestJson()` reads the actions of the active manifest from
+  `c2pa.actions` and `c2pa.actions.v2` (also with an instance suffix `__<n>`), in the
+  `--detailed` format (`assertion_store`) and the default format (`assertions[].label`). It
+  collects the action labels, the Digital Source Types and the software agent names (a string in
+  v1, `softwareAgent.name` in v2). The claim generator comes from `claim_generator`, otherwise
+  from the name of `claim_generator_info`.
+- Several Digital Source Types in one manifest: generated outranks modified, modified outranks
+  original.
+- `ai_tool`: XMP CreatorTool, EXIF Software, IPTC credit and source, the XMP software agents, then
+  the software agents and the claim generator of a manifest with a valid signature. The first
+  known AI tool wins (`KNOWN_AI_TOOLS`), otherwise the first value with a letter.
+
 ## Frontend label
 
 `TransparencyLabelRenderer` is the single place that turns a file into label variables:

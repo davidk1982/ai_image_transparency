@@ -41,20 +41,29 @@ final class MetadataDetectionServiceTest extends TestCase
 
     /**
      * A stub verifier that reports the given signature-valid state.
+     *
+     * @param array<int, string> $digitalSourceTypes
+     * @param array<int, string> $softwareAgents
      */
-    private function verifier(bool $signatureValid, bool $trustRequired = false): C2paVerifierInterface
-    {
-        return new class ($signatureValid, $trustRequired) implements C2paVerifierInterface {
-            /** @var bool */
-            private $signatureValid;
-
-            /** @var bool */
-            private $trustRequired;
-
-            public function __construct(bool $signatureValid, bool $trustRequired)
-            {
-                $this->signatureValid = $signatureValid;
-                $this->trustRequired = $trustRequired;
+    private function verifier(
+        bool $signatureValid,
+        bool $trustRequired = false,
+        array $digitalSourceTypes = [],
+        array $softwareAgents = [],
+        ?string $claimGenerator = null
+    ): C2paVerifierInterface {
+        return new class ($signatureValid, $trustRequired, $digitalSourceTypes, $softwareAgents, $claimGenerator) implements C2paVerifierInterface {
+            /**
+             * @param array<int, string> $digitalSourceTypes
+             * @param array<int, string> $softwareAgents
+             */
+            public function __construct(
+                private readonly bool $signatureValid,
+                private readonly bool $trustRequired,
+                private readonly array $digitalSourceTypes,
+                private readonly array $softwareAgents,
+                private readonly ?string $claimGenerator
+            ) {
             }
 
             public function isAvailable(): bool
@@ -64,7 +73,17 @@ final class MetadataDetectionServiceTest extends TestCase
 
             public function verify(string $absolutePath): ?C2paVerificationResult
             {
-                $result = new C2paVerificationResult($this->signatureValid, false, null, null, null, [], [], []);
+                $result = new C2paVerificationResult(
+                    $this->signatureValid,
+                    false,
+                    null,
+                    null,
+                    $this->claimGenerator,
+                    [],
+                    $this->digitalSourceTypes,
+                    [],
+                    $this->softwareAgents
+                );
 
                 return $this->trustRequired ? $result->withTrustRequired() : $result;
             }
@@ -215,5 +234,75 @@ final class MetadataDetectionServiceTest extends TestCase
 
         self::assertFalse($result->isVerified());
         self::assertSame(95, $result->getConfidence());
+    }
+
+    public function testVerifiedManifestDecidesStatusWithoutXmp(): void
+    {
+        $verifier = $this->verifier(
+            true,
+            false,
+            ['http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia'],
+            ['ChatGPT'],
+            'OpenAI Media Service API'
+        );
+        $result = $this->service($verifier)->detect($this->fileWith("\x00jumb\x00 c2pa store"));
+
+        self::assertSame(MetadataDetectionService::STATUS_GENERATED, $result->getStatus());
+        self::assertTrue($result->isVerified());
+        self::assertSame(100, $result->getConfidence());
+        self::assertSame('c2pa', $result->getSource());
+        self::assertSame('ChatGPT', $result->getTool());
+    }
+
+    public function testUntrustedManifestDecidesStatusWithSelfDeclaredConfidence(): void
+    {
+        $verifier = $this->verifier(
+            true,
+            true,
+            ['http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia']
+        );
+        $result = $this->service($verifier)->detect($this->fileWith("\x00jumb\x00 c2pa store"));
+
+        self::assertSame(MetadataDetectionService::STATUS_GENERATED, $result->getStatus());
+        self::assertFalse($result->isVerified());
+        self::assertSame(90, $result->getConfidence());
+        self::assertSame('c2pa', $result->getSource());
+    }
+
+    public function testInvalidManifestDoesNotDecideStatus(): void
+    {
+        $verifier = $this->verifier(
+            false,
+            false,
+            ['http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia'],
+            ['ChatGPT']
+        );
+        $result = $this->service($verifier)->detect($this->fileWith("\x00jumb\x00 c2pa store"));
+
+        self::assertNull($result->getStatus());
+        self::assertFalse($result->isVerified());
+        self::assertSame('', $result->getTool());
+    }
+
+    public function testManifestModificationOutranksCapture(): void
+    {
+        $verifier = $this->verifier(true, false, [
+            'http://cv.iptc.org/newscodes/digitalsourcetype/digitalCapture',
+            'http://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia',
+        ]);
+        $result = $this->service($verifier)->detect($this->fileWith("\x00jumb\x00 c2pa store"));
+
+        self::assertSame(MetadataDetectionService::STATUS_MODIFIED, $result->getStatus());
+    }
+
+    public function testXmpStatusTakesPrecedenceOverManifest(): void
+    {
+        $verifier = $this->verifier(true, false, ['http://cv.iptc.org/newscodes/digitalsourcetype/digitalCapture']);
+        $contents = "\x00jumb\x00 c2pa store "
+            . $this->xmp($this->digitalSourceType('trainedAlgorithmicMedia'));
+        $result = $this->service($verifier)->detect($this->fileWith($contents));
+
+        self::assertSame(MetadataDetectionService::STATUS_GENERATED, $result->getStatus());
+        self::assertSame(100, $result->getConfidence());
     }
 }

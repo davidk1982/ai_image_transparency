@@ -59,7 +59,7 @@ image files on storages of the :php:`Local` driver. It is also used by
 :php:`Service\MetadataDetectionService` combines the parsers for EXIF, IPTC,
 XMP and C2PA presence:
 
-*  The status is decided **only** by the IPTC Digital Source Type in XMP:
+*  The status is decided by the IPTC Digital Source Type in XMP:
 
    *  :php:`compositeWithTrainedAlgorithmicMedia` or
       :php:`compositeSynthetic` → partially AI-modified, confidence 90
@@ -70,11 +70,18 @@ XMP and C2PA presence:
 
 *  When the status is decided, a present C2PA manifest adds 5 to the
    confidence, capped at 95, and a cryptographically verified manifest raises
-   it to 100 and sets the source to :php:`c2pa`. A manifest alone does not
-   decide the status.
+   it to 100 and sets the source to :php:`c2pa`.
+*  When XMP does not decide the status and c2patool reports a valid signature,
+   the Digital Source Types of the manifest actions (:php:`c2pa.actions` and
+   :php:`c2pa.actions.v2`) decide it with the same mapping, and the source is
+   :php:`c2pa`. An AI generation outranks an AI modification, which outranks
+   a capture. The confidence is 100 for a verified manifest, otherwise the
+   mapped value (90 or 70). Without c2patool, or with an invalid signature,
+   the presence of a manifest alone does not decide the status.
 *  The tool name comes from XMP CreatorTool, EXIF Software, IPTC credit and
-   source, or the XMP software agents. Known tools (Midjourney, DALL·E,
-   Stable Diffusion, Adobe Firefly, …) are normalised. The tool is recorded
+   source, the XMP software agents, or the software agents and the claim
+   generator of a manifest with a valid signature. Known tools (Midjourney,
+   DALL·E, ChatGPT, Stable Diffusion, Adobe Firefly, …) are normalised. The tool is recorded
    for information and never decides the status; values without any letter
    (bare version numbers) are ignored.
 *  When the detection is undecided, the stored status is kept.

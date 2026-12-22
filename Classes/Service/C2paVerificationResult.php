@@ -28,6 +28,7 @@ final class C2paVerificationResult
      * @param array<int, string> $editActions c2pa action labels (e.g. c2pa.created, c2pa.color_adjustments)
      * @param array<int, string> $digitalSourceTypes IPTC Digital Source Type URIs found in the manifest
      * @param array<int, string> $validationCodes Raw c2patool validation_status codes
+     * @param array<int, string> $softwareAgents Names of the software agents of the c2pa actions
      */
     public function __construct(
         private readonly bool $signatureValid,
@@ -37,7 +38,8 @@ final class C2paVerificationResult
         private readonly ?string $claimGenerator,
         private readonly array $editActions,
         private readonly array $digitalSourceTypes,
-        private readonly array $validationCodes
+        private readonly array $validationCodes,
+        private readonly array $softwareAgents = []
     ) {
     }
 
@@ -127,6 +129,14 @@ final class C2paVerificationResult
     }
 
     /**
+     * @return array<int, string>
+     */
+    public function getSoftwareAgents(): array
+    {
+        return $this->softwareAgents;
+    }
+
+    /**
      * Compact, storable representation for the ai_c2pa_manifest field.
      *
      * @return array<string, mixed>
@@ -142,6 +152,7 @@ final class C2paVerificationResult
             'editActions' => $this->editActions,
             'digitalSourceTypes' => $this->digitalSourceTypes,
             'validationCodes' => $this->validationCodes,
+            'softwareAgents' => $this->softwareAgents,
         ];
     }
 }

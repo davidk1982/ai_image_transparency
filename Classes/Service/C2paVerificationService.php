@@ -151,9 +151,13 @@ final class C2paVerificationService implements C2paVerifierInterface
             $claimGenerator = (string)$manifest['claim']['claim_generator'];
         } elseif (isset($manifest['claim_generator'])) {
             $claimGenerator = (string)$manifest['claim_generator'];
+        } else {
+            $claimGenerator = $this->claimGeneratorInfoName(
+                $manifest['claim']['claim_generator_info'] ?? $manifest['claim_generator_info'] ?? null
+            );
         }
 
-        [$editActions, $digitalSourceTypes] = $this->extractActions($manifest);
+        [$editActions, $digitalSourceTypes, $softwareAgents] = $this->extractActions($manifest);
 
         return new C2paVerificationResult(
             $signatureValid,
@@ -163,8 +167,25 @@ final class C2paVerificationService implements C2paVerifierInterface
             $claimGenerator !== '' ? $claimGenerator : null,
             $editActions,
             $digitalSourceTypes,
-            $codes
+            $codes,
+            $softwareAgents
         );
+    }
+
+    /**
+     * @param mixed $info claim_generator_info: a single entry or a list of entries
+     */
+    private function claimGeneratorInfoName(mixed $info): ?string
+    {
+        if (!is_array($info)) {
+            return null;
+        }
+        $entry = array_is_list($info) ? ($info[0] ?? null) : $info;
+        if (!is_array($entry) || !isset($entry['name']) || !is_string($entry['name']) || $entry['name'] === '') {
+            return null;
+        }
+
+        return $entry['name'];
     }
 
     /**
@@ -185,24 +206,25 @@ final class C2paVerificationService implements C2paVerifierInterface
 
     /**
      * @param array<string, mixed> $manifest
-     * @return array{0: array<int, string>, 1: array<int, string>}
+     * @return array{0: array<int, string>, 1: array<int, string>, 2: array<int, string>}
      */
     private function extractActions(array $manifest): array
     {
         $actions = [];
-        if (isset($manifest['assertion_store']['c2pa.actions']['actions'])) {
-            $actions = (array)$manifest['assertion_store']['c2pa.actions']['actions'];
-        } elseif (isset($manifest['assertions']) && is_array($manifest['assertions'])) {
-            foreach ($manifest['assertions'] as $assertion) {
-                if (is_array($assertion) && ($assertion['label'] ?? '') === 'c2pa.actions') {
-                    $actions = (array)($assertion['data']['actions'] ?? []);
-                    break;
-                }
+        foreach ((array)($manifest['assertion_store'] ?? []) as $label => $assertion) {
+            if ($this->isActionsLabel((string)$label) && is_array($assertion)) {
+                array_push($actions, ...array_values((array)($assertion['actions'] ?? [])));
+            }
+        }
+        foreach ((array)($manifest['assertions'] ?? []) as $assertion) {
+            if (is_array($assertion) && $this->isActionsLabel((string)($assertion['label'] ?? ''))) {
+                array_push($actions, ...array_values((array)($assertion['data']['actions'] ?? [])));
             }
         }
 
         $editActions = [];
         $digitalSourceTypes = [];
+        $softwareAgents = [];
         foreach ($actions as $action) {
             if (!is_array($action)) {
                 continue;
@@ -211,12 +233,28 @@ final class C2paVerificationService implements C2paVerifierInterface
                 $editActions[] = (string)$action['action'];
             }
             $dst = $action['parameters']['digitalSourceType'] ?? ($action['digitalSourceType'] ?? null);
-            if ($dst !== null && $dst !== '') {
-                $digitalSourceTypes[] = (string)$dst;
+            if (is_string($dst) && $dst !== '') {
+                $digitalSourceTypes[] = $dst;
+            }
+            $agent = $action['softwareAgent'] ?? null;
+            if (is_array($agent)) {
+                $agent = $agent['name'] ?? null;
+            }
+            if (is_string($agent) && $agent !== '') {
+                $softwareAgents[] = $agent;
             }
         }
 
-        return [$editActions, array_values(array_unique($digitalSourceTypes))];
+        return [
+            $editActions,
+            array_values(array_unique($digitalSourceTypes)),
+            array_values(array_unique($softwareAgents)),
+        ];
+    }
+
+    private function isActionsLabel(string $label): bool
+    {
+        return preg_match('/^c2pa\.actions(\.v2)?(__\d+)?$/', $label) === 1;
     }
 
     /**
