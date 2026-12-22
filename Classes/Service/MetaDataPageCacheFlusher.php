@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DavidKohr\AiImageTransparency\Service;
 
 use DavidKohr\AiImageTransparency\Constants;
+use Doctrine\DBAL\Exception\ConnectionLost;
 use TYPO3\CMS\Core\Cache\CacheManager;
 use TYPO3\CMS\Core\Cache\Exception\NoSuchCacheGroupException;
 
@@ -25,6 +26,7 @@ final class MetaDataPageCacheFlusher
      * Flushes the page cache entries of the given sys_file_metadata records.
      *
      * @param array<int, int> $metaDataUids Uids of sys_file_metadata records
+     * @throws ConnectionLost when the connection is lost again on the retry
      */
     public function flush(array $metaDataUids): void
     {
@@ -34,8 +36,9 @@ final class MetaDataPageCacheFlusher
         }
 
         try {
-            $this->cacheManager->flushCachesInGroupByTags(Constants::PAGE_CACHE_GROUP, $tags);
-        } catch (NoSuchCacheGroupException) {
+            $this->flushTags($tags);
+        } catch (ConnectionLost) {
+            $this->flushTags($tags);
         }
     }
 
@@ -55,5 +58,16 @@ final class MetaDataPageCacheFlusher
         }
 
         return array_values(array_unique($tags));
+    }
+
+    /**
+     * @param list<string> $tags
+     */
+    private function flushTags(array $tags): void
+    {
+        try {
+            $this->cacheManager->flushCachesInGroupByTags(Constants::PAGE_CACHE_GROUP, $tags);
+        } catch (NoSuchCacheGroupException) {
+        }
     }
 }

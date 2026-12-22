@@ -2,6 +2,11 @@
 
 All notable changes to the `ai_image_transparency` extension will be documented in this file.
 
+## Unreleased
+
+### Bugfixes
+- `ai:scan` aborted after the scan with `MySQL server has gone away` (`ConnectionLost`) when the database connection was lost, so the page cache of the updated images was not flushed. `MetaDataPageCacheFlusher::flush()` retries once on a new connection, and `ai:scan` flushes the page cache in batches of 500 updated records during the scan instead of all tags at the end
+
 ## 13.4.2
 
 ### Bugfixes

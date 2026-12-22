@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace DavidKohr\AiImageTransparency\Tests\Unit\Service;
 
 use DavidKohr\AiImageTransparency\Service\MetaDataPageCacheFlusher;
+use Doctrine\DBAL\Driver\AbstractException;
+use Doctrine\DBAL\Exception\ConnectionLost;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use TYPO3\CMS\Core\Cache\CacheManager;
@@ -40,5 +42,36 @@ final class MetaDataPageCacheFlusherTest extends TestCase
         (new MetaDataPageCacheFlusher($cacheManager))->flush([5]);
 
         $this->addToAssertionCount(1);
+    }
+
+    #[Test]
+    public function flushRetriesOnceAfterALostConnection(): void
+    {
+        $cacheManager = $this->createMock(CacheManager::class);
+        $cacheManager->expects(self::exactly(2))->method('flushCachesInGroupByTags')
+            ->with('pages', ['sys_file_metadata_5'])
+            ->willReturnOnConsecutiveCalls(
+                self::throwException($this->createConnectionLost()),
+                null
+            );
+
+        (new MetaDataPageCacheFlusher($cacheManager))->flush([5]);
+    }
+
+    #[Test]
+    public function flushRethrowsWhenTheConnectionIsLostAgain(): void
+    {
+        $cacheManager = $this->createMock(CacheManager::class);
+        $cacheManager->expects(self::exactly(2))->method('flushCachesInGroupByTags')
+            ->willThrowException($this->createConnectionLost());
+
+        $this->expectException(ConnectionLost::class);
+
+        (new MetaDataPageCacheFlusher($cacheManager))->flush([5]);
+    }
+
+    private function createConnectionLost(): ConnectionLost
+    {
+        return new ConnectionLost(new class ('MySQL server has gone away', null, 2006) extends AbstractException {}, null);
     }
 }

@@ -59,8 +59,8 @@ What the command does
 *  Runs the same detection as the indexer and the
    :guilabel:`Read AI metadata now` button, and writes the metadata only when a
    value differs.
-*  Flushes the page cache tag :php:`sys_file_metadata_<uid>` once at the end
-   for every updated record.
+*  Flushes the page cache tag :php:`sys_file_metadata_<uid>` of the updated
+   records in batches of 500 during the scan and for the rest at the end.
 *  Prints a summary: Scanned, Updated, Flagged as AI, Skipped, Errors.
 
 Scheduler
