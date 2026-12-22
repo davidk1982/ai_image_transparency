@@ -321,8 +321,7 @@ final class C2paVerificationService implements C2paVerifierInterface
 
         $env = null;
         if ($extraEnv !== null) {
-            $current = getenv();
-            $env = array_merge(is_array($current) ? $current : [], $extraEnv);
+            $env = array_merge(getenv(), $extraEnv);
         }
 
         $process = @proc_open($args, $descriptors, $pipes, null, $env);
