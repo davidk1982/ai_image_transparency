@@ -134,6 +134,12 @@ final class DashboardController
             'storageName' => $this->currentStorageName(),
             'overview' => $overview,
             'donut' => $this->statusDonut($overview['byStatus']),
+            'listUrls' => [
+                'ai' => $this->url(['action' => 'list']),
+                'c2pa' => $this->url(['action' => 'list', 'c2pa' => 1]),
+                'verified' => $this->url(['action' => 'list', 'verified' => 1]),
+                'manual' => $this->url(['action' => 'list', 'source' => 'manual']),
+            ],
         ]);
 
         return $this->renderInModule($request, $view->render());
@@ -162,7 +168,7 @@ final class DashboardController
             'storageName' => $this->currentStorageName(),
             'items' => $this->decorateRows($rows, $returnUrl),
             'filters' => $filters,
-            'sources' => $this->sourceOptions(),
+            'sources' => $this->sourceOptions($filters['source']),
             'total' => $total,
             'page' => $page,
             'pageCount' => $pageCount,
@@ -254,6 +260,7 @@ final class DashboardController
         return [
             'status' => $status,
             'source' => isset($q['source']) ? (string)$q['source'] : '',
+            'c2pa' => !empty($q['c2pa']),
             'verified' => !empty($q['verified']),
             'minConfidence' => (int)($q['minConfidence'] ?? 0),
             'unknownOnly' => !empty($q['unknownOnly']),
@@ -272,6 +279,9 @@ final class DashboardController
         }
         if ($filters['source'] !== '') {
             $query['source'] = $filters['source'];
+        }
+        if ($filters['c2pa']) {
+            $query['c2pa'] = 1;
         }
         if ($filters['verified']) {
             $query['verified'] = 1;
@@ -314,10 +324,18 @@ final class DashboardController
                     'edit' => ['sys_file_metadata' => [(int)$row['metaUid'] => 'edit']],
                     'returnUrl' => $returnUrl,
                 ]),
+                'folderUrl' => (string)$this->uriBuilder->buildUriFromRoute('media_management', [
+                    'id' => $this->folderIdentifier((int)$row['storageUid'], (string)$row['identifier']),
+                ]),
             ];
         }
 
         return $items;
+    }
+
+    private function folderIdentifier(int $storageUid, string $fileIdentifier): string
+    {
+        return $storageUid . ':' . rtrim(dirname($fileIdentifier), '/') . '/';
     }
 
     /**
@@ -344,9 +362,14 @@ final class DashboardController
      *
      * @return array<int, string>
      */
-    private function sourceOptions(): array
+    private function sourceOptions(string $selectedSource): array
     {
-        return $this->statisticsRepository->distinctInventorySources();
+        $sources = $this->statisticsRepository->distinctInventorySources();
+        if ($selectedSource !== '' && !in_array($selectedSource, $sources, true)) {
+            $sources[] = $selectedSource;
+        }
+
+        return $sources;
     }
 
     private function createView(ServerRequestInterface $request, string $template): ViewInterface

@@ -12,7 +12,7 @@ The "AI Metadata" tab
 =====================
 
 Open the metadata of an image in :guilabel:`File > Filelist` (or via the
-:guilabel:`Edit` link in the backend module). Image files have an additional
+button :guilabel:`Edit metadata` in the backend module). Image files have an additional
 tab :guilabel:`AI Metadata`. Other file types do not show it.
 
 AI status

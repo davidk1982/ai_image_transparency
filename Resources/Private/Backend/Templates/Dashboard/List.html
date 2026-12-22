@@ -1,5 +1,6 @@
 <html data-namespace-typo3-fluid="true"
-      xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers">
+      xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+      xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers">
 <f:variable name="ll">LLL:EXT:ai_image_transparency/Resources/Private/Language/locallang_be.xlf:</f:variable>
 <div class="ait-dashboard">
 
@@ -35,6 +36,10 @@
             <input class="form-control" type="number" id="ait-filter-confidence" name="minConfidence" min="0" max="100" value="{filters.minConfidence}" />
         </div>
         <div class="form-check ait-filters__check">
+            <input class="form-check-input" type="checkbox" id="ait-filter-c2pa" name="c2pa" value="1"<f:if condition="{filters.c2pa}"> checked</f:if> />
+            <label class="form-check-label" for="ait-filter-c2pa"><f:translate key="{ll}dashboard.filter.c2paOnly" /></label>
+        </div>
+        <div class="form-check ait-filters__check">
             <input class="form-check-input" type="checkbox" id="ait-filter-verified" name="verified" value="1"<f:if condition="{filters.verified}"> checked</f:if> />
             <label class="form-check-label" for="ait-filter-verified"><f:translate key="{ll}dashboard.filter.verifiedOnly" /></label>
         </div>
@@ -48,6 +53,7 @@
         <a class="btn btn-default" href="{exportJsonUrl}"><f:translate key="{ll}dashboard.export.json" /></a>
     </div>
 
+    <div class="ait-table-scroll">
     <table class="ait-table">
         <thead>
             <tr>
@@ -70,14 +76,21 @@
                             <img src="{item.thumbUrl}" alt="" width="40" height="40" />
                         </f:if>
                     </td>
-                    <td><span title="{item.identifier}">{item.filename}</span></td>
+                    <td class="ait-table__file"><span title="{item.identifier}">{item.filename}</span></td>
                     <td><span class="ait-badge ait-badge--{item.statusKey}"><f:translate key="{ll}dashboard.status.{item.statusKey}" /></span></td>
                     <td>{item.tool}</td>
                     <td>{item.confidence}<f:if condition="{item.confidence}">%</f:if></td>
                     <td><f:if condition="{item.hasC2pa}">✓</f:if></td>
                     <td><f:if condition="{item.verified}"><span class="ait-yes">✓</span></f:if></td>
                     <td><f:if condition="{item.source}"><f:translate key="{ll}dashboard.source.{item.source}" default="{item.source}" /></f:if></td>
-                    <td><a class="ait-link" href="{item.editUrl}"><f:translate key="{ll}dashboard.table.edit" /></a></td>
+                    <td class="ait-table__actions">
+                        <f:variable name="editLabel"><f:translate key="{ll}dashboard.table.editMetadata" /></f:variable>
+                        <f:variable name="folderLabel"><f:translate key="{ll}dashboard.table.openFolder" /></f:variable>
+                        <div class="btn-group" role="group">
+                            <a class="btn btn-default btn-sm" href="{item.editUrl}" title="{editLabel}" aria-label="{editLabel}"><core:icon identifier="actions-open" size="small" /></a>
+                            <a class="btn btn-default btn-sm" href="{item.folderUrl}" title="{folderLabel}" aria-label="{folderLabel}"><core:icon identifier="actions-folder" size="small" /></a>
+                        </div>
+                    </td>
                 </tr>
             </f:for>
             <f:if condition="{items -> f:count()} == 0">
@@ -85,6 +98,7 @@
             </f:if>
         </tbody>
     </table>
+    </div>
 
     <div class="ait-pager">
         <f:if condition="{prevUrl}"><a class="btn btn-default" href="{prevUrl}"><f:translate key="{ll}dashboard.pager.prev" /></a></f:if>

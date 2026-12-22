@@ -4,7 +4,12 @@ All notable changes to the `ai_image_transparency` extension will be documented 
 
 ## Unreleased
 
+### Features
+- Backend module: the tiles "AI images", "with C2PA", "verified" and "manually labelled" link to the AI inventory with the matching filter. New filter "with C2PA only". The filters "with C2PA only", "verified only" and the source "manual" also list images that are not flagged, so the list shows the images the tiles count
+- AI inventory: two icon buttons per row, "Edit metadata" and "Show in file list" (opens the file list in the folder of the image), replace the "Edit" link
+
 ### Bugfixes
+- AI inventory: the table scrolls horizontally on narrow screens instead of cutting off its last columns, and the toolbar with the export buttons wraps
 - Images without XMP whose C2PA manifest declares the origin (e.g. images from ChatGPT) kept the status "unknown". `C2paVerificationService` only read the actions assertion `c2pa.actions`, not `c2pa.actions.v2`, and `MetadataDetectionService` took the status only from the IPTC Digital Source Type in XMP. With c2patool, the Digital Source Type of a manifest with a valid signature now decides the status when XMP does not: confidence 100 when the manifest is verified, 90 otherwise. The software agent of the actions and the claim generator are used for `ai_tool`; `ChatGPT` is a known AI tool
 
 ## 13.4.4

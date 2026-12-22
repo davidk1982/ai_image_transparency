@@ -175,7 +175,7 @@ final class AiStatisticsRepository
     {
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable('sys_file_metadata');
         $this->joinImages($queryBuilder);
-        $this->restrictToInventory($queryBuilder);
+        $this->restrictToInventory($queryBuilder, $filters);
         $this->applyFilters($queryBuilder, $filters);
 
         $queryBuilder
@@ -205,7 +205,7 @@ final class AiStatisticsRepository
     {
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable('sys_file_metadata');
         $this->joinImages($queryBuilder);
-        $this->restrictToInventory($queryBuilder);
+        $this->restrictToInventory($queryBuilder, $filters);
         $this->applyFilters($queryBuilder, $filters);
 
         $queryBuilder->count('m.uid');
@@ -223,7 +223,7 @@ final class AiStatisticsRepository
     {
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable('sys_file_metadata');
         $this->joinImages($queryBuilder);
-        $this->restrictToInventory($queryBuilder);
+        $this->restrictToInventory($queryBuilder, $filters);
         $this->applyFilters($queryBuilder, $filters);
 
         $queryBuilder
@@ -253,7 +253,7 @@ final class AiStatisticsRepository
     {
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable('sys_file_metadata');
         $this->joinImages($queryBuilder);
-        $this->restrictToInventory($queryBuilder);
+        $this->restrictToInventory($queryBuilder, []);
 
         $queryBuilder
             ->addSelectLiteral('DISTINCT m.ai_detection_source AS src')
@@ -269,9 +269,21 @@ final class AiStatisticsRepository
     /**
      * The dashboard list is the "AI inventory": only flagged images
      * (ai_status = modified or generated), not the whole file storage.
+     * The filters that match an overview figure counted over all images
+     * (C2PA, verified, manual, unknown) list all images of the storage.
+     *
+     * @param array<string, mixed> $filters
      */
-    private function restrictToInventory(\TYPO3\CMS\Core\Database\Query\QueryBuilder $queryBuilder): void
+    private function restrictToInventory(\TYPO3\CMS\Core\Database\Query\QueryBuilder $queryBuilder, array $filters): void
     {
+        if (($filters['c2pa'] ?? false) === true
+            || ($filters['verified'] ?? false) === true
+            || ($filters['unknownOnly'] ?? false) === true
+            || ($filters['source'] ?? '') === 'manual'
+        ) {
+            return;
+        }
+
         $queryBuilder->andWhere(
             $queryBuilder->expr()->in(
                 'm.ai_status',
@@ -292,6 +304,9 @@ final class AiStatisticsRepository
         }
         if (!empty($filters['source'])) {
             $queryBuilder->andWhere($queryBuilder->expr()->eq('m.ai_detection_source', $queryBuilder->createNamedParameter((string)$filters['source'])));
+        }
+        if (($filters['c2pa'] ?? false) === true) {
+            $queryBuilder->andWhere($queryBuilder->expr()->eq('m.ai_has_c2pa', $queryBuilder->createNamedParameter(1, Connection::PARAM_INT)));
         }
         if (($filters['verified'] ?? false) === true) {
             $queryBuilder->andWhere($queryBuilder->expr()->eq('m.ai_c2pa_verified', $queryBuilder->createNamedParameter(1, Connection::PARAM_INT)));
