@@ -2,7 +2,7 @@
     "name": "davidkohr/ai-image-transparency",
     "description": "EU AI Act image transparency: mark, manage and label AI-generated or AI-modified images in TYPO3.",
     "license": "GPL-2.0-or-later",
-    "version": "13.4.2",
+    "version": "13.4.3",
     "type": "typo3-cms-extension",
     "keywords": ["TYPO3", "extension", "ai", "transparency", "eu-ai-act", "fal"],
     "authors": [
