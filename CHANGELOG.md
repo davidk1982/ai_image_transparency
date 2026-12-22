@@ -6,6 +6,7 @@ All notable changes to the `ai_image_transparency` extension will be documented 
 
 ### Tasks
 - `composer.json` links the manual on docs.typo3.org (`support.docs`), README links it too
+- Backend module translations (de, fr, es, el, pl, ru) reviewed: state `translated` instead of `needs-review-translation`
 
 ## 13.4.3
 
