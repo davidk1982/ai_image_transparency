@@ -6,7 +6,7 @@ automatically, and renders the official EU disclosure label in the frontend.
 
 - **Composer:** `davidkohr/ai-image-transparency`
 - **Extension key:** `ai_image_transparency`
-- **Manual:** TYPO3 documentation in [`Documentation/`](Documentation/Index.rst)
+- **Manual:** https://docs.typo3.org/p/davidkohr/ai-image-transparency/13.4/en-us/ (source in [`Documentation/`](Documentation/Index.rst))
 
 ## Compatibility
 

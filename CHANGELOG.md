@@ -2,6 +2,11 @@
 
 All notable changes to the `ai_image_transparency` extension will be documented in this file.
 
+## Unreleased
+
+### Tasks
+- `composer.json` links the manual on docs.typo3.org (`support.docs`), README links it too
+
 ## 13.4.3
 
 ### Bugfixes
