@@ -5,179 +5,179 @@
     <body>
       <trans-unit id="dashboard.nav.overview">
         <source>Overview</source>
-        <target state="needs-review-translation">Обзор</target>
+        <target state="translated">Обзор</target>
       </trans-unit>
       <trans-unit id="dashboard.nav.list">
         <source>AI inventory</source>
-        <target state="needs-review-translation">Инвентарь ИИ</target>
+        <target state="translated">Инвентарь ИИ</target>
       </trans-unit>
       <trans-unit id="dashboard.scope.storage">
         <source>Storage:</source>
-        <target state="needs-review-translation">Хранилище:</target>
+        <target state="translated">Хранилище:</target>
       </trans-unit>
       <trans-unit id="dashboard.kpi.total">
         <source>Total images</source>
-        <target state="needs-review-translation">Всего изображений</target>
+        <target state="translated">Всего изображений</target>
       </trans-unit>
       <trans-unit id="dashboard.kpi.ai">
         <source>AI images</source>
-        <target state="needs-review-translation">Изображения ИИ</target>
+        <target state="translated">Изображения ИИ</target>
       </trans-unit>
       <trans-unit id="dashboard.kpi.c2pa">
         <source>with C2PA</source>
-        <target state="needs-review-translation">с C2PA</target>
+        <target state="translated">с C2PA</target>
       </trans-unit>
       <trans-unit id="dashboard.kpi.verified">
         <source>verified</source>
-        <target state="needs-review-translation">проверено</target>
+        <target state="translated">проверено</target>
       </trans-unit>
       <trans-unit id="dashboard.kpi.manual">
         <source>manually labelled</source>
-        <target state="needs-review-translation">отмечено вручную</target>
+        <target state="translated">отмечено вручную</target>
       </trans-unit>
       <trans-unit id="dashboard.kpi.unknown">
         <source>unknown</source>
-        <target state="needs-review-translation">неизвестно</target>
+        <target state="translated">неизвестно</target>
       </trans-unit>
       <trans-unit id="dashboard.chart.status">
         <source>Status distribution</source>
-        <target state="needs-review-translation">Распределение статусов</target>
+        <target state="translated">Распределение статусов</target>
       </trans-unit>
       <trans-unit id="dashboard.chart.images">
         <source>images</source>
-        <target state="needs-review-translation">изображений</target>
+        <target state="translated">изображений</target>
       </trans-unit>
       <trans-unit id="dashboard.chart.source">
         <source>Detection source</source>
-        <target state="needs-review-translation">Источник обнаружения</target>
+        <target state="translated">Источник обнаружения</target>
       </trans-unit>
       <trans-unit id="dashboard.status.generated">
         <source>AI-generated</source>
-        <target state="needs-review-translation">Создано ИИ</target>
+        <target state="translated">Создано ИИ</target>
       </trans-unit>
       <trans-unit id="dashboard.status.modified">
         <source>Partially AI</source>
-        <target state="needs-review-translation">Частично ИИ</target>
+        <target state="translated">Частично ИИ</target>
       </trans-unit>
       <trans-unit id="dashboard.status.original">
         <source>Original</source>
-        <target state="needs-review-translation">Оригинал</target>
+        <target state="translated">Оригинал</target>
       </trans-unit>
       <trans-unit id="dashboard.status.unknown">
         <source>Unknown</source>
-        <target state="needs-review-translation">Неизвестно</target>
+        <target state="translated">Неизвестно</target>
       </trans-unit>
       <trans-unit id="dashboard.source.none">
         <source>None</source>
-        <target state="needs-review-translation">Нет</target>
+        <target state="translated">Нет</target>
       </trans-unit>
       <trans-unit id="dashboard.source.c2pa">
         <source>C2PA</source>
-        <target state="needs-review-translation">C2PA</target>
+        <target state="translated">C2PA</target>
       </trans-unit>
       <trans-unit id="dashboard.source.xmp">
         <source>XMP / IPTC</source>
-        <target state="needs-review-translation">XMP / IPTC</target>
+        <target state="translated">XMP / IPTC</target>
       </trans-unit>
       <trans-unit id="dashboard.source.iptc">
         <source>IPTC</source>
-        <target state="needs-review-translation">IPTC</target>
+        <target state="translated">IPTC</target>
       </trans-unit>
       <trans-unit id="dashboard.source.exif">
         <source>EXIF</source>
-        <target state="needs-review-translation">EXIF</target>
+        <target state="translated">EXIF</target>
       </trans-unit>
       <trans-unit id="dashboard.source.manual">
         <source>Manual</source>
-        <target state="needs-review-translation">Вручную</target>
+        <target state="translated">Вручную</target>
       </trans-unit>
       <trans-unit id="dashboard.filter.status">
         <source>Status</source>
-        <target state="needs-review-translation">Статус</target>
+        <target state="translated">Статус</target>
       </trans-unit>
       <trans-unit id="dashboard.filter.status.all">
         <source>All flagged</source>
-        <target state="needs-review-translation">Все отмеченные</target>
+        <target state="translated">Все отмеченные</target>
       </trans-unit>
       <trans-unit id="dashboard.filter.source">
         <source>Source</source>
-        <target state="needs-review-translation">Источник</target>
+        <target state="translated">Источник</target>
       </trans-unit>
       <trans-unit id="dashboard.filter.source.all">
         <source>All</source>
-        <target state="needs-review-translation">Все</target>
+        <target state="translated">Все</target>
       </trans-unit>
       <trans-unit id="dashboard.filter.minConfidence">
         <source>Min. confidence</source>
-        <target state="needs-review-translation">Мин. уверенность</target>
+        <target state="translated">Мин. уверенность</target>
       </trans-unit>
       <trans-unit id="dashboard.filter.verifiedOnly">
         <source>verified only</source>
-        <target state="needs-review-translation">только проверенные</target>
+        <target state="translated">только проверенные</target>
       </trans-unit>
       <trans-unit id="dashboard.filter.submit">
         <source>Filter</source>
-        <target state="needs-review-translation">Фильтровать</target>
+        <target state="translated">Фильтровать</target>
       </trans-unit>
       <trans-unit id="dashboard.result.count">
         <source>%d image(s)</source>
-        <target state="needs-review-translation">Изображений: %d</target>
+        <target state="translated">Изображений: %d</target>
       </trans-unit>
       <trans-unit id="dashboard.export.csv">
         <source>Export CSV</source>
-        <target state="needs-review-translation">Экспорт CSV</target>
+        <target state="translated">Экспорт CSV</target>
       </trans-unit>
       <trans-unit id="dashboard.export.json">
         <source>Export JSON</source>
-        <target state="needs-review-translation">Экспорт JSON</target>
+        <target state="translated">Экспорт JSON</target>
       </trans-unit>
       <trans-unit id="dashboard.table.file">
         <source>File</source>
-        <target state="needs-review-translation">Файл</target>
+        <target state="translated">Файл</target>
       </trans-unit>
       <trans-unit id="dashboard.table.status">
         <source>Status</source>
-        <target state="needs-review-translation">Статус</target>
+        <target state="translated">Статус</target>
       </trans-unit>
       <trans-unit id="dashboard.table.tool">
         <source>Tool</source>
-        <target state="needs-review-translation">Инструмент</target>
+        <target state="translated">Инструмент</target>
       </trans-unit>
       <trans-unit id="dashboard.table.confidence">
         <source>Conf.</source>
-        <target state="needs-review-translation">Увер.</target>
+        <target state="translated">Увер.</target>
       </trans-unit>
       <trans-unit id="dashboard.table.c2pa">
         <source>C2PA</source>
-        <target state="needs-review-translation">C2PA</target>
+        <target state="translated">C2PA</target>
       </trans-unit>
       <trans-unit id="dashboard.table.verified">
         <source>Verified</source>
-        <target state="needs-review-translation">Проверено</target>
+        <target state="translated">Проверено</target>
       </trans-unit>
       <trans-unit id="dashboard.table.source">
         <source>Source</source>
-        <target state="needs-review-translation">Источник</target>
+        <target state="translated">Источник</target>
       </trans-unit>
       <trans-unit id="dashboard.table.edit">
         <source>Edit</source>
-        <target state="needs-review-translation">Редактировать</target>
+        <target state="translated">Редактировать</target>
       </trans-unit>
       <trans-unit id="dashboard.table.empty">
         <source>No images match the filter.</source>
-        <target state="needs-review-translation">Нет изображений, соответствующих фильтру.</target>
+        <target state="translated">Нет изображений, соответствующих фильтру.</target>
       </trans-unit>
       <trans-unit id="dashboard.pager.prev">
         <source>‹ Prev</source>
-        <target state="needs-review-translation">‹ Назад</target>
+        <target state="translated">‹ Назад</target>
       </trans-unit>
       <trans-unit id="dashboard.pager.next">
         <source>Next ›</source>
-        <target state="needs-review-translation">Далее ›</target>
+        <target state="translated">Далее ›</target>
       </trans-unit>
       <trans-unit id="dashboard.pager.info">
         <source>Page %1$d / %2$d</source>
-        <target state="needs-review-translation">Страница %1$d / %2$d</target>
+        <target state="translated">Страница %1$d / %2$d</target>
       </trans-unit>
     </body>
   </file>
