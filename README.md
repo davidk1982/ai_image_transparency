@@ -114,6 +114,9 @@ manifest (`ai_has_c2pa`) and caps confidence at 95, because embedded metadata is
 claim, not proof. If the official **c2patool** is available, the extension additionally
 **verifies the manifest cryptographically** (signature + certificate chain). A verified
 manifest sets `ai_c2pa_verified` and raises `ai_confidence` to **100**.
+For an image without XMP (e.g. from ChatGPT), the Digital Source Type in a manifest
+with a valid signature also decides the status, and its software agent fills
+`ai_tool`.
 
 This is entirely optional — without the binary, detection silently falls back to the
 presence-only behaviour.

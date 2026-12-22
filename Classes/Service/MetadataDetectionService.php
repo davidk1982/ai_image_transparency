@@ -53,6 +53,7 @@ final class MetadataDetectionService
         'stable diffusion' => 'Stable Diffusion',
         'stablediffusion' => 'Stable Diffusion',
         'firefly' => 'Adobe Firefly',
+        'chatgpt' => 'ChatGPT',
         'openai' => 'OpenAI',
         'imagen' => 'Google Imagen',
         'gemini' => 'Google Gemini',
@@ -116,27 +117,40 @@ final class MetadataDetectionService
             }
         }
 
+        // Phase 4: cryptographic C2PA verification (optional, gated on presence).
+        // A verified manifest lets us fully trust the marking -> confidence 100.
+        $verified = false;
+        $manifestSoftwareAgents = [];
+        if ($c2paPresent && $this->c2paVerifier !== null && $this->c2paVerifier->isAvailable()) {
+            $verification = $this->c2paVerifier->verify($absoluteFilePath);
+            if ($verification !== null && $verification->isSignatureValid()) {
+                $verified = $verification->isVerified();
+                $manifestSoftwareAgents = $verification->getSoftwareAgents();
+                if ($verification->getClaimGenerator() !== null) {
+                    $manifestSoftwareAgents[] = $verification->getClaimGenerator();
+                }
+                if ($status === null) {
+                    $mapped = $this->mapDigitalSourceTypes($verification->getDigitalSourceTypes());
+                    if ($mapped['status'] !== null) {
+                        $status = $mapped['status'];
+                        $confidence = min(self::CONFIDENCE_CORROBORATED_MAX, $mapped['confidence']);
+                        $source = 'c2pa';
+                    }
+                }
+                if ($verified && $status !== null) {
+                    $confidence = self::CONFIDENCE_VERIFIED;
+                    $source = 'c2pa';
+                }
+            }
+        }
+
         // Tool name: recorded for information, never decides the status.
         $tool = $this->detectTool([
             $xmp['creatorTool'],
             $exif['software'],
             $iptc['credit'],
             $iptc['source'],
-        ], $xmp['softwareAgents']);
-
-        // Phase 4: cryptographic C2PA verification (optional, gated on presence).
-        // A verified manifest lets us fully trust the marking -> confidence 100.
-        $verified = false;
-        if ($c2paPresent && $this->c2paVerifier !== null && $this->c2paVerifier->isAvailable()) {
-            $verification = $this->c2paVerifier->verify($absoluteFilePath);
-            if ($verification !== null && $verification->isVerified()) {
-                $verified = true;
-                if ($status !== null) {
-                    $confidence = self::CONFIDENCE_VERIFIED;
-                    $source = 'c2pa';
-                }
-            }
-        }
+        ], array_merge($xmp['softwareAgents'], $manifestSoftwareAgents));
 
         // Report the most relevant origin when the status was not decided.
         if ($source === 'none') {
@@ -148,6 +162,29 @@ final class MetadataDetectionService
         }
 
         return new DetectionResult($status, $tool, $confidence, $c2paPresent, $source, $verified);
+    }
+
+    /**
+     * Maps the Digital Source Types of the C2PA actions to one status. An AI
+     * generation outranks an AI modification, which outranks a capture.
+     *
+     * @param array<int, string> $digitalSourceTypes
+     * @return array{status: int|null, confidence: int}
+     */
+    private function mapDigitalSourceTypes(array $digitalSourceTypes): array
+    {
+        $best = ['status' => null, 'confidence' => 0];
+        $rank = [self::STATUS_ORIGINAL => 1, self::STATUS_MODIFIED => 2, self::STATUS_GENERATED => 3];
+        foreach ($digitalSourceTypes as $digitalSourceType) {
+            $mapped = $this->mapDigitalSourceType($digitalSourceType);
+            if ($mapped['status'] !== null
+                && ($best['status'] === null || $rank[$mapped['status']] > $rank[$best['status']])
+            ) {
+                $best = $mapped;
+            }
+        }
+
+        return $best;
     }
 
     /**

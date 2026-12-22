@@ -84,6 +84,9 @@
       <trans-unit id="dashboard.filter.minConfidence" resname="dashboard.filter.minConfidence">
         <source>Min. confidence</source>
       </trans-unit>
+      <trans-unit id="dashboard.filter.c2paOnly" resname="dashboard.filter.c2paOnly">
+        <source>with C2PA only</source>
+      </trans-unit>
       <trans-unit id="dashboard.filter.verifiedOnly" resname="dashboard.filter.verifiedOnly">
         <source>verified only</source>
       </trans-unit>
@@ -120,8 +123,11 @@
       <trans-unit id="dashboard.table.source" resname="dashboard.table.source">
         <source>Source</source>
       </trans-unit>
-      <trans-unit id="dashboard.table.edit" resname="dashboard.table.edit">
-        <source>Edit</source>
+      <trans-unit id="dashboard.table.editMetadata" resname="dashboard.table.editMetadata">
+        <source>Edit metadata</source>
+      </trans-unit>
+      <trans-unit id="dashboard.table.openFolder" resname="dashboard.table.openFolder">
+        <source>Show in file list</source>
       </trans-unit>
       <trans-unit id="dashboard.table.empty" resname="dashboard.table.empty">
         <source>No images match the filter.</source>

@@ -48,6 +48,18 @@
     opacity: 0.6;
 }
 
+.ait-kpi--link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.ait-kpi--link:hover,
+.ait-kpi--link:focus-visible {
+    color: inherit;
+    text-decoration: none;
+    background: var(--ait-hover);
+}
+
 .ait-kpi--ai {
     border-top-color: var(--ait-accent);
 }
@@ -229,6 +241,7 @@
 /* Toolbar (result count + export) */
 .ait-toolbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     margin-bottom: 0.6rem;
@@ -245,13 +258,21 @@
 }
 
 /* Table */
+.ait-table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--ait-border-color);
+    border-radius: var(--ait-radius);
+}
+
 .ait-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 0.85rem;
-    border: 1px solid var(--ait-border-color);
-    border-radius: var(--ait-radius);
-    overflow: hidden;
+}
+
+.ait-table__file {
+    min-width: 12rem;
+    overflow-wrap: anywhere;
 }
 
 .ait-table th,
@@ -296,10 +317,9 @@
     font-weight: 700;
 }
 
-.ait-link {
-    color: inherit;
-    text-decoration: underline;
-    text-underline-offset: 2px;
+.ait-table__actions {
+    white-space: nowrap;
+    text-align: end;
 }
 
 .ait-empty {

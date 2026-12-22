@@ -1,0 +1,136 @@
+{
+  "active_manifest": "urn:c2pa:08f507f6-0edd-4539-96ed-64a38db9fa6b",
+  "manifests": {
+    "urn:c2pa:08f507f6-0edd-4539-96ed-64a38db9fa6b": {
+      "claim": {
+        "instanceID": "xmp:iid:7c49d153-28eb-4b7b-b9fc-20de432aec00",
+        "claim_generator_info": {
+          "name": "OpenAI Media Service API",
+          "icon": {
+            "url": "self#jumbf=c2pa.assertions/c2pa.icon",
+            "hash": "AAppMqBt31uXD1IC2KMGYjqniGaAUrOfy+2o5hZBd80="
+          },
+          "specVersion": "2.2.0",
+          "org.contentauth.c2pa_rs": "0.79.2"
+        },
+        "signature": "self#jumbf=/c2pa/urn:c2pa:08f507f6-0edd-4539-96ed-64a38db9fa6b/c2pa.signature",
+        "created_assertions": [
+          {
+            "url": "self#jumbf=c2pa.assertions/c2pa.icon",
+            "hash": "AAppMqBt31uXD1IC2KMGYjqniGaAUrOfy+2o5hZBd80="
+          },
+          {
+            "url": "self#jumbf=c2pa.assertions/c2pa.actions.v2",
+            "hash": "xqbK/leGb7Ag4oVKwgXBhGTz2YGt3GHHMh5s2EJ9Bt4="
+          },
+          {
+            "url": "self#jumbf=c2pa.assertions/c2pa.hash.data",
+            "hash": "5a9GTjfGCNlFEST2U07QDCuYgCFrm/2C1ynfcsMn5U4="
+          }
+        ],
+        "dc:title": "image.png",
+        "alg": "sha256",
+        "claim_version": 2
+      },
+      "assertion_store": {
+        "c2pa.icon": "<omitted> len = 2415",
+        "c2pa.actions.v2": {
+          "actions": [
+            {
+              "action": "c2pa.created",
+              "when": "2026-12-22T11:33:01.121088178Z",
+              "softwareAgent": {
+                "name": "ChatGPT",
+                "version": "gpt-image"
+              },
+              "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"
+            },
+            {
+              "action": "c2pa.converted",
+              "when": "2026-12-22T11:33:01.121089671Z"
+            },
+            {
+              "action": "c2pa.watermarked.unbound",
+              "when": "2026-12-22T11:33:01.120757569Z"
+            }
+          ],
+          "allActionsIncluded": false
+        },
+        "c2pa.hash.data": {
+          "exclusions": [
+            {
+              "start": 33,
+              "length": 21893
+            }
+          ],
+          "name": "jumbf manifest",
+          "alg": "sha256",
+          "hash": "PFd1VdG9Dnpn+uaV32kaiv65xzEiyCQiZ+HxXOK0NIY=",
+          "pad": "AAAAAAAAAAA="
+        }
+      },
+      "signature": {
+        "alg": "es256",
+        "issuer": "OpenAI OpCo, LLC",
+        "common_name": "OpenAI Media Service",
+        "time": "2026-12-22T11:33:01.131875+00:00"
+      }
+    }
+  },
+  "validation_results": {
+    "activeManifest": {
+      "success": [
+        {
+          "code": "timeStamp.validated",
+          "url": "self#jumbf=/c2pa/urn:c2pa:08f507f6-0edd-4539-96ed-64a38db9fa6b/c2pa.signature",
+          "explanation": "timestamp message digest matched: OpenAI TSA Leaf"
+        },
+        {
+          "code": "claimSignature.insideValidity",
+          "url": "self#jumbf=/c2pa/urn:c2pa:08f507f6-0edd-4539-96ed-64a38db9fa6b/c2pa.signature",
+          "explanation": "claim signature valid"
+        },
+        {
+          "code": "claimSignature.validated",
+          "url": "self#jumbf=/c2pa/urn:c2pa:08f507f6-0edd-4539-96ed-64a38db9fa6b/c2pa.signature",
+          "explanation": "claim signature valid"
+        },
+        {
+          "code": "assertion.hashedURI.match",
+          "url": "self#jumbf=/c2pa/urn:c2pa:08f507f6-0edd-4539-96ed-64a38db9fa6b/c2pa.assertions/c2pa.icon",
+          "explanation": "hashed uri matched: self#jumbf=c2pa.assertions/c2pa.icon"
+        },
+        {
+          "code": "assertion.hashedURI.match",
+          "url": "self#jumbf=/c2pa/urn:c2pa:08f507f6-0edd-4539-96ed-64a38db9fa6b/c2pa.assertions/c2pa.actions.v2",
+          "explanation": "hashed uri matched: self#jumbf=c2pa.assertions/c2pa.actions.v2"
+        },
+        {
+          "code": "assertion.hashedURI.match",
+          "url": "self#jumbf=/c2pa/urn:c2pa:08f507f6-0edd-4539-96ed-64a38db9fa6b/c2pa.assertions/c2pa.hash.data",
+          "explanation": "hashed uri matched: self#jumbf=c2pa.assertions/c2pa.hash.data"
+        },
+        {
+          "code": "assertion.dataHash.match",
+          "url": "self#jumbf=/c2pa/urn:c2pa:08f507f6-0edd-4539-96ed-64a38db9fa6b/c2pa.assertions/c2pa.hash.data",
+          "explanation": "data hash valid"
+        }
+      ],
+      "informational": [
+        {
+          "code": "timeStamp.untrusted",
+          "url": "self#jumbf=/c2pa/urn:c2pa:08f507f6-0edd-4539-96ed-64a38db9fa6b/c2pa.signature",
+          "explanation": "timestamp cert untrusted: OpenAI TSA Leaf"
+        }
+      ],
+      "failure": [
+        {
+          "code": "signingCredential.untrusted",
+          "url": "self#jumbf=/c2pa/urn:c2pa:08f507f6-0edd-4539-96ed-64a38db9fa6b/c2pa.signature",
+          "explanation": "signing certificate untrusted"
+        }
+      ]
+    }
+  },
+  "validation_state": "Valid"
+}

@@ -163,6 +163,54 @@ final class C2paVerificationServiceTest extends TestCase
         self::assertTrue($withoutTrust->isVerified());
     }
 
+    public function testParsesActionsV2OfAnOpenAiManifest(): void
+    {
+        $json = (string)file_get_contents(__DIR__ . '/../../Fixtures/c2patool-0.27-openai-detailed.json');
+        $result = $this->service()->parseManifestJson($json);
+
+        self::assertTrue($result->isSignatureValid());
+        self::assertFalse($result->isTrustValidated());
+        self::assertSame('OpenAI Media Service API', $result->getClaimGenerator());
+        self::assertSame(['c2pa.created', 'c2pa.converted', 'c2pa.watermarked.unbound'], $result->getEditActions());
+        self::assertSame(
+            ['http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia'],
+            $result->getDigitalSourceTypes()
+        );
+        self::assertSame(['ChatGPT'], $result->getSoftwareAgents());
+    }
+
+    public function testParsesActionsV2InTheDefaultAssertionList(): void
+    {
+        $json = (string)json_encode([
+            'active_manifest' => 'urn:test',
+            'manifests' => [
+                'urn:test' => [
+                    'claim_generator_info' => [['name' => 'Some Generator']],
+                    'assertions' => [
+                        [
+                            'label' => 'c2pa.actions.v2__1',
+                            'data' => ['actions' => [[
+                                'action' => 'c2pa.edited',
+                                'softwareAgent' => 'Some Editor',
+                                'digitalSourceType' => 'http://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia',
+                            ]]],
+                        ],
+                    ],
+                ],
+            ],
+            'validation_state' => 'Valid',
+        ]);
+        $result = $this->service()->parseManifestJson($json);
+
+        self::assertSame('Some Generator', $result->getClaimGenerator());
+        self::assertSame(['c2pa.edited'], $result->getEditActions());
+        self::assertSame(
+            ['http://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia'],
+            $result->getDigitalSourceTypes()
+        );
+        self::assertSame(['Some Editor'], $result->getSoftwareAgents());
+    }
+
     private function currentFormatJson(string $state): string
     {
         return (string)json_encode([
