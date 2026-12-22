@@ -35,6 +35,11 @@ final class ScanCommand extends Command
      */
     private const MAX_ERROR_SAMPLES = 15;
 
+    /**
+     * Number of updated metadata records after which the page cache is flushed during the scan.
+     */
+    private const PAGE_CACHE_FLUSH_BATCH_SIZE = 500;
+
     public function __construct(
         private readonly AiMetadataExtractor $extractor,
         private readonly ConnectionPool $connectionPool,
@@ -139,6 +144,11 @@ final class ScanCommand extends Command
                 if (count($errorSamples) < self::MAX_ERROR_SAMPLES) {
                     $errorSamples[] = sprintf('uid %d: %s', $uid, $e->getMessage());
                 }
+            }
+
+            if (count($updatedMetaDataUids) >= self::PAGE_CACHE_FLUSH_BATCH_SIZE) {
+                $this->pageCacheFlusher->flush($updatedMetaDataUids);
+                $updatedMetaDataUids = [];
             }
         }
         $io->progressFinish();

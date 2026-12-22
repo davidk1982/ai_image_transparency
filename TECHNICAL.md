@@ -147,8 +147,12 @@ Code that writes the metadata without the DataHandler flushes the tag through
 
 | Writer | When |
 |---|---|
-| `ScanCommand` | once after the loop, for every record passed to `MetaDataRepository::update()` (not with `--dry-run`) |
+| `ScanCommand` | every 500 records passed to `MetaDataRepository::update()` during the loop, and the rest after the loop (not with `--dry-run`) |
 | `RescanController` | after `MetaDataRepository::update()` of the file |
+
+`flush()` retries once when Doctrine DBAL throws `ConnectionLost`. DBAL closes the connection
+before it throws (`Connection::handleDriverException()`), so the retry runs on a new connection.
+A second `ConnectionLost` is thrown to the caller (`MySQL server has gone away`).
 
 The FAL indexer writes the extractor result itself (`Indexer` → `MetaDataAspect::save()` →
 `MetaDataRepository::update()`); the extractor only returns data and cannot flush after the
