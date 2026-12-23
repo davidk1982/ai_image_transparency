@@ -5,7 +5,7 @@ detection (EXIF / IPTC / XMP / C2PA), a frontend label (ViewHelper and, with EXT
 image badge), a backend dashboard and the console command `ai:scan`.
 
 - Namespace: `DavidKohr\AiImageTransparency`
-- TYPO3 13.4, PHP 8.2 – 8.4
+- TYPO3 13.4 and 14.3, PHP 8.2 – 8.4
 - Optional: `davidkohr/theme-base` (`suggest` in `composer.json`, `suggests` in `ext_emconf.php`)
 
 ## Architecture
@@ -110,6 +110,10 @@ flowchart TD
   tool and `source` = `tool (signer)` (only the tool when the signer is empty or equals it), only
   when the TCA column exists and the field is empty in the stored record
   (`$file->getMetaData()->get()`) and in `$previousExtractedData`. Fill only, never clear.
+- Registration: TYPO3 13 needs `ExtractorRegistry::registerExtractionService()` in
+  `ext_localconf.php`; TYPO3 14 registers every `ExtractorInterface` service automatically
+  (DI tag `metadata.extractor`) and keeps the method as a no-op (Breaking #107783), so the call
+  stays for both versions.
 - Order: `ExtractorRegistry` runs higher `getExecutionPriority()` first (EXT:extractor 50, this
   extractor 10), `ExtractorService::extractMetaData()` merges in ascending `getPriority()`, so
   EXT:extractor wins for the same field.

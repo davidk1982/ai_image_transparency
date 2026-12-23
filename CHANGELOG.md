@@ -2,6 +2,20 @@
 
 All notable changes to the `ai_image_transparency` extension will be documented in this file.
 
+## Unreleased
+
+### Features
+- TYPO3 14.3 support: `composer.json` requires `typo3/cms-*: ^13.4 || ^14.3`, `ext_emconf.php` allows `13.4.0-14.3.99`. Tested on TYPO3 14.3.14 with causal/extractor 2.7.0: FAL indexing, `ai:scan`, backend module, metadata form, rescan button and the frontend label
+
+### Bugfixes
+- TYPO3 14: the TCA override failed with "Undefined constant `File::FILETYPE_IMAGE`", which stopped `typo3 setup` and every TCA build. The `FILETYPE_*` constants are deprecated since TYPO3 13.0 (Deprecation #102032) and removed in 14; the extension uses `FileType::IMAGE->value` instead (TCA, extractor, `ai:scan`, rescan, inventory queries)
+
+### Tasks
+- `ai_confidence` uses the TCA type `number` instead of `input` with `eval => int`; TYPO3 14 migrated the field at runtime and logged a deprecation. The database column is unchanged
+- `ImageTransparencyViewHelper` reads the request through a method that accepts a missing rendering context, because Fluid 5 (TYPO3 14) types `renderingContext` as nullable
+- `TransparencyLabelRendererTest` also stubs the package lookup and `LanguageService::translate()` that TYPO3 14 uses for `EXT:` paths and `LocalizationUtility::translate()`
+- Known TYPO3 14 deprecations that stay until TYPO3 13 support ends, because the replacements do not exist in 13: the rescan button still declares the `tcaDescription` field information (Deprecation #109280), and `RescanController` calls `GeneralUtility::sanitizeLocalUrl()` without the request
+
 ## 13.4.6
 
 ### Breaking

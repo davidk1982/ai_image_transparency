@@ -6,7 +6,7 @@ namespace DavidKohr\AiImageTransparency\Domain\Repository;
 
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
-use TYPO3\CMS\Core\Resource\AbstractFile;
+use TYPO3\CMS\Core\Resource\FileType;
 
 /**
  * Read-only aggregate queries over sys_file_metadata (joined with sys_file) for
@@ -84,7 +84,7 @@ final class AiStatisticsRepository
             ->count('uid')
             ->from('sys_file')
             ->where(
-                $queryBuilder->expr()->eq('type', $queryBuilder->createNamedParameter(AbstractFile::FILETYPE_IMAGE, Connection::PARAM_INT)),
+                $queryBuilder->expr()->eq('type', $queryBuilder->createNamedParameter(FileType::IMAGE->value, Connection::PARAM_INT)),
                 $queryBuilder->expr()->eq('missing', $queryBuilder->createNamedParameter(0, Connection::PARAM_INT))
             );
         $this->applyStorageScope($queryBuilder, 'storage');
@@ -301,7 +301,7 @@ final class AiStatisticsRepository
             ->from('sys_file_metadata', 'm')
             ->join('m', 'sys_file', 'f', $queryBuilder->expr()->eq('f.uid', $queryBuilder->quoteIdentifier('m.file')))
             ->where(
-                $queryBuilder->expr()->eq('f.type', $queryBuilder->createNamedParameter(AbstractFile::FILETYPE_IMAGE, Connection::PARAM_INT)),
+                $queryBuilder->expr()->eq('f.type', $queryBuilder->createNamedParameter(FileType::IMAGE->value, Connection::PARAM_INT)),
                 $queryBuilder->expr()->eq('f.missing', $queryBuilder->createNamedParameter(0, Connection::PARAM_INT))
             );
         $this->applyStorageScope($queryBuilder, 'f.storage');

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 defined('TYPO3') or die();
 
-use TYPO3\CMS\Core\Resource\File;
+use TYPO3\CMS\Core\Resource\FileType;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 
 $ll = 'LLL:EXT:ai_image_transparency/Resources/Private/Language/locallang_db.xlf:';
@@ -56,9 +56,8 @@ $aiColumns = [
         'exclude' => false,
         'label' => $ll . 'sys_file_metadata.ai_confidence',
         'config' => [
-            'type' => 'input',
+            'type' => 'number',
             'size' => 5,
-            'eval' => 'int',
             'range' => ['lower' => 0, 'upper' => 100],
             'default' => 0,
             'readOnly' => true,
@@ -125,5 +124,5 @@ ExtensionManagementUtility::addToAllTCAtypes(
         . 'ai_status,ai_tool,ai_description,'
         . '--linebreak--,ai_detection_source,ai_confidence,ai_has_c2pa,ai_c2pa_verified,'
         . '--linebreak--,ai_rescan',
-    (string)File::FILETYPE_IMAGE
+    (string)FileType::IMAGE->value
 );

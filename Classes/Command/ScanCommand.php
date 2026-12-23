@@ -14,6 +14,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Resource\File;
+use TYPO3\CMS\Core\Resource\FileType;
 use TYPO3\CMS\Core\Resource\Index\MetaDataRepository;
 use TYPO3\CMS\Core\Resource\ResourceFactory;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -189,7 +190,7 @@ final class ScanCommand extends Command
             ->where(
                 $queryBuilder->expr()->eq(
                     'type',
-                    $queryBuilder->createNamedParameter(File::FILETYPE_IMAGE, Connection::PARAM_INT)
+                    $queryBuilder->createNamedParameter(FileType::IMAGE->value, Connection::PARAM_INT)
                 ),
                 $queryBuilder->expr()->eq(
                     'missing',
@@ -218,7 +219,7 @@ final class ScanCommand extends Command
 
         return $storage->getDriverType() === 'Local'
             && $storage->isOnline()
-            && $file->getType() === File::FILETYPE_IMAGE
+            && $file->getType() === FileType::IMAGE->value
             && $file->exists();
     }
 

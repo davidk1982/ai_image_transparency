@@ -7,6 +7,7 @@ namespace DavidKohr\AiImageTransparency\Resource;
 use DavidKohr\AiImageTransparency\Constants;
 use DavidKohr\AiImageTransparency\Service\MetadataDetectionService;
 use TYPO3\CMS\Core\Resource\File;
+use TYPO3\CMS\Core\Resource\FileType;
 use TYPO3\CMS\Core\Resource\Index\ExtractorInterface;
 
 /**
@@ -28,7 +29,7 @@ final class AiMetadataExtractor implements ExtractorInterface
      */
     public function getFileTypeRestrictions(): array
     {
-        return [File::FILETYPE_IMAGE];
+        return [FileType::IMAGE->value];
     }
 
     /**
@@ -52,7 +53,7 @@ final class AiMetadataExtractor implements ExtractorInterface
 
     public function canProcess(File $file): bool
     {
-        return $file->getType() === File::FILETYPE_IMAGE;
+        return $file->getType() === FileType::IMAGE->value;
     }
 
     /**

@@ -6,6 +6,7 @@ namespace DavidKohr\AiImageTransparency\ViewHelpers;
 
 use DavidKohr\AiImageTransparency\Service\TransparencyLabelRenderer;
 use Psr\Http\Message\ServerRequestInterface;
+use TYPO3Fluid\Fluid\Core\Rendering\RenderingContextInterface;
 use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
 
 /**
@@ -46,9 +47,7 @@ final class ImageTransparencyViewHelper extends AbstractViewHelper
      */
     public function render(): string
     {
-        $request = $this->renderingContext->hasAttribute(ServerRequestInterface::class)
-            ? $this->renderingContext->getAttribute(ServerRequestInterface::class)
-            : null;
+        $request = $this->getRequest($this->renderingContext);
         $variant = $this->arguments['variant'] ?? null;
 
         return $this->labelRenderer->render(
@@ -56,5 +55,14 @@ final class ImageTransparencyViewHelper extends AbstractViewHelper
             is_scalar($variant) ? (string)$variant : null,
             $request,
         );
+    }
+
+    private function getRequest(?RenderingContextInterface $context): ?ServerRequestInterface
+    {
+        if ($context === null || !$context->hasAttribute(ServerRequestInterface::class)) {
+            return null;
+        }
+
+        return $context->getAttribute(ServerRequestInterface::class);
     }
 }

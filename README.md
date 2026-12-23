@@ -10,7 +10,7 @@ automatically, and renders the official EU disclosure label in the frontend.
 
 ## Compatibility
 
-Version 13.4.x runs on TYPO3 **v13.4** (`typo3/cms-core: ^13.4`), PHP **8.2–8.4**.
+Version 14.x runs on TYPO3 **v13.4** and **v14.3** (`typo3/cms-core: ^13.4 || ^14.3`), PHP **8.2–8.4**.
 The major version follows the TYPO3 major version.
 
 The backend module uses the TYPO3 backend form and button classes and the backend

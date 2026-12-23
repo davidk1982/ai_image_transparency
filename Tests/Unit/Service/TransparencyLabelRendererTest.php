@@ -19,6 +19,7 @@ use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
 use TYPO3\CMS\Core\Localization\Locale;
+use TYPO3\CMS\Core\Package\PackageInterface;
 use TYPO3\CMS\Core\Package\PackageManager;
 use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Core\Resource\File;
@@ -78,6 +79,10 @@ final class TransparencyLabelRendererTest extends TestCase
         $packageManager->method('resolvePackagePath')->willReturnCallback(
             static fn(string $path): string => str_replace('EXT:ai_image_transparency/', '/var/www/ext/ai_image_transparency/', $path)
         );
+        $package = $this->createMock(PackageInterface::class);
+        $package->method('getPackagePath')->willReturn('/var/www/ext/ai_image_transparency/');
+        $packageManager->method('getPackage')->willReturn($package);
+        $packageManager->method('extractPackageKeyFromPackagePath')->willReturn('ai_image_transparency');
         ExtensionManagementUtility::setPackageManager($packageManager);
     }
 
@@ -408,6 +413,11 @@ final class TransparencyLabelRendererTest extends TestCase
                 return self::$labels[$key] ?? '';
             }
         );
+        if (method_exists(LanguageService::class, 'translate')) {
+            $languageService->method('translate')->willReturnCallback(
+                static fn(string $key): string => self::$labels[$key] ?? ''
+            );
+        }
         $languageServiceFactory = $this->createMock(LanguageServiceFactory::class);
         $languageServiceFactory->method('create')->willReturn($languageService);
         $languageServiceFactory->method('createFromUserPreferences')->willReturn($languageService);

@@ -11,6 +11,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Http\RedirectResponse;
 use TYPO3\CMS\Core\Messaging\FlashMessage;
 use TYPO3\CMS\Core\Messaging\FlashMessageService;
+use TYPO3\CMS\Core\Resource\FileType;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\Index\MetaDataRepository;
@@ -55,7 +56,7 @@ final class RescanController
             return new RedirectResponse($returnUrl);
         }
 
-        if (!$this->userMayAccess($file) || $file->getType() !== File::FILETYPE_IMAGE) {
+        if (!$this->userMayAccess($file) || $file->getType() !== FileType::IMAGE->value) {
             $this->flash('sys_file_metadata.ai_rescan.denied', ContextualFeedbackSeverity::ERROR);
 
             return new RedirectResponse($returnUrl);
