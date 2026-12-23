@@ -2,6 +2,11 @@
 
 All notable changes to the `ai_image_transparency` extension will be documented in this file.
 
+## Unreleased
+
+### Tasks
+- PHPStan level 8 reports no errors for `Classes/`: the argument list of `C2paVerificationService::run()` is typed `list<string>` for `proc_open()`, the CSV export checks the temporary stream, and the fallback URL of the rescan button only uses a string site URL
+
 ## 13.4.5
 
 ### Features

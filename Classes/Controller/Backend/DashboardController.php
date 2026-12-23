@@ -214,6 +214,9 @@ final class DashboardController
         }
 
         $handle = fopen('php://temp', 'r+');
+        if ($handle === false) {
+            throw new \RuntimeException('Cannot open a temporary stream for the CSV export.', 1798016121);
+        }
         fputcsv($handle, ['File', 'Status', 'Tool', 'Confidence', 'C2PA', 'Verified', 'Source']);
         foreach ($records as $r) {
             fputcsv($handle, [

@@ -122,6 +122,8 @@ final class RescanController
 
     private function fallbackUrl(): string
     {
-        return (string)GeneralUtility::getIndpEnv('TYPO3_SITE_URL') . 'typo3/';
+        $siteUrl = GeneralUtility::getIndpEnv('TYPO3_SITE_URL');
+
+        return (is_string($siteUrl) ? $siteUrl : '') . 'typo3/';
     }
 }

@@ -307,7 +307,7 @@ final class C2paVerificationService implements C2paVerifierInterface
     /**
      * Run a command via proc_open with an argument array (no shell).
      *
-     * @param array<int, string> $args
+     * @param list<string> $args
      * @param array<string, string>|null $extraEnv
      * @return array{0: int, 1: string, 2: string} [exitCode, stdout, stderr]
      */
