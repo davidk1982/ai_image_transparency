@@ -4,6 +4,9 @@ All notable changes to the `ai_image_transparency` extension will be documented 
 
 ## Unreleased
 
+### Features
+- AI inventory: the status column shows the EU labels "AI generated" and "AI modified" instead of the coloured label, as module copies with a solid pill, TYPO3 green `#247554` for "AI generated" and TYPO3 blue `#1f5aad` for "AI modified" (`Icons/Backend/Module/status-generated.svg` / `status-modified.svg`, based on `Icons/Eu/generated-black-50.svg` / `modified-black-50.svg`), so they stay readable in the light and the dark backend. The status name is the tooltip and a visually hidden text
+
 ### Tasks
 - PHPStan level 8 reports no errors for `Classes/`: the argument list of `C2paVerificationService::run()` is typed `list<string>` for `proc_open()`, the CSV export checks the temporary stream, and the fallback URL of the rescan button only uses a string site URL
 

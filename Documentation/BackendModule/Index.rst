@@ -41,7 +41,10 @@ AI inventory
 The tab :guilabel:`AI inventory` lists the flagged images (status
 :guilabel:`Partially AI-modified` or :guilabel:`Fully AI-generated`), 25 per
 page, with thumbnail, status, tool, confidence, C2PA flags and detection
-source. Two buttons per row open the metadata form
+source. The status is shown as the EU label (:guilabel:`AI generated`,
+:guilabel:`AI modified`); its name appears on hover and is read out by screen
+readers. Two
+buttons per row open the metadata form
 (:guilabel:`Edit metadata`) and the file list in the folder of the image
 (:guilabel:`Show in file list`). On a narrow screen the table scrolls
 horizontally.

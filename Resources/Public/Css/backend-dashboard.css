@@ -328,22 +328,16 @@
     opacity: 0.7;
 }
 
-/* Status badge */
-.ait-badge {
-    display: inline-block;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    color: #fff;
-    background: #8a8a8a;
+/* Status */
+.ait-table__status {
+    text-align: center;
+    white-space: nowrap;
 }
 
-.ait-badge--generated { background: #2b7a2b; }
-.ait-badge--modified  { background: #1f8a70; }
-.ait-badge--original  { background: #5b6b7a; }
-.ait-badge--unknown   { background: #8a8a8a; }
+.ait-status-label {
+    width: auto;
+    height: 16px;
+}
 
 /* Pager */
 .ait-pager {
