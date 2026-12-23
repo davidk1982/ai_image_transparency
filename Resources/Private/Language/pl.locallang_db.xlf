@@ -5,71 +5,71 @@
     <body>
       <trans-unit id="sys_file_metadata.tab.ai_metadata">
         <source>AI Metadata</source>
-        <target>Metadane AI</target>
+        <target state="translated">Metadane AI</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_status">
         <source>AI status</source>
-        <target>Status AI</target>
+        <target state="translated">Status AI</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_status.I.unknown">
-        <source>Unknown / not decided</source>
-        <target>Nieznany / nie zdecydowano</target>
+        <source>Not scanned yet</source>
+        <target state="translated">Jeszcze nieprzeskanowany</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_status.I.original">
-        <source>Original – no AI</source>
-        <target>Oryginał – bez AI</target>
+        <source>No AI detected</source>
+        <target state="translated">Nie wykryto AI</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_status.I.modified">
         <source>Partially AI-modified</source>
-        <target>Częściowo zmodyfikowany przez AI</target>
+        <target state="translated">Częściowo zmodyfikowany przez AI</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_status.I.generated">
         <source>Fully AI-generated</source>
-        <target>W pełni wygenerowany przez AI</target>
+        <target state="translated">W pełni wygenerowany przez AI</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_tool">
         <source>AI tool</source>
-        <target>Narzędzie AI</target>
+        <target state="translated">Narzędzie AI</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_description">
         <source>Remark</source>
-        <target>Uwaga</target>
+        <target state="translated">Uwaga</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_confidence">
         <source>Detection confidence (%)</source>
-        <target>Pewność wykrycia (%)</target>
+        <target state="translated">Pewność wykrycia (%)</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_has_c2pa">
         <source>Content Credentials (C2PA) present</source>
-        <target>Obecne Content Credentials (C2PA)</target>
+        <target state="translated">Obecne Content Credentials (C2PA)</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_c2pa_verified">
         <source>Content Credentials (C2PA) verified</source>
-        <target>Zweryfikowane Content Credentials (C2PA)</target>
+        <target state="translated">Zweryfikowane Content Credentials (C2PA)</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_detection_source">
         <source>Detection source</source>
-        <target>Źródło wykrycia</target>
+        <target state="translated">Źródło wykrycia</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_rescan">
         <source>Read AI metadata</source>
-        <target>Odczytaj metadane SI</target>
+        <target state="translated">Odczytaj metadane SI</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_rescan.button">
         <source>Read AI metadata now</source>
-        <target>Odczytaj metadane SI teraz</target>
+        <target state="translated">Odczytaj metadane SI teraz</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_rescan.done">
         <source>AI metadata was read from the file.</source>
-        <target>Metadane SI zostały odczytane z pliku.</target>
+        <target state="translated">Metadane SI zostały odczytane z pliku.</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_rescan.error">
         <source>The AI metadata could not be read for this file.</source>
-        <target>Nie udało się odczytać metadanych SI dla tego pliku.</target>
+        <target state="translated">Nie udało się odczytać metadanych SI dla tego pliku.</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_rescan.denied">
         <source>You are not allowed to read this file.</source>
-        <target>Nie masz uprawnień do odczytania tego pliku.</target>
+        <target state="translated">Nie masz uprawnień do odczytania tego pliku.</target>
       </trans-unit>
     </body>
   </file>

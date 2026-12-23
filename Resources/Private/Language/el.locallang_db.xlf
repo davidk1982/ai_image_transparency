@@ -5,71 +5,71 @@
     <body>
       <trans-unit id="sys_file_metadata.tab.ai_metadata">
         <source>AI Metadata</source>
-        <target>Μεταδεδομένα AI</target>
+        <target state="translated">Μεταδεδομένα AI</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_status">
         <source>AI status</source>
-        <target>Κατάσταση AI</target>
+        <target state="translated">Κατάσταση AI</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_status.I.unknown">
-        <source>Unknown / not decided</source>
-        <target>Άγνωστο / δεν αποφασίστηκε</target>
+        <source>Not scanned yet</source>
+        <target state="translated">Δεν έχει σαρωθεί ακόμη</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_status.I.original">
-        <source>Original – no AI</source>
-        <target>Πρωτότυπο – χωρίς AI</target>
+        <source>No AI detected</source>
+        <target state="translated">Δεν εντοπίστηκε ΤΝ</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_status.I.modified">
         <source>Partially AI-modified</source>
-        <target>Μερικώς τροποποιημένο με AI</target>
+        <target state="translated">Μερικώς τροποποιημένο με AI</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_status.I.generated">
         <source>Fully AI-generated</source>
-        <target>Πλήρως δημιουργημένο με AI</target>
+        <target state="translated">Πλήρως δημιουργημένο με AI</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_tool">
         <source>AI tool</source>
-        <target>Εργαλείο AI</target>
+        <target state="translated">Εργαλείο AI</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_description">
         <source>Remark</source>
-        <target>Παρατήρηση</target>
+        <target state="translated">Παρατήρηση</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_confidence">
         <source>Detection confidence (%)</source>
-        <target>Αξιοπιστία ανίχνευσης (%)</target>
+        <target state="translated">Αξιοπιστία ανίχνευσης (%)</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_has_c2pa">
         <source>Content Credentials (C2PA) present</source>
-        <target>Υπάρχουν Content Credentials (C2PA)</target>
+        <target state="translated">Υπάρχουν Content Credentials (C2PA)</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_c2pa_verified">
         <source>Content Credentials (C2PA) verified</source>
-        <target>Επαληθευμένα Content Credentials (C2PA)</target>
+        <target state="translated">Επαληθευμένα Content Credentials (C2PA)</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_detection_source">
         <source>Detection source</source>
-        <target>Πηγή ανίχνευσης</target>
+        <target state="translated">Πηγή ανίχνευσης</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_rescan">
         <source>Read AI metadata</source>
-        <target>Ανάγνωση μεταδεδομένων AI</target>
+        <target state="translated">Ανάγνωση μεταδεδομένων AI</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_rescan.button">
         <source>Read AI metadata now</source>
-        <target>Ανάγνωση μεταδεδομένων AI τώρα</target>
+        <target state="translated">Ανάγνωση μεταδεδομένων AI τώρα</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_rescan.done">
         <source>AI metadata was read from the file.</source>
-        <target>Τα μεταδεδομένα AI διαβάστηκαν από το αρχείο.</target>
+        <target state="translated">Τα μεταδεδομένα AI διαβάστηκαν από το αρχείο.</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_rescan.error">
         <source>The AI metadata could not be read for this file.</source>
-        <target>Δεν ήταν δυνατή η ανάγνωση των μεταδεδομένων AI για αυτό το αρχείο.</target>
+        <target state="translated">Δεν ήταν δυνατή η ανάγνωση των μεταδεδομένων AI για αυτό το αρχείο.</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_rescan.denied">
         <source>You are not allowed to read this file.</source>
-        <target>Δεν έχετε δικαίωμα ανάγνωσης αυτού του αρχείου.</target>
+        <target state="translated">Δεν έχετε δικαίωμα ανάγνωσης αυτού του αρχείου.</target>
       </trans-unit>
     </body>
   </file>

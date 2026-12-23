@@ -13,8 +13,8 @@ Only local storages
 
 EXIF, IPTC and XMP are read from a local file path. Images on storages with a
 driver other than :php:`Local` (for example cloud storages) are not analysed,
-and :bash:`ai:scan` counts them as skipped. Editors can still set the status
-manually.
+and :bash:`ai:scan` counts them as skipped. They keep their
+stored status, :guilabel:`Not scanned yet` by default.
 
 .. _known-problems-indexer-cache:
 

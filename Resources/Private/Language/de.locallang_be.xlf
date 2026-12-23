@@ -31,13 +31,9 @@
         <source>verified</source>
         <target state="translated">verifiziert</target>
       </trans-unit>
-      <trans-unit id="dashboard.kpi.manual">
-        <source>manually labelled</source>
-        <target state="translated">manuell gekennzeichnet</target>
-      </trans-unit>
       <trans-unit id="dashboard.kpi.unknown">
-        <source>unknown</source>
-        <target state="translated">unbekannt</target>
+        <source>not scanned yet</source>
+        <target state="translated">noch nicht gescannt</target>
       </trans-unit>
       <trans-unit id="dashboard.chart.status">
         <source>Status distribution</source>
@@ -60,12 +56,12 @@
         <target state="translated">Teilweise KI</target>
       </trans-unit>
       <trans-unit id="dashboard.status.original">
-        <source>Original</source>
-        <target state="translated">Original</target>
+        <source>No AI</source>
+        <target state="translated">Keine KI</target>
       </trans-unit>
       <trans-unit id="dashboard.status.unknown">
-        <source>Unknown</source>
-        <target state="translated">Unbekannt</target>
+        <source>Not scanned yet</source>
+        <target state="translated">Noch nicht gescannt</target>
       </trans-unit>
       <trans-unit id="dashboard.source.none">
         <source>None</source>
@@ -86,10 +82,6 @@
       <trans-unit id="dashboard.source.exif">
         <source>EXIF</source>
         <target state="translated">EXIF</target>
-      </trans-unit>
-      <trans-unit id="dashboard.source.manual">
-        <source>Manual</source>
-        <target state="translated">Manuell</target>
       </trans-unit>
       <trans-unit id="dashboard.filter.status">
         <source>Status</source>

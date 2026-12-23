@@ -21,14 +21,14 @@ colour tokens, so it follows the light and dark backend mode.
 ### Backend metadata (Phase 1)
 Extends `sys_file_metadata` (images only) with an "AI Metadata" tab:
 
-- `ai_status` — Original / AI-modified / AI-generated / unknown
-- `ai_tool` — free-text AI tool name
-- `ai_description` — optional remark
+- `ai_status` — No AI detected / AI-modified / AI-generated / not scanned yet (read-only, set by the detection)
+- `ai_tool` — AI tool name (read-only, set by the detection)
+- `ai_description` — optional remark (editable)
 
 ### Automatic detection (Phase 1.1)
 Reads EXIF / IPTC / XMP and C2PA presence during FAL indexing and pre-fills the
-status. Adds `ai_confidence`, `ai_has_c2pa` and `ai_detection_source`. Manually
-set values are never overwritten.
+status. Adds `ai_confidence`, `ai_has_c2pa` and `ai_detection_source`. The
+detection overwrites `ai_status` and `ai_tool` on every run.
 
 ### Frontend notice (Phase 2)
 A single ViewHelper is the only public frontend interface. The `ai` namespace is

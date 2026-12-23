@@ -2,7 +2,7 @@
 
 All notable changes to the `ai_image_transparency` extension will be documented in this file.
 
-## Unreleased
+## 13.4.6
 
 ### Breaking
 - The manual classification is removed: the value `manual` of `ai_detection_source` is no longer evaluated, and the tile "manually labelled" and the source "Manual" of the inventory filter are gone. The extension never set the value and editors could not set it either. Records that still hold it are overwritten by the next detection
@@ -23,6 +23,10 @@ All notable changes to the `ai_image_transparency` extension will be documented 
 ### Tasks
 - PHPStan level 8 reports no errors for `Classes/`: the argument list of `C2paVerificationService::run()` is typed `list<string>` for `proc_open()`, the CSV export checks the temporary stream, and the fallback URL of the rescan button only uses a string site URL
 - Labels: "Unknown / not decided" → "Not scanned yet", "Original – no AI" → "No AI detected" (form), "Unknown" → "Not scanned yet", "Original" → "No AI" (backend module)
+- Translations of the changed and new labels (de, fr, es, el, pl, ru); the labels of the removed manual classification are removed
+
+### Documentation
+- README and manual no longer describe the removed manual classification
 
 ## 13.4.5
 

@@ -31,13 +31,9 @@
         <source>verified</source>
         <target state="translated">επαληθευμένες</target>
       </trans-unit>
-      <trans-unit id="dashboard.kpi.manual">
-        <source>manually labelled</source>
-        <target state="translated">με χειροκίνητη σήμανση</target>
-      </trans-unit>
       <trans-unit id="dashboard.kpi.unknown">
-        <source>unknown</source>
-        <target state="translated">άγνωστες</target>
+        <source>not scanned yet</source>
+        <target state="translated">δεν έχουν σαρωθεί ακόμη</target>
       </trans-unit>
       <trans-unit id="dashboard.chart.status">
         <source>Status distribution</source>
@@ -60,12 +56,12 @@
         <target state="translated">Μερικώς ΤΝ</target>
       </trans-unit>
       <trans-unit id="dashboard.status.original">
-        <source>Original</source>
-        <target state="translated">Πρωτότυπη</target>
+        <source>No AI</source>
+        <target state="translated">Χωρίς ΤΝ</target>
       </trans-unit>
       <trans-unit id="dashboard.status.unknown">
-        <source>Unknown</source>
-        <target state="translated">Άγνωστη</target>
+        <source>Not scanned yet</source>
+        <target state="translated">Δεν έχει σαρωθεί ακόμη</target>
       </trans-unit>
       <trans-unit id="dashboard.source.none">
         <source>None</source>
@@ -86,10 +82,6 @@
       <trans-unit id="dashboard.source.exif">
         <source>EXIF</source>
         <target state="translated">EXIF</target>
-      </trans-unit>
-      <trans-unit id="dashboard.source.manual">
-        <source>Manual</source>
-        <target state="translated">Χειροκίνητα</target>
       </trans-unit>
       <trans-unit id="dashboard.filter.status">
         <source>Status</source>

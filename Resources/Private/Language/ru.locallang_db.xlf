@@ -5,71 +5,71 @@
     <body>
       <trans-unit id="sys_file_metadata.tab.ai_metadata">
         <source>AI Metadata</source>
-        <target>Метаданные ИИ</target>
+        <target state="translated">Метаданные ИИ</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_status">
         <source>AI status</source>
-        <target>Статус ИИ</target>
+        <target state="translated">Статус ИИ</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_status.I.unknown">
-        <source>Unknown / not decided</source>
-        <target>Неизвестно / не решено</target>
+        <source>Not scanned yet</source>
+        <target state="translated">Ещё не просканировано</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_status.I.original">
-        <source>Original – no AI</source>
-        <target>Оригинал — без ИИ</target>
+        <source>No AI detected</source>
+        <target state="translated">ИИ не обнаружен</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_status.I.modified">
         <source>Partially AI-modified</source>
-        <target>Частично изменено ИИ</target>
+        <target state="translated">Частично изменено ИИ</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_status.I.generated">
         <source>Fully AI-generated</source>
-        <target>Полностью создано ИИ</target>
+        <target state="translated">Полностью создано ИИ</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_tool">
         <source>AI tool</source>
-        <target>Инструмент ИИ</target>
+        <target state="translated">Инструмент ИИ</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_description">
         <source>Remark</source>
-        <target>Примечание</target>
+        <target state="translated">Примечание</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_confidence">
         <source>Detection confidence (%)</source>
-        <target>Достоверность обнаружения (%)</target>
+        <target state="translated">Достоверность обнаружения (%)</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_has_c2pa">
         <source>Content Credentials (C2PA) present</source>
-        <target>Content Credentials (C2PA) присутствуют</target>
+        <target state="translated">Content Credentials (C2PA) присутствуют</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_c2pa_verified">
         <source>Content Credentials (C2PA) verified</source>
-        <target>Content Credentials (C2PA) проверены</target>
+        <target state="translated">Content Credentials (C2PA) проверены</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_detection_source">
         <source>Detection source</source>
-        <target>Источник обнаружения</target>
+        <target state="translated">Источник обнаружения</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_rescan">
         <source>Read AI metadata</source>
-        <target>Считать метаданные ИИ</target>
+        <target state="translated">Считать метаданные ИИ</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_rescan.button">
         <source>Read AI metadata now</source>
-        <target>Считать метаданные ИИ сейчас</target>
+        <target state="translated">Считать метаданные ИИ сейчас</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_rescan.done">
         <source>AI metadata was read from the file.</source>
-        <target>Метаданные ИИ считаны из файла.</target>
+        <target state="translated">Метаданные ИИ считаны из файла.</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_rescan.error">
         <source>The AI metadata could not be read for this file.</source>
-        <target>Не удалось считать метаданные ИИ для этого файла.</target>
+        <target state="translated">Не удалось считать метаданные ИИ для этого файла.</target>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_rescan.denied">
         <source>You are not allowed to read this file.</source>
-        <target>У вас нет прав на чтение этого файла.</target>
+        <target state="translated">У вас нет прав на чтение этого файла.</target>
       </trans-unit>
     </body>
   </file>

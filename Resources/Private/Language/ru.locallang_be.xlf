@@ -31,13 +31,9 @@
         <source>verified</source>
         <target state="translated">проверено</target>
       </trans-unit>
-      <trans-unit id="dashboard.kpi.manual">
-        <source>manually labelled</source>
-        <target state="translated">отмечено вручную</target>
-      </trans-unit>
       <trans-unit id="dashboard.kpi.unknown">
-        <source>unknown</source>
-        <target state="translated">неизвестно</target>
+        <source>not scanned yet</source>
+        <target state="translated">ещё не просканированы</target>
       </trans-unit>
       <trans-unit id="dashboard.chart.status">
         <source>Status distribution</source>
@@ -60,12 +56,12 @@
         <target state="translated">Частично ИИ</target>
       </trans-unit>
       <trans-unit id="dashboard.status.original">
-        <source>Original</source>
-        <target state="translated">Оригинал</target>
+        <source>No AI</source>
+        <target state="translated">Без ИИ</target>
       </trans-unit>
       <trans-unit id="dashboard.status.unknown">
-        <source>Unknown</source>
-        <target state="translated">Неизвестно</target>
+        <source>Not scanned yet</source>
+        <target state="translated">Ещё не просканировано</target>
       </trans-unit>
       <trans-unit id="dashboard.source.none">
         <source>None</source>
@@ -86,10 +82,6 @@
       <trans-unit id="dashboard.source.exif">
         <source>EXIF</source>
         <target state="translated">EXIF</target>
-      </trans-unit>
-      <trans-unit id="dashboard.source.manual">
-        <source>Manual</source>
-        <target state="translated">Вручную</target>
       </trans-unit>
       <trans-unit id="dashboard.filter.status">
         <source>Status</source>
