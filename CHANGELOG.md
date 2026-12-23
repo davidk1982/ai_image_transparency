@@ -4,11 +4,25 @@ All notable changes to the `ai_image_transparency` extension will be documented 
 
 ## Unreleased
 
+### Breaking
+- The manual classification is removed: the value `manual` of `ai_detection_source` is no longer evaluated, and the tile "manually labelled" and the source "Manual" of the inventory filter are gone. The extension never set the value and editors could not set it either. Records that still hold it are overwritten by the next detection
+- `ai_status` and `ai_tool` are read-only in the "AI Metadata" tab; the detection overwrites them on every run. Only the remark (`ai_description`) stays editable
+- A scanned image without a decisive AI signal now gets status 0 ("No AI detected", confidence 0) instead of keeping -1. -1 means "Not scanned yet". This also applies to a C2PA manifest that cannot be verified, a known AI tool name without Digital Source Type, and the Digital Source Types `algorithmicMedia` / `digitalCreation`. Run `ai:scan` once to set the status of already indexed images
+- The AI inventory lists only flagged images (AI-modified, AI-generated) again; the filters "with C2PA only" and "verified only" and the tiles "with C2PA" and "verified" count only those
+
 ### Features
 - AI inventory: the status column shows the EU labels "AI generated" and "AI modified" instead of the coloured label, as module copies with a solid pill, TYPO3 green `#247554` for "AI generated" and TYPO3 blue `#1f5aad` for "AI modified" (`Icons/Backend/Module/status-generated.svg` / `status-modified.svg`, based on `Icons/Eu/generated-black-50.svg` / `modified-black-50.svg`), so they stay readable in the light and the dark backend. The status name is the tooltip and a visually hidden text
+- A C2PA manifest with a valid signature fills the empty fields `creator_tool` (software agent, e.g. `ChatGPT`) and `source` (tool and signer, e.g. `ChatGPT (OpenAI)`) of `sys_file_metadata`. Values from EXT:extractor and values entered by editors are kept: the fields are only filled when they are empty in the stored record and in the results of the extractors that ran before. `creator`, `publisher` and `copyright` are not filled
+
+### Bugfixes
+- After an upload or a file replacement the AI values that are 0 or empty were not saved: the core FAL indexer removes them from the extractor result (`array_filter()` in `ExtractorService::extractMetaData()`). A replaced AI image kept the AI status, the C2PA flags and the tool of the previous file and still showed the AI label in the frontend. `EventListener\FileMetaDataZeroValuesListener` writes these values after `AfterFileMetaDataCreatedEvent` / `AfterFileMetaDataUpdatedEvent` and flushes the page cache of the record
+- An unreadable file no longer gets the detection source `none` and cleared C2PA flags; its stored values are kept
+- An AI image made from an input photo (image-to-image, e.g. a portrait restyled by Google Gemini) is flagged as partially AI-modified instead of fully AI-generated. Such manifests declare `trainedAlgorithmicMedia`; a C2PA ingredient with the relationship `inputTo` / `parentOf` that is not itself a pure AI generation now marks the image as modified
+- An AI image whose data changed after the C2PA manifest was signed (e.g. cropped or saved again) was not flagged: c2patool reports such a manifest as invalid (`assertion.dataHash.mismatch`), and the Digital Source Type was ignored, while EXT:extractor shows it as AI-generated. If the claim signature is valid and the failures concern only the image data, the certificate or the timestamp, the manifest decides the status, with a confidence of at most 80 and without "verified"
 
 ### Tasks
 - PHPStan level 8 reports no errors for `Classes/`: the argument list of `C2paVerificationService::run()` is typed `list<string>` for `proc_open()`, the CSV export checks the temporary stream, and the fallback URL of the rescan button only uses a string site URL
+- Labels: "Unknown / not decided" → "Not scanned yet", "Original – no AI" → "No AI detected" (form), "Unknown" → "Not scanned yet", "Original" → "No AI" (backend module)
 
 ## 13.4.5
 

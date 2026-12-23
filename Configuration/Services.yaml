@@ -37,3 +37,14 @@ services:
       - name: 'event.listener'
         identifier: 'ai-image-transparency/theme-base-image-badge'
         event: 'DavidKohr\ThemeBase\Event\CollectImageBadgesEvent'
+
+  DavidKohr\AiImageTransparency\EventListener\FileMetaDataZeroValuesListener:
+    tags:
+      - name: 'event.listener'
+        identifier: 'ai-image-transparency/file-metadata-created-zero-values'
+        method: 'afterCreated'
+        event: 'TYPO3\CMS\Core\Resource\Event\AfterFileMetaDataCreatedEvent'
+      - name: 'event.listener'
+        identifier: 'ai-image-transparency/file-metadata-updated-zero-values'
+        method: 'afterUpdated'
+        event: 'TYPO3\CMS\Core\Resource\Event\AfterFileMetaDataUpdatedEvent'

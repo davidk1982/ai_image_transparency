@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DavidKohr\AiImageTransparency\Resource;
 
+use DavidKohr\AiImageTransparency\Constants;
 use DavidKohr\AiImageTransparency\Service\MetadataDetectionService;
 use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\Index\ExtractorInterface;
@@ -12,13 +13,14 @@ use TYPO3\CMS\Core\Resource\Index\ExtractorInterface;
  * FAL metadata extractor that runs during file indexing and writes the AI
  * transparency detection results into sys_file_metadata.
  *
- * Only image files on local drivers are processed. A manual classification
- * (ai_detection_source = "manual") is never overwritten.
+ * Only image files on local drivers are processed.
  */
 final class AiMetadataExtractor implements ExtractorInterface
 {
-    public function __construct(private readonly MetadataDetectionService $detectionService)
-    {
+    public function __construct(
+        private readonly MetadataDetectionService $detectionService,
+        private readonly ExtractedZeroValues $zeroValues
+    ) {
     }
 
     /**
@@ -54,43 +56,83 @@ final class AiMetadataExtractor implements ExtractorInterface
     }
 
     /**
-     * @param array<string, mixed> $previousExtractedData
+     * @param array<int|string, mixed> $previousExtractedData Results of the extractors that ran before (core
+     *                                                         indexing, a list) or the stored record (rescan)
      * @return array<string, mixed>
      */
     public function extractMetaData(File $file, array $previousExtractedData = []): array
     {
         $localPath = $file->getForLocalProcessing(false);
         $result = $this->detectionService->detect($localPath);
+        if ($result->getStatus() === null) {
+            return [];
+        }
 
-        // Facts that are always safe to record.
         $data = [
+            'ai_status' => $result->getStatus(),
+            'ai_confidence' => $result->getConfidence(),
+            'ai_tool' => $result->getTool(),
             'ai_has_c2pa' => $result->hasC2pa() ? 1 : 0,
             'ai_c2pa_verified' => $result->isVerified() ? 1 : 0,
             'ai_detection_source' => $result->getSource(),
         ];
 
-        // Respect an existing manual classification: do not override it.
-        $isManual = (($previousExtractedData['ai_detection_source'] ?? '') === 'manual');
-        if ($isManual) {
-            return [
-                'ai_has_c2pa' => $data['ai_has_c2pa'],
-                'ai_c2pa_verified' => $data['ai_c2pa_verified'],
-            ];
+        $manifestTool = $result->getManifestTool();
+        if ($manifestTool !== '') {
+            $signer = $result->getManifestSigner();
+            $manifestSource = ($signer === '' || mb_strtolower($signer) === mb_strtolower($manifestTool))
+                ? $manifestTool
+                : $manifestTool . ' (' . $signer . ')';
+            foreach (['creator_tool' => $manifestTool, 'source' => $manifestSource] as $field => $value) {
+                if ($this->isFillable($field, $file, $previousExtractedData)) {
+                    $data[$field] = $value;
+                }
+            }
         }
 
-        $previousTool = (string)($previousExtractedData['ai_tool'] ?? '');
-        if ($result->getTool() !== '') {
-            $data['ai_tool'] = $result->getTool();
-        } elseif ($previousTool !== '' && preg_match('/\\p{L}/u', $previousTool) !== 1) {
-            $data['ai_tool'] = '';
-        }
-
-        // Only set the status when detection produced a confident decision.
-        if ($result->getStatus() !== null) {
-            $data['ai_status'] = $result->getStatus();
-            $data['ai_confidence'] = $result->getConfidence();
+        if (array_is_list($previousExtractedData)) {
+            $this->zeroValues->remember((int)$file->getUid(), array_filter(
+                array_intersect_key($data, array_flip(Constants::ZERO_VALUE_FIELDS)),
+                static fn(int|string $value): bool => $value === 0 || $value === ''
+            ));
         }
 
         return $data;
+    }
+
+    /**
+     * @param array<int|string, mixed> $previousExtractedData
+     */
+    private function isFillable(string $field, File $file, array $previousExtractedData): bool
+    {
+        if (!isset($GLOBALS['TCA']['sys_file_metadata']['columns'][$field])) {
+            return false;
+        }
+
+        return $this->knownValues($field, $file, $previousExtractedData) === [];
+    }
+
+    /**
+     * @param array<int|string, mixed> $previousExtractedData
+     * @return array<int, string>
+     */
+    private function knownValues(string $field, File $file, array $previousExtractedData): array
+    {
+        $sources = [$file->getMetaData()->get(), $previousExtractedData];
+        foreach ($previousExtractedData as $entry) {
+            if (is_array($entry)) {
+                $sources[] = $entry;
+            }
+        }
+
+        $values = [];
+        foreach ($sources as $source) {
+            $value = $source[$field] ?? null;
+            if (is_scalar($value) && trim((string)$value) !== '') {
+                $values[] = trim((string)$value);
+            }
+        }
+
+        return $values;
     }
 }

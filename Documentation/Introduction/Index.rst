@@ -30,7 +30,7 @@ Features
 *  "AI Metadata" tab on the metadata of image files
 *  Automatic detection from EXIF, IPTC, XMP and C2PA presence during FAL indexing
 *  Optional cryptographic C2PA verification with the official :bash:`c2patool`
-*  A manual classification is never overwritten by the detection
+*  Status "no AI detected" after every scan, "not scanned yet" only for files the detection has not read
 *  Fluid ViewHelper :html:`<ai:imageTransparency>` for the frontend label
 *  Automatic image badge for themes that provide an image badge integration
 *  Backend module :guilabel:`File > AI Transparency` with statistics, inventory

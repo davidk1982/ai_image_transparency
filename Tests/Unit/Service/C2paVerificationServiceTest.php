@@ -69,6 +69,174 @@ final class C2paVerificationServiceTest extends TestCase
         self::assertFalse($result->isSignatureValid());
     }
 
+    /**
+     * @param array<int, string> $success
+     * @param array<int, string> $failure
+     */
+    private function currentFormat(array $success, array $failure): string
+    {
+        $entries = static fn(array $codes): array => array_map(static fn(string $code): array => ['code' => $code], $codes);
+
+        return (string)json_encode([
+            'active_manifest' => 'm1',
+            'manifests' => ['m1' => ['signature' => ['issuer' => 'Google LLC']]],
+            'validation_state' => 'Invalid',
+            'validation_results' => ['activeManifest' => ['success' => $entries($success), 'failure' => $entries($failure)]],
+        ]);
+    }
+
+    public function testClaimIsIntactWhenOnlyTheImageDataChanged(): void
+    {
+        $result = $this->service()->parseManifestJson($this->currentFormat(
+            ['claimSignature.validated', 'assertion.hashedURI.match'],
+            ['signingCredential.untrusted', 'assertion.dataHash.mismatch']
+        ));
+
+        self::assertFalse($result->isSignatureValid());
+        self::assertTrue($result->isClaimIntact());
+        self::assertFalse($result->isVerified());
+    }
+
+    public function testClaimIsNotIntactWhenAnAssertionWasChanged(): void
+    {
+        $result = $this->service()->parseManifestJson($this->currentFormat(
+            ['claimSignature.validated'],
+            ['assertion.dataHash.mismatch', 'assertion.hashedURI.mismatch']
+        ));
+
+        self::assertFalse($result->isClaimIntact());
+    }
+
+    public function testClaimIsNotIntactWithoutAValidClaimSignature(): void
+    {
+        $result = $this->service()->parseManifestJson($this->currentFormat(
+            [],
+            ['claimSignature.mismatch']
+        ));
+
+        self::assertFalse($result->isClaimIntact());
+    }
+
+    public function testLegacyFormatClaimIsIntactWhenOnlyTheImageDataChanged(): void
+    {
+        $json = (string)json_encode([
+            'active_manifest' => 'm1',
+            'manifests' => ['m1' => ['signature' => ['issuer' => 'X']]],
+            'validation_status' => [
+                ['code' => 'claimSignature.validated'],
+                ['code' => 'assertion.dataHash.mismatch'],
+            ],
+        ]);
+        $result = $this->service()->parseManifestJson($json);
+
+        self::assertFalse($result->isSignatureValid());
+        self::assertTrue($result->isClaimIntact());
+    }
+
+    public function testValidSignatureMeansAnIntactClaim(): void
+    {
+        $json = (string)file_get_contents(__DIR__ . '/../../Fixtures/c2patool-0.27-openai-detailed.json');
+
+        self::assertTrue($this->service()->parseManifestJson($json)->isClaimIntact());
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $ingredients
+     * @return array<string, mixed>
+     */
+    private function manifestWith(string $digitalSourceType, array $ingredients): array
+    {
+        $store = ['c2pa.actions.v2' => ['actions' => [[
+            'action' => 'c2pa.created',
+            'digitalSourceType' => 'http://cv.iptc.org/newscodes/digitalsourcetype/' . $digitalSourceType,
+        ]]]];
+        foreach ($ingredients as $index => $ingredient) {
+            $store['c2pa.ingredient.v3' . ($index > 0 ? '__' . $index : '')] = $ingredient;
+        }
+
+        return ['assertion_store' => $store, 'signature' => ['issuer' => 'X']];
+    }
+
+    /**
+     * @param array<string, array<string, mixed>> $manifests
+     */
+    private function basedOnInputImage(array $manifests): bool
+    {
+        $json = (string)json_encode([
+            'active_manifest' => 'urn:c2pa:active',
+            'manifests' => $manifests,
+            'validation_state' => 'Valid',
+        ]);
+
+        return $this->service()->parseManifestJson($json)->isBasedOnInputImage();
+    }
+
+    public function testAiImageFromAnInputPhotoChainIsBasedOnAnInputImage(): void
+    {
+        self::assertTrue($this->basedOnInputImage([
+            'urn:c2pa:active' => $this->manifestWith('trainedAlgorithmicMedia', [
+                ['relationship' => 'inputTo', 'activeManifest' => ['url' => 'self#jumbf=/c2pa/urn:c2pa:earlier']],
+            ]),
+            'urn:c2pa:earlier' => $this->manifestWith('trainedAlgorithmicMedia', [
+                ['relationship' => 'inputTo'],
+            ]),
+        ]));
+    }
+
+    public function testAiImageFromAPureAiImageIsNotBasedOnAnInputImage(): void
+    {
+        self::assertFalse($this->basedOnInputImage([
+            'urn:c2pa:active' => $this->manifestWith('trainedAlgorithmicMedia', [
+                ['relationship' => 'parentOf', 'activeManifest' => ['url' => 'self#jumbf=/c2pa/urn:c2pa:earlier']],
+            ]),
+            'urn:c2pa:earlier' => $this->manifestWith('trainedAlgorithmicMedia', []),
+        ]));
+    }
+
+    public function testAiImageFromACameraPhotoIsBasedOnAnInputImage(): void
+    {
+        self::assertTrue($this->basedOnInputImage([
+            'urn:c2pa:active' => $this->manifestWith('trainedAlgorithmicMedia', [
+                ['relationship' => 'parentOf', 'activeManifest' => ['url' => 'self#jumbf=/c2pa/urn:c2pa:camera']],
+            ]),
+            'urn:c2pa:camera' => $this->manifestWith('digitalCapture', []),
+        ]));
+    }
+
+    public function testAiImageWithoutIngredientsIsNotBasedOnAnInputImage(): void
+    {
+        self::assertFalse($this->basedOnInputImage([
+            'urn:c2pa:active' => $this->manifestWith('trainedAlgorithmicMedia', []),
+        ]));
+    }
+
+    public function testComponentIngredientIsNotAnInputImage(): void
+    {
+        self::assertFalse($this->basedOnInputImage([
+            'urn:c2pa:active' => $this->manifestWith('trainedAlgorithmicMedia', [
+                ['relationship' => 'componentOf'],
+            ]),
+        ]));
+    }
+
+    public function testDefaultFormatIngredientsAreRead(): void
+    {
+        $manifest = $this->manifestWith('trainedAlgorithmicMedia', []);
+        $manifest['ingredients'] = [['relationship' => 'parentOf', 'active_manifest' => 'urn:c2pa:camera']];
+
+        self::assertTrue($this->basedOnInputImage([
+            'urn:c2pa:active' => $manifest,
+            'urn:c2pa:camera' => $this->manifestWith('digitalCapture', []),
+        ]));
+    }
+
+    public function testOpenAiManifestIsNotBasedOnAnInputImage(): void
+    {
+        $json = (string)file_get_contents(__DIR__ . '/../../Fixtures/c2patool-0.27-openai-detailed.json');
+
+        self::assertFalse($this->service()->parseManifestJson($json)->isBasedOnInputImage());
+    }
+
     public function testEmptyOutputIsInvalid(): void
     {
         $result = $this->service()->parseManifestJson('');

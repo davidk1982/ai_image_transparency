@@ -10,10 +10,10 @@
         <source>AI status</source>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_status.I.unknown">
-        <source>Unknown / not decided</source>
+        <source>Not scanned yet</source>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_status.I.original">
-        <source>Original – no AI</source>
+        <source>No AI detected</source>
       </trans-unit>
       <trans-unit id="sys_file_metadata.ai_status.I.modified">
         <source>Partially AI-modified</source>

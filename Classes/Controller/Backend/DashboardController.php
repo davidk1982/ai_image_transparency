@@ -138,7 +138,6 @@ final class DashboardController
                 'ai' => $this->url(['action' => 'list']),
                 'c2pa' => $this->url(['action' => 'list', 'c2pa' => 1]),
                 'verified' => $this->url(['action' => 'list', 'verified' => 1]),
-                'manual' => $this->url(['action' => 'list', 'source' => 'manual']),
             ],
         ]);
 
@@ -266,7 +265,6 @@ final class DashboardController
             'c2pa' => !empty($q['c2pa']),
             'verified' => !empty($q['verified']),
             'minConfidence' => (int)($q['minConfidence'] ?? 0),
-            'unknownOnly' => !empty($q['unknownOnly']),
         ];
     }
 
@@ -291,9 +289,6 @@ final class DashboardController
         }
         if ($filters['minConfidence'] > 0) {
             $query['minConfidence'] = $filters['minConfidence'];
-        }
-        if ($filters['unknownOnly']) {
-            $query['unknownOnly'] = 1;
         }
 
         return $query;

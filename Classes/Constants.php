@@ -47,4 +47,10 @@ final class Constants
      */
     public const PAGE_CACHE_GROUP = 'pages';
     public const METADATA_CACHE_TAG_PREFIX = 'sys_file_metadata_';
+
+    /**
+     * Extractor values that the core FAL indexer drops (array_filter) and
+     * EventListener\FileMetaDataZeroValuesListener writes afterwards.
+     */
+    public const ZERO_VALUE_FIELDS = ['ai_status', 'ai_confidence', 'ai_has_c2pa', 'ai_c2pa_verified', 'ai_tool'];
 }

@@ -14,7 +14,8 @@ use DavidKohr\AiImageTransparency\Parser\XmpParser;
  *
  * The status is only decided by *authoritative* signals (the IPTC "Digital
  * Source Type"). A known AI tool name alone is recorded in ai_tool but never
- * sets the status, to avoid false positives.
+ * sets the status, to avoid false positives. A readable file without such a
+ * signal gets STATUS_ORIGINAL; STATUS_UNKNOWN means "not scanned yet".
  */
 final class MetadataDetectionService
 {
@@ -34,6 +35,11 @@ final class MetadataDetectionService
      * for cryptographically *verified* C2PA provenance (Phase 4).
      */
     private const CONFIDENCE_CORROBORATED_MAX = 95;
+
+    /**
+     * Confidence for a C2PA manifest with an intact signed claim whose image data changed after signing.
+     */
+    private const CONFIDENCE_ALTERED_MAX = 80;
 
     /**
      * Confidence for a cryptographically verified C2PA manifest (Phase 4).
@@ -121,19 +127,29 @@ final class MetadataDetectionService
         // A verified manifest lets us fully trust the marking -> confidence 100.
         $verified = false;
         $manifestSoftwareAgents = [];
+        $manifestTool = '';
+        $manifestSigner = '';
         if ($c2paPresent && $this->c2paVerifier !== null && $this->c2paVerifier->isAvailable()) {
             $verification = $this->c2paVerifier->verify($absoluteFilePath);
-            if ($verification !== null && $verification->isSignatureValid()) {
+            if ($verification !== null && $verification->isClaimIntact()) {
                 $verified = $verification->isVerified();
                 $manifestSoftwareAgents = $verification->getSoftwareAgents();
                 if ($verification->getClaimGenerator() !== null) {
                     $manifestSoftwareAgents[] = $verification->getClaimGenerator();
                 }
+                $manifestTool = $this->firstName($manifestSoftwareAgents);
+                $manifestSigner = $this->normaliseSigner((string)$verification->getIssuer());
                 if ($status === null) {
                     $mapped = $this->mapDigitalSourceTypes($verification->getDigitalSourceTypes());
+                    if ($mapped['status'] === self::STATUS_GENERATED && $verification->isBasedOnInputImage()) {
+                        $mapped['status'] = self::STATUS_MODIFIED;
+                    }
                     if ($mapped['status'] !== null) {
                         $status = $mapped['status'];
-                        $confidence = min(self::CONFIDENCE_CORROBORATED_MAX, $mapped['confidence']);
+                        $confidence = min(
+                            $verification->isSignatureValid() ? self::CONFIDENCE_CORROBORATED_MAX : self::CONFIDENCE_ALTERED_MAX,
+                            $mapped['confidence']
+                        );
                         $source = 'c2pa';
                     }
                 }
@@ -152,6 +168,11 @@ final class MetadataDetectionService
             $iptc['source'],
         ], array_merge($xmp['softwareAgents'], $manifestSoftwareAgents));
 
+        if ($status === null) {
+            $status = self::STATUS_ORIGINAL;
+            $confidence = 0;
+        }
+
         // Report the most relevant origin when the status was not decided.
         if ($source === 'none') {
             if ($c2paPresent) {
@@ -161,7 +182,44 @@ final class MetadataDetectionService
             }
         }
 
-        return new DetectionResult($status, $tool, $confidence, $c2paPresent, $source, $verified);
+        return new DetectionResult(
+            $status,
+            $tool,
+            $confidence,
+            $c2paPresent,
+            $source,
+            $verified,
+            $manifestTool,
+            $manifestSigner
+        );
+    }
+
+    /**
+     * @param array<int, string> $names
+     */
+    private function firstName(array $names): string
+    {
+        foreach ($names as $name) {
+            $name = trim($name);
+            if (preg_match('/\\p{L}/u', $name) === 1) {
+                return $name;
+            }
+        }
+
+        return '';
+    }
+
+    private function normaliseSigner(string $issuer): string
+    {
+        $issuer = trim($issuer);
+        $lower = strtolower($issuer);
+        foreach (self::KNOWN_AI_TOOLS as $needle => $displayName) {
+            if ($lower !== '' && strpos($lower, $needle) !== false) {
+                return $displayName;
+            }
+        }
+
+        return $issuer;
     }
 
     /**
