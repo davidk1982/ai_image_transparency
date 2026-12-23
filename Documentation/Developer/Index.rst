@@ -25,7 +25,7 @@ own:
       -  Meaning
    *  -  :sql:`ai_status`
       -  int, default -1
-      -  -1 unknown, 0 original, 1 modified, 2 generated
+      -  -1 not scanned yet, 0 no AI detected, 1 modified, 2 generated
    *  -  :sql:`ai_tool`
       -  varchar(255)
       -  AI tool name
@@ -43,7 +43,7 @@ own:
       -  C2PA manifest verified by c2patool
    *  -  :sql:`ai_detection_source`
       -  varchar(32)
-      -  :php:`xmp`, :php:`exif`, :php:`c2pa`, :php:`none` or :php:`manual`
+      -  :php:`xmp`, :php:`exif`, :php:`c2pa` or :php:`none`
 
 The field :sql:`ai_rescan` (the button) is a virtual TCA field of type
 :php:`none` without a database column.
@@ -64,7 +64,7 @@ XMP and C2PA presence:
    *  :php:`compositeWithTrainedAlgorithmicMedia` or
       :php:`compositeSynthetic` → partially AI-modified, confidence 90
    *  :php:`trainedAlgorithmicMedia` → fully AI-generated, confidence 90
-   *  :php:`digitalCapture` → original, confidence 70
+   *  :php:`digitalCapture` → no AI, confidence 70
    *  other values (for example :php:`algorithmicMedia`,
       :php:`digitalCreation`) → undecided
 
@@ -78,13 +78,62 @@ XMP and C2PA presence:
    a capture. The confidence is 100 for a verified manifest, otherwise the
    mapped value (90 or 70). Without c2patool, or with an invalid signature,
    the presence of a manifest alone does not decide the status.
+*  When the image data changed after signing (for example cropped or saved
+   again), c2patool reports the manifest as invalid. If the claim signature is
+   valid and every failure concerns only the image data
+   (:php:`assertion.dataHash.*`, :php:`assertion.boxesHash.*`,
+   :php:`assertion.bmffHash.*`), the certificate
+   (:php:`signingCredential.untrusted`) or the timestamp (:php:`timeStamp.*`),
+   the claim counts as intact: its Digital Source Types decide the status with
+   a confidence of at most 80, the manifest is not verified. A changed
+   assertion (for example :php:`assertion.hashedURI.mismatch`) makes the
+   manifest unusable.
+*  An AI generation made from an input image counts as partially
+   AI-modified, although the manifest declares :php:`trainedAlgorithmicMedia`
+   (image-to-image, for example a portrait photo restyled by Google Gemini or
+   ChatGPT). This applies when the manifest has an ingredient with the
+   relationship :php:`inputTo` or :php:`parentOf` that has no manifest of its
+   own, or whose manifest is not a pure AI generation. The ingredient chain is
+   followed through the manifests of the file; a chain that starts with an AI
+   generation without input image stays fully AI-generated.
 *  The tool name comes from XMP CreatorTool, EXIF Software, IPTC credit and
    source, the XMP software agents, or the software agents and the claim
    generator of a manifest with a valid signature. Known tools (Midjourney,
    DALL·E, ChatGPT, Stable Diffusion, Adobe Firefly, …) are normalised. The tool is recorded
    for information and never decides the status; values without any letter
    (bare version numbers) are ignored.
-*  When the detection is undecided, the stored status is kept.
+*  When the detection is undecided for a readable file, the status is 0
+   (no AI detected) with confidence 0. Only a file that cannot be read keeps
+   its stored values; -1 therefore means "not scanned yet".
+*  The detection overwrites status, tool, confidence and the C2PA flags on
+   every run; these fields are read-only in the form.
+*  From a manifest with a valid signature the extractor also fills two fields
+   of EXT:filemetadata, but only when they are empty in the stored record and
+   in the results of the extractors that ran before (for example
+   EXT:extractor):
+
+   *  :sql:`creator_tool`: the software agent of the manifest actions,
+      otherwise the claim generator, for example :php:`ChatGPT`
+   *  :sql:`source`: the same name and the organisation that signed the
+      manifest, for example :php:`ChatGPT (OpenAI)`; known vendors are
+      normalised (:php:`OpenAI OpCo, LLC` → :php:`OpenAI`)
+
+   The values are only filled, never cleared or overwritten, and only when the
+   columns exist in the TCA. :sql:`creator`, :sql:`publisher` and
+   :sql:`copyright` are not filled: an AI tool is not an author, and the
+   manifest makes no statement about rights.
+*  The extractor runs after EXT:extractor (execution priority 10, EXT:extractor
+   50), and EXT:extractor wins for the same field.
+*  The core FAL indexer removes values that are 0 or empty from the
+   extractor result (:php:`ExtractorService::extractMetaData()` ends with
+   :php:`array_filter()`). The extractor therefore keeps these values of the
+   AI fields per file in :php:`Resource\ExtractedZeroValues`, and
+   :php:`EventListener\FileMetaDataZeroValuesListener` writes them after
+   :php:`AfterFileMetaDataCreatedEvent` / :php:`AfterFileMetaDataUpdatedEvent`
+   and flushes the page cache of the record. Without it a new image without
+   AI would keep -1, and a replaced file would keep the AI status, C2PA flags
+   and tool of the previous file. :bash:`ai:scan` and the button write
+   directly and do not need it.
 
 .. _developer-c2pa:
 

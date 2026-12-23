@@ -29,11 +29,32 @@ final class C2paVerificationService implements C2paVerifierInterface
     private const CODE_SIGNATURE_VALID = 'claimSignature.validated';
     private const CODE_TRUSTED = 'signingCredential.trusted';
 
+    /**
+     * Failure codes that concern only the image data or the signing certificate,
+     * not the signed claim (prefix match).
+     */
+    private const CLAIM_INTACT_FAILURE_PREFIXES = [
+        'assertion.dataHash.',
+        'assertion.boxesHash.',
+        'assertion.bmffHash.',
+        'signingCredential.untrusted',
+        'timeStamp.',
+    ];
+
     // Current-format validation_state values (c2patool >= 0.2x).
     private const STATE_VALID = 'Valid';
     private const STATE_TRUSTED = 'Trusted';
 
     private const TIMEOUT_SECONDS = 20;
+
+    /**
+     * Ingredient relationships of an image the asset was made from.
+     */
+    private const INPUT_IMAGE_RELATIONSHIPS = ['inputTo', 'parentOf'];
+
+    private const DST_TRAINED_ALGORITHMIC_MEDIA = 'trainedalgorithmicmedia';
+
+    private const INGREDIENT_CHAIN_MAX_DEPTH = 10;
 
     /**
      * @var string Binary name (resolved via PATH) or absolute path
@@ -125,6 +146,7 @@ final class C2paVerificationService implements C2paVerifierInterface
             $signatureValid = in_array($state, [self::STATE_VALID, self::STATE_TRUSTED], true);
             $trustValidated = ($state === self::STATE_TRUSTED);
             $codes = $this->collectResultCodes((array)($json['validation_results'] ?? []));
+            $failureCodes = $this->collectResultCodes((array)($json['validation_results'] ?? []), ['failure']);
         } else {
             // Legacy format (c2patool 0.9.x): a flat validation_status array of codes.
             $codes = [];
@@ -135,7 +157,9 @@ final class C2paVerificationService implements C2paVerifierInterface
             }
             $signatureValid = in_array(self::CODE_SIGNATURE_VALID, $codes, true) && !$this->hasFailure($codes);
             $trustValidated = in_array(self::CODE_TRUSTED, $codes, true);
+            $failureCodes = array_values(array_filter($codes, fn(string $code): bool => $this->hasFailure([$code])));
         }
+        $claimIntact = $signatureValid || $this->isClaimIntact($codes, $failureCodes);
 
         // signature_info (default output) or signature (detailed output)
         $sig = (array)($manifest['signature'] ?? $manifest['signature_info'] ?? []);
@@ -158,6 +182,7 @@ final class C2paVerificationService implements C2paVerifierInterface
         }
 
         [$editActions, $digitalSourceTypes, $softwareAgents] = $this->extractActions($manifest);
+        $basedOnInputImage = $this->isBasedOnInputImage((array)$json['manifests'], $manifest, 0);
 
         return new C2paVerificationResult(
             $signatureValid,
@@ -168,7 +193,9 @@ final class C2paVerificationService implements C2paVerifierInterface
             $editActions,
             $digitalSourceTypes,
             $codes,
-            $softwareAgents
+            $softwareAgents,
+            $claimIntact,
+            $basedOnInputImage
         );
     }
 
@@ -252,6 +279,89 @@ final class C2paVerificationService implements C2paVerifierInterface
         ];
     }
 
+    /**
+     * Whether the manifest was made from an input image that is not itself purely AI-generated:
+     * an ingredient with the relationship inputTo or parentOf without a manifest of its own, or
+     * whose manifest is not a pure AI generation.
+     *
+     * @param array<string, mixed> $manifests
+     * @param array<string, mixed> $manifest
+     */
+    private function isBasedOnInputImage(array $manifests, array $manifest, int $depth): bool
+    {
+        if ($depth > self::INGREDIENT_CHAIN_MAX_DEPTH) {
+            return false;
+        }
+        foreach ($this->extractIngredients($manifest) as $ingredient) {
+            if (!in_array((string)($ingredient['relationship'] ?? ''), self::INPUT_IMAGE_RELATIONSHIPS, true)) {
+                continue;
+            }
+            $label = $this->ingredientManifestLabel($ingredient);
+            $ingredientManifest = $label !== '' && is_array($manifests[$label] ?? null) ? $manifests[$label] : null;
+            if ($ingredientManifest === null || !$this->isAiGenerated($ingredientManifest)) {
+                return true;
+            }
+            if ($this->isBasedOnInputImage($manifests, $ingredientManifest, $depth + 1)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param array<string, mixed> $manifest
+     */
+    private function isAiGenerated(array $manifest): bool
+    {
+        foreach ($this->extractActions($manifest)[1] as $digitalSourceType) {
+            if (strtolower(basename($digitalSourceType)) === self::DST_TRAINED_ALGORITHMIC_MEDIA) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Ingredient assertions in the detailed format (assertion_store) and the default format (ingredients).
+     *
+     * @param array<string, mixed> $manifest
+     * @return array<int, array<string, mixed>>
+     */
+    private function extractIngredients(array $manifest): array
+    {
+        $ingredients = [];
+        foreach ((array)($manifest['assertion_store'] ?? []) as $label => $assertion) {
+            if (preg_match('/^c2pa\.ingredient(\.v\d+)?(__\d+)?$/', (string)$label) === 1 && is_array($assertion)) {
+                $ingredients[] = $assertion;
+            }
+        }
+        foreach ((array)($manifest['ingredients'] ?? []) as $ingredient) {
+            if (is_array($ingredient)) {
+                $ingredients[] = $ingredient;
+            }
+        }
+
+        return $ingredients;
+    }
+
+    /**
+     * @param array<string, mixed> $ingredient
+     */
+    private function ingredientManifestLabel(array $ingredient): string
+    {
+        if (is_string($ingredient['active_manifest'] ?? null)) {
+            return $ingredient['active_manifest'];
+        }
+        $url = $ingredient['activeManifest']['url'] ?? ($ingredient['c2pa_manifest']['url'] ?? '');
+        if (is_string($url) && preg_match('#/c2pa/([^/]+)#', $url, $matches) === 1) {
+            return $matches[1];
+        }
+
+        return '';
+    }
+
     private function isActionsLabel(string $label): bool
     {
         return preg_match('/^c2pa\.actions(\.v2)?(__\d+)?$/', $label) === 1;
@@ -262,16 +372,17 @@ final class C2paVerificationService implements C2paVerifierInterface
      * (each section has success/informational/failure arrays).
      *
      * @param array<string, mixed> $validationResults
+     * @param array<int, string> $buckets
      * @return array<int, string>
      */
-    private function collectResultCodes(array $validationResults): array
+    private function collectResultCodes(array $validationResults, array $buckets = ['success', 'informational', 'failure']): array
     {
         $codes = [];
         foreach ($validationResults as $section) {
             if (!is_array($section)) {
                 continue;
             }
-            foreach (['success', 'informational', 'failure'] as $bucket) {
+            foreach ($buckets as $bucket) {
                 foreach ((array)($section[$bucket] ?? []) as $entry) {
                     if (is_array($entry) && isset($entry['code'])) {
                         $codes[] = (string)$entry['code'];
@@ -281,6 +392,34 @@ final class C2paVerificationService implements C2paVerifierInterface
         }
 
         return $codes;
+    }
+
+    /**
+     * Whether the claim signature validated and every failure concerns only the image data,
+     * the signing certificate or the timestamp.
+     *
+     * @param array<int, string> $codes
+     * @param array<int, string> $failureCodes
+     */
+    private function isClaimIntact(array $codes, array $failureCodes): bool
+    {
+        if (!in_array(self::CODE_SIGNATURE_VALID, $codes, true)) {
+            return false;
+        }
+        foreach ($failureCodes as $code) {
+            $allowed = false;
+            foreach (self::CLAIM_INTACT_FAILURE_PREFIXES as $prefix) {
+                if (str_starts_with($code, $prefix)) {
+                    $allowed = true;
+                    break;
+                }
+            }
+            if (!$allowed) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -307,7 +446,7 @@ final class C2paVerificationService implements C2paVerifierInterface
     /**
      * Run a command via proc_open with an argument array (no shell).
      *
-     * @param array<int, string> $args
+     * @param list<string> $args
      * @param array<string, string>|null $extraEnv
      * @return array{0: int, 1: string, 2: string} [exitCode, stdout, stderr]
      */

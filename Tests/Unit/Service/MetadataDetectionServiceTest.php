@@ -139,7 +139,8 @@ final class MetadataDetectionServiceTest extends TestCase
     {
         $result = $this->service()->detect($this->fileWith($this->xmp('<xmp:CreatorTool>Midjourney v6</xmp:CreatorTool>')));
 
-        self::assertNull($result->getStatus());
+        self::assertSame(MetadataDetectionService::STATUS_ORIGINAL, $result->getStatus());
+        self::assertSame(0, $result->getConfidence());
         self::assertSame('Midjourney', $result->getTool());
     }
 
@@ -177,7 +178,7 @@ final class MetadataDetectionServiceTest extends TestCase
         $result = $this->service()->detect($this->fileWith("\x00jumb\x00 c2pa store " . $this->xmp('')));
 
         self::assertTrue($result->hasC2pa());
-        self::assertNull($result->getStatus());
+        self::assertSame(MetadataDetectionService::STATUS_ORIGINAL, $result->getStatus());
         self::assertSame('c2pa', $result->getSource());
     }
 
@@ -194,11 +195,17 @@ final class MetadataDetectionServiceTest extends TestCase
         self::assertSame('xmp', $result->getSource());
     }
 
+    public function testUnreadableFileYieldsNoStatus(): void
+    {
+        self::assertNull($this->service()->detect('/does/not/exist.jpg')->getStatus());
+    }
+
     public function testPlainFileYieldsNoFinding(): void
     {
         $result = $this->service()->detect($this->fileWith('nothing to see here'));
 
-        self::assertNull($result->getStatus());
+        self::assertSame(MetadataDetectionService::STATUS_ORIGINAL, $result->getStatus());
+        self::assertSame(0, $result->getConfidence());
         self::assertFalse($result->hasC2pa());
         self::assertSame('none', $result->getSource());
         self::assertSame('', $result->getTool());
@@ -279,9 +286,74 @@ final class MetadataDetectionServiceTest extends TestCase
         );
         $result = $this->service($verifier)->detect($this->fileWith("\x00jumb\x00 c2pa store"));
 
-        self::assertNull($result->getStatus());
+        self::assertSame(MetadataDetectionService::STATUS_ORIGINAL, $result->getStatus());
         self::assertFalse($result->isVerified());
         self::assertSame('', $result->getTool());
+    }
+
+    public function testAlteredImageWithIntactClaimIsDecidedByTheManifest(): void
+    {
+        $verifier = new class () implements C2paVerifierInterface {
+            public function isAvailable(): bool
+            {
+                return true;
+            }
+
+            public function verify(string $absolutePath): ?C2paVerificationResult
+            {
+                return new C2paVerificationResult(
+                    false,
+                    false,
+                    'Google LLC',
+                    null,
+                    'Google C2PA Core Generator Library',
+                    ['c2pa.created'],
+                    ['http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia'],
+                    ['claimSignature.validated', 'assertion.dataHash.mismatch'],
+                    [],
+                    true
+                );
+            }
+        };
+        $result = $this->service($verifier)->detect($this->fileWith("\x00jumb\x00 c2pa store"));
+
+        self::assertSame(MetadataDetectionService::STATUS_GENERATED, $result->getStatus());
+        self::assertSame(80, $result->getConfidence());
+        self::assertFalse($result->isVerified());
+        self::assertSame('c2pa', $result->getSource());
+        self::assertSame('Google C2PA Core Generator Library', $result->getManifestTool());
+    }
+
+    public function testAiImageMadeFromAnInputImageIsModified(): void
+    {
+        $verifier = new class () implements C2paVerifierInterface {
+            public function isAvailable(): bool
+            {
+                return true;
+            }
+
+            public function verify(string $absolutePath): ?C2paVerificationResult
+            {
+                return new C2paVerificationResult(
+                    true,
+                    false,
+                    'Google LLC',
+                    null,
+                    null,
+                    ['c2pa.created'],
+                    ['http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia'],
+                    [],
+                    [],
+                    true,
+                    true
+                );
+            }
+        };
+        $result = $this->service($verifier)->detect($this->fileWith("\x00jumb\x00 c2pa store"));
+
+        self::assertSame(MetadataDetectionService::STATUS_MODIFIED, $result->getStatus());
+        self::assertTrue($result->isVerified());
+        self::assertSame(100, $result->getConfidence());
     }
 
     public function testManifestModificationOutranksCapture(): void

@@ -13,6 +13,11 @@ image badge), a backend dashboard and the console command `ai:scan`.
 ```mermaid
 flowchart LR
     IDX[FAL indexer] -->|"runs extractor on new or changed files"| EX[AiMetadataExtractor]
+    EX -->|"remember() values 0 / empty (core path)"| ZV[ExtractedZeroValues]
+    IDX -->|"AfterFileMetaDataCreated/UpdatedEvent"| ZL[FileMetaDataZeroValuesListener]
+    ZL -->|"take()"| ZV
+    ZL -->|"MetaDataRepository::update()"| DB
+    ZL -->|"flush tag sys_file_metadata_uid"| PC
     CMD["ai:scan"] -->|"runs extractor per image"| EX
     BTN[Rescan button / RescanController] -->|"runs extractor for one file"| EX
     EX -->|"detect()"| DS[MetadataDetectionService]
@@ -33,7 +38,9 @@ flowchart LR
 | Class | Role |
 |---|---|
 | `Constants` | Central constants (paths, configuration values, badge identifier and priority, cache tag prefix) |
-| `Resource\AiMetadataExtractor` | FAL `ExtractorInterface` (images, `Local` driver); returns the `ai_*` values, never overrides a manual classification |
+| `Resource\AiMetadataExtractor` | FAL `ExtractorInterface` (images, `Local` driver); returns the `ai_*` values (nothing for an unreadable file) and fills empty `creator_tool` / `source` from a valid C2PA manifest |
+| `Resource\ExtractedZeroValues` | Per-file buffer of the `ai_*` values that are 0 or empty (`Constants::ZERO_VALUE_FIELDS`) |
+| `EventListener\FileMetaDataZeroValuesListener` | After `AfterFileMetaDataCreatedEvent` / `AfterFileMetaDataUpdatedEvent`: writes the buffered values the core indexer dropped and flushes the page cache |
 | `Service\MetadataDetectionService` | Detection from EXIF / IPTC / XMP and C2PA presence, optional cryptographic C2PA verification |
 | `Service\C2paVerificationService` | `C2paVerifierInterface` implementation calling `c2patool` |
 | `Service\TransparencyLabelRenderer` | Renders the frontend label (ViewHelper template and badge partial), reads the extension configuration, adds CSS / JS |
@@ -55,13 +62,16 @@ flowchart TD
     A[Image file] -->|"XmpParser"| X{"XMP Digital Source Type maps to a status?"}
     X -->|"yes"| XS["status from XMP, confidence 90 / 70, +5 with C2PA present (max 95), source xmp"]
     X -->|"no"| U[status undecided]
+    R -->|"readable file"| Z{"status still undecided?"}
+    Z -->|"yes"| Z0["status 0 (no AI detected), confidence 0"]
+    Z -->|"no"| D[status as decided]
     XS --> V{"C2PA present and c2patool available?"}
     U --> V
     V -->|"no"| R[result]
-    V -->|"yes: verify()"| S{"signature valid?"}
+    V -->|"yes: verify()"| S{"claim intact? (signature valid, or only image hash / certificate / timestamp failed)"}
     S -->|"no"| R
     S -->|"yes"| M{"status still undecided?"}
-    M -->|"yes"| MS["status from the manifest Digital Source Types, confidence 90 / 70, source c2pa"]
+    M -->|"yes"| MS["status from the manifest Digital Source Types, confidence 90 / 70 (max 80 when the image changed after signing), source c2pa"]
     M -->|"no"| T
     MS --> T{"verified (trusted when trust anchors are set)?"}
     T -->|"yes, status decided"| C100["confidence 100, source c2pa"]
@@ -77,9 +87,45 @@ flowchart TD
   from the name of `claim_generator_info`.
 - Several Digital Source Types in one manifest: generated outranks modified, modified outranks
   original.
+- `C2paVerificationResult::isClaimIntact()`: the signature is valid, or `claimSignature.validated`
+  is present and every failure code starts with `assertion.dataHash.`, `assertion.boxesHash.`,
+  `assertion.bmffHash.`, `signingCredential.untrusted` or `timeStamp.`
+  (`C2paVerificationService::CLAIM_INTACT_FAILURE_PREFIXES`). Current format: the `failure`
+  buckets of `validation_results`; legacy format: the codes without a success suffix. Such a
+  manifest decides the status (confidence at most `CONFIDENCE_ALTERED_MAX` = 80), feeds
+  `ai_tool`, `creator_tool` and `source`, and is never verified.
+- `C2paVerificationResult::isBasedOnInputImage()`: an ingredient of the active manifest
+  (`c2pa.ingredient*` in `assertion_store`, or `ingredients` in the default format) has the
+  relationship `inputTo` or `parentOf` and either no manifest (`activeManifest.url`,
+  `c2pa_manifest.url` or `active_manifest`) or a manifest without the Digital Source Type
+  `trainedAlgorithmicMedia`; AI manifests are followed recursively (at most 10 levels).
+  `MetadataDetectionService` then turns a manifest status "generated" into "modified".
 - `ai_tool`: XMP CreatorTool, EXIF Software, IPTC credit and source, the XMP software agents, then
   the software agents and the claim generator of a manifest with a valid signature. The first
   known AI tool wins (`KNOWN_AI_TOOLS`), otherwise the first value with a letter.
+- `creator_tool` / `source` (EXT:filemetadata): `DetectionResult::getManifestTool()` (first
+  software agent with a letter, otherwise the claim generator) and `getManifestSigner()` (the
+  signature issuer, normalised with `KNOWN_AI_TOOLS`, e.g. `OpenAI OpCo, LLC` → `OpenAI`), both
+  only from a manifest with a valid signature. `AiMetadataExtractor` returns `creator_tool` =
+  tool and `source` = `tool (signer)` (only the tool when the signer is empty or equals it), only
+  when the TCA column exists and the field is empty in the stored record
+  (`$file->getMetaData()->get()`) and in `$previousExtractedData`. Fill only, never clear.
+- Order: `ExtractorRegistry` runs higher `getExecutionPriority()` first (EXT:extractor 50, this
+  extractor 10), `ExtractorService::extractMetaData()` merges in ascending `getPriority()`, so
+  EXT:extractor wins for the same field.
+- `$previousExtractedData` is a list of the results of the extractors that ran before when the
+  core indexer calls the extractor, and the stored record (flat) for `ai:scan` and the rescan
+  button. Both shapes are read. Only for the list shape the values 0 / empty of
+  `Constants::ZERO_VALUE_FIELDS` are buffered in `ExtractedZeroValues`.
+- Core `ExtractorService::extractMetaData()` returns `array_filter(array_merge(...))`, which drops
+  0 and `''`. `FileMetaDataZeroValuesListener` takes the buffered values after the record was
+  created or updated, writes those that differ (or are missing from the event record, as in
+  `createMetaDataRecord()`) with `MetaDataRepository::update()`, and flushes the page cache.
+  `AfterFileMetaDataCreatedEvent::setRecord()` receives the updated record;
+  `AfterFileMetaDataUpdatedEvent` is readonly, so the `MetaDataAspect` of the file keeps the
+  values without them until it is loaded again. The nested `update()` dispatches the event
+  again; `take()` has emptied the buffer, so it stops there.
+- A readable file always gets a status: undecided → 0. -1 means "not scanned yet".
 
 ## Frontend label
 
@@ -191,7 +237,7 @@ A second `ConnectionLost` is thrown to the caller (`MySQL server has gone away`)
 
 The FAL indexer writes the extractor result itself (`Indexer` → `MetaDataAspect::save()` →
 `MetaDataRepository::update()`); the extractor only returns data and cannot flush after the
-write. That path is not flushed by this extension.
+write. That path is flushed only when `FileMetaDataZeroValuesListener` writes values.
 
 ## Console command
 
@@ -207,8 +253,7 @@ write. That path is not flushed by this extension.
 - Selection: `sys_file` with `type = 2` (image) and `missing = 0`; skipped (counted, not an error)
   when the storage is not `Local`, offline, or the file does not exist.
 - Per file: `MetaDataRepository::findByFileUid()` (or `createMetaDataRecord()`), the extractor,
-  and `update()` only when a value differs. Manual classifications keep `ai_status`, `ai_tool`,
-  `ai_confidence` and `ai_detection_source`; only `ai_has_c2pa` / `ai_c2pa_verified` are updated.
+  and `update()` only when a value differs.
 - Both options combine; there are no mutually exclusive modes.
 - Scheduler: the core task "Execute console commands" with `ai:scan`. The rescan button in the
   "AI Metadata" tab runs the same extractor for a single file.
@@ -237,13 +282,15 @@ erDiagram
         int uid PK "core"
         int file FK "core: sys_file.uid"
         int tstamp "core: set by MetaDataRepository::update()"
-        int ai_status "added: -1 unknown, 0 original, 1 modified, 2 generated (default -1)"
-        varchar_255 ai_tool "added: AI tool name"
+        int ai_status "added: -1 not scanned yet, 0 no AI detected, 1 modified, 2 generated (default -1), read-only in TCA"
+        varchar_255 ai_tool "added: tool named in the file, read-only in TCA"
         text ai_description "added: optional remark, popover content"
         int ai_confidence "added: 0-100, read-only in TCA"
         tinyint ai_has_c2pa "added: C2PA manifest present, read-only in TCA"
         tinyint ai_c2pa_verified "added: C2PA manifest verified by c2patool, read-only in TCA"
-        varchar_32 ai_detection_source "added: detection source or manual"
+        varchar_32 ai_detection_source "added: xmp, exif, c2pa or none"
+        varchar creator_tool "EXT:filemetadata: filled from the C2PA manifest when empty"
+        varchar source "EXT:filemetadata: filled from the C2PA manifest when empty"
     }
     cache_pages {
         varchar identifier PK "core page cache: entries removed by flushCachesInGroupByTags"

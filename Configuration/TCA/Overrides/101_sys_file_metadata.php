@@ -18,6 +18,7 @@ $aiColumns = [
         'config' => [
             'type' => 'select',
             'renderType' => 'selectSingle',
+            'readOnly' => true,
             'default' => -1,
             'items' => [
                 ['label' => $ll . 'sys_file_metadata.ai_status.I.unknown', 'value' => -1, 'icon' => 'ai-image-transparency-status-unknown'],
@@ -36,6 +37,7 @@ $aiColumns = [
             'size' => 30,
             'max' => 255,
             'eval' => 'trim',
+            'readOnly' => true,
             'default' => '',
         ],
     ],

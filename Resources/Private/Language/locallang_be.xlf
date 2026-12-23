@@ -24,11 +24,8 @@
       <trans-unit id="dashboard.kpi.verified" resname="dashboard.kpi.verified">
         <source>verified</source>
       </trans-unit>
-      <trans-unit id="dashboard.kpi.manual" resname="dashboard.kpi.manual">
-        <source>manually labelled</source>
-      </trans-unit>
       <trans-unit id="dashboard.kpi.unknown" resname="dashboard.kpi.unknown">
-        <source>unknown</source>
+        <source>not scanned yet</source>
       </trans-unit>
       <trans-unit id="dashboard.chart.status" resname="dashboard.chart.status">
         <source>Status distribution</source>
@@ -46,10 +43,10 @@
         <source>Partially AI</source>
       </trans-unit>
       <trans-unit id="dashboard.status.original" resname="dashboard.status.original">
-        <source>Original</source>
+        <source>No AI</source>
       </trans-unit>
       <trans-unit id="dashboard.status.unknown" resname="dashboard.status.unknown">
-        <source>Unknown</source>
+        <source>Not scanned yet</source>
       </trans-unit>
       <trans-unit id="dashboard.source.none" resname="dashboard.source.none">
         <source>None</source>
@@ -65,9 +62,6 @@
       </trans-unit>
       <trans-unit id="dashboard.source.exif" resname="dashboard.source.exif">
         <source>EXIF</source>
-      </trans-unit>
-      <trans-unit id="dashboard.source.manual" resname="dashboard.source.manual">
-        <source>Manual</source>
       </trans-unit>
       <trans-unit id="dashboard.filter.status" resname="dashboard.filter.status">
         <source>Status</source>

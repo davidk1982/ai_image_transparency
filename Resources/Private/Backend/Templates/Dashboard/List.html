@@ -77,7 +77,16 @@
                         </f:if>
                     </td>
                     <td class="ait-table__file"><span title="{item.identifier}">{item.filename}</span></td>
-                    <td><span class="ait-badge ait-badge--{item.statusKey}"><f:translate key="{ll}dashboard.status.{item.statusKey}" /></span></td>
+                    <td class="ait-table__status">
+                        <f:variable name="statusLabel"><f:translate key="{ll}dashboard.status.{item.statusKey}" /></f:variable>
+                        <span title="{statusLabel}">
+                            <f:switch expression="{item.statusKey}">
+                                <f:case value="generated"><img class="ait-status-label" src="{f:uri.resource(path: 'Icons/Backend/Module/status-generated.svg', extensionName: 'AiImageTransparency')}" alt="" height="16" /></f:case>
+                                <f:case value="modified"><img class="ait-status-label" src="{f:uri.resource(path: 'Icons/Backend/Module/status-modified.svg', extensionName: 'AiImageTransparency')}" alt="" height="16" /></f:case>
+                            </f:switch>
+                            <span class="visually-hidden">{statusLabel}</span>
+                        </span>
+                    </td>
                     <td>{item.tool}</td>
                     <td>{item.confidence}<f:if condition="{item.confidence}">%</f:if></td>
                     <td><f:if condition="{item.hasC2pa}">✓</f:if></td>

@@ -23,8 +23,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  *
  * The FAL indexer runs the extractor only for newly indexed files. This command
  * applies the same detection to already-indexed images (e.g. after installing
- * the extension), storage-wide. It reuses {@see AiMetadataExtractor}, so a manual
- * classification (ai_detection_source = "manual") is never overwritten.
+ * the extension), storage-wide. It reuses {@see AiMetadataExtractor}.
  *
  * Registered as a schedulable console command (`ai:scan`) in Services.yaml.
  */
@@ -67,8 +66,7 @@ final class ScanCommand extends Command
             )
             ->setHelp(
                 'Iterates image files on local, online storages, runs the AI metadata'
-                . ' detection and updates sys_file_metadata. Existing manual'
-                . ' classifications are never overwritten.'
+                . ' detection and updates sys_file_metadata.'
             );
     }
 

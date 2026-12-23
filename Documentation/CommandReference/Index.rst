@@ -13,7 +13,7 @@ ai:scan
 
 The FAL indexer runs the detection only for newly indexed or changed files.
 :bash:`ai:scan` applies it to all indexed, non-missing images on local, online
-storages. A manual classification is never overwritten.
+storages.
 
 .. code-block:: bash
 

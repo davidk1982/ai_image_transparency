@@ -69,7 +69,6 @@ final class AiStatisticsRepository
             'aiCount' => $aiCount,
             'hasC2pa' => $this->countFlag('ai_has_c2pa'),
             'verified' => $this->countFlag('ai_c2pa_verified'),
-            'manual' => $this->countManual(),
             'bySource' => $this->countBySource(),
         ];
     }
@@ -146,21 +145,11 @@ final class AiStatisticsRepository
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable('sys_file_metadata');
         $this->joinImages($queryBuilder);
 
+        $this->restrictToInventory($queryBuilder);
+
         $queryBuilder
             ->count('m.uid')
             ->andWhere($queryBuilder->expr()->eq('m.' . $column, $queryBuilder->createNamedParameter(1, Connection::PARAM_INT)));
-
-        return (int)$this->run($queryBuilder)->fetchOne();
-    }
-
-    private function countManual(): int
-    {
-        $queryBuilder = $this->connectionPool->getQueryBuilderForTable('sys_file_metadata');
-        $this->joinImages($queryBuilder);
-
-        $queryBuilder
-            ->count('m.uid')
-            ->andWhere($queryBuilder->expr()->eq('m.ai_detection_source', $queryBuilder->createNamedParameter('manual')));
 
         return (int)$this->run($queryBuilder)->fetchOne();
     }
@@ -175,7 +164,7 @@ final class AiStatisticsRepository
     {
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable('sys_file_metadata');
         $this->joinImages($queryBuilder);
-        $this->restrictToInventory($queryBuilder, $filters);
+        $this->restrictToInventory($queryBuilder);
         $this->applyFilters($queryBuilder, $filters);
 
         $queryBuilder
@@ -205,7 +194,7 @@ final class AiStatisticsRepository
     {
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable('sys_file_metadata');
         $this->joinImages($queryBuilder);
-        $this->restrictToInventory($queryBuilder, $filters);
+        $this->restrictToInventory($queryBuilder);
         $this->applyFilters($queryBuilder, $filters);
 
         $queryBuilder->count('m.uid');
@@ -223,7 +212,7 @@ final class AiStatisticsRepository
     {
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable('sys_file_metadata');
         $this->joinImages($queryBuilder);
-        $this->restrictToInventory($queryBuilder, $filters);
+        $this->restrictToInventory($queryBuilder);
         $this->applyFilters($queryBuilder, $filters);
 
         $queryBuilder
@@ -253,7 +242,7 @@ final class AiStatisticsRepository
     {
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable('sys_file_metadata');
         $this->joinImages($queryBuilder);
-        $this->restrictToInventory($queryBuilder, []);
+        $this->restrictToInventory($queryBuilder);
 
         $queryBuilder
             ->addSelectLiteral('DISTINCT m.ai_detection_source AS src')
@@ -269,21 +258,9 @@ final class AiStatisticsRepository
     /**
      * The dashboard list is the "AI inventory": only flagged images
      * (ai_status = modified or generated), not the whole file storage.
-     * The filters that match an overview figure counted over all images
-     * (C2PA, verified, manual, unknown) list all images of the storage.
-     *
-     * @param array<string, mixed> $filters
      */
-    private function restrictToInventory(\TYPO3\CMS\Core\Database\Query\QueryBuilder $queryBuilder, array $filters): void
+    private function restrictToInventory(\TYPO3\CMS\Core\Database\Query\QueryBuilder $queryBuilder): void
     {
-        if (($filters['c2pa'] ?? false) === true
-            || ($filters['verified'] ?? false) === true
-            || ($filters['unknownOnly'] ?? false) === true
-            || ($filters['source'] ?? '') === 'manual'
-        ) {
-            return;
-        }
-
         $queryBuilder->andWhere(
             $queryBuilder->expr()->in(
                 'm.ai_status',
@@ -297,9 +274,7 @@ final class AiStatisticsRepository
      */
     private function applyFilters(\TYPO3\CMS\Core\Database\Query\QueryBuilder $queryBuilder, array $filters): void
     {
-        if (($filters['unknownOnly'] ?? false) === true) {
-            $queryBuilder->andWhere($queryBuilder->expr()->eq('m.ai_status', $queryBuilder->createNamedParameter(-1, Connection::PARAM_INT)));
-        } elseif (($filters['status'] ?? null) !== null) {
+        if (($filters['status'] ?? null) !== null) {
             $queryBuilder->andWhere($queryBuilder->expr()->eq('m.ai_status', $queryBuilder->createNamedParameter((int)$filters['status'], Connection::PARAM_INT)));
         }
         if (!empty($filters['source'])) {

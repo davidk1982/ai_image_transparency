@@ -29,6 +29,8 @@ final class C2paVerificationResult
      * @param array<int, string> $digitalSourceTypes IPTC Digital Source Type URIs found in the manifest
      * @param array<int, string> $validationCodes Raw c2patool validation_status codes
      * @param array<int, string> $softwareAgents Names of the software agents of the c2pa actions
+     * @param bool $claimIntact Claim signature validated; failures concern only the image data, the certificate or the timestamp
+     * @param bool $basedOnInputImage Made from an input image that is not itself purely AI-generated
      */
     public function __construct(
         private readonly bool $signatureValid,
@@ -39,7 +41,9 @@ final class C2paVerificationResult
         private readonly array $editActions,
         private readonly array $digitalSourceTypes,
         private readonly array $validationCodes,
-        private readonly array $softwareAgents = []
+        private readonly array $softwareAgents = [],
+        private readonly bool $claimIntact = false,
+        private readonly bool $basedOnInputImage = false
     ) {
     }
 
@@ -57,6 +61,24 @@ final class C2paVerificationResult
     public function isSignatureValid(): bool
     {
         return $this->signatureValid;
+    }
+
+    /**
+     * Whether the signed claim is intact although the image data changed after signing
+     * (or the certificate or timestamp is not trusted). True whenever the signature is valid.
+     */
+    public function isClaimIntact(): bool
+    {
+        return $this->signatureValid || $this->claimIntact;
+    }
+
+    /**
+     * Whether the asset was made from an input image (ingredient inputTo / parentOf) that is not
+     * itself purely AI-generated.
+     */
+    public function isBasedOnInputImage(): bool
+    {
+        return $this->basedOnInputImage;
     }
 
     public function isTrustValidated(): bool
@@ -153,6 +175,8 @@ final class C2paVerificationResult
             'digitalSourceTypes' => $this->digitalSourceTypes,
             'validationCodes' => $this->validationCodes,
             'softwareAgents' => $this->softwareAgents,
+            'claimIntact' => $this->isClaimIntact(),
+            'basedOnInputImage' => $this->basedOnInputImage,
         ];
     }
 }

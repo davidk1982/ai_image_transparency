@@ -16,10 +16,12 @@ button :guilabel:`Edit metadata` in the backend module). Image files have an add
 tab :guilabel:`AI Metadata`. Other file types do not show it.
 
 AI status
-   The value that drives everything:
+   The value that drives everything. It is set by the detection and is
+   read-only:
 
-   *  :guilabel:`Unknown / not decided` (default, value -1)
-   *  :guilabel:`Original – no AI` (0)
+   *  :guilabel:`Not scanned yet` (default, value -1)
+   *  :guilabel:`No AI detected` (0): the file was scanned and the detection
+      found no AI generation or modification
    *  :guilabel:`Partially AI-modified` (1)
    *  :guilabel:`Fully AI-generated` (2)
 
@@ -27,8 +29,7 @@ AI status
    produce a label in the frontend.
 
 AI tool
-   Name of the AI tool, free text. Detection pre-fills it when the file names
-   a tool.
+   Name of the tool named in the file, set by the detection and read-only.
 
 Remark
    Optional text, for example what was changed. It is shown in the popover of
@@ -39,7 +40,7 @@ The following fields are filled by the detection and are read-only:
 
 Detection source
    Where the decisive signal came from: :php:`xmp`, :php:`exif`, :php:`c2pa`,
-   :php:`none` or :php:`manual`.
+   or :php:`none`.
 
 Detection confidence (%)
    0 – 100. 95 at most without a verified C2PA manifest, 100 with one.
@@ -60,17 +61,3 @@ The button :guilabel:`Read AI metadata now` at the end of the tab runs the
 detection for this one file at once, saves the result and flushes the cached
 frontend pages that show the image. A message confirms the result. You need
 access to the file storage of the image.
-
-.. _editors-manual:
-
-Manual classification
-=====================
-
-A record whose detection source is :php:`manual` is never overwritten by the
-detection — neither by indexing, nor by the button, nor by :bash:`ai:scan`.
-Only the C2PA flags are updated for such a record.
-
-.. note::
-
-   The :guilabel:`Detection source` field is read-only in the form, and the
-   extension itself does not set the value :php:`manual`.

@@ -20,8 +20,8 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 /**
  * Backend route target for the per-file "read AI metadata now" button.
  *
- * Runs the existing FAL extractor for a single file (reusing all detection +
- * "never overwrite a manual classification" logic), stores the result and
+ * Runs the existing FAL extractor for a single file (reusing all detection
+ * logic), stores the result and
  * redirects back to the edit form. GDPR: the file must live in a storage the
  * backend user may access.
  */
@@ -122,6 +122,8 @@ final class RescanController
 
     private function fallbackUrl(): string
     {
-        return (string)GeneralUtility::getIndpEnv('TYPO3_SITE_URL') . 'typo3/';
+        $siteUrl = GeneralUtility::getIndpEnv('TYPO3_SITE_URL');
+
+        return (is_string($siteUrl) ? $siteUrl : '') . 'typo3/';
     }
 }

@@ -70,8 +70,7 @@ images), so the label appears or disappears without a manual cache flush.
 ## Console command `ai:scan`
 
 The FAL indexer runs the detection only for newly indexed files. `ai:scan` applies it to
-all indexed, non-missing images on local, online storages. A manual classification
-(`ai_detection_source = manual`) is never overwritten.
+all indexed, non-missing images on local, online storages.
 
 ```bash
 # Scan all images and write the metadata
